@@ -154,6 +154,45 @@ checks.push([
     })),
 ])
 checks.push([
+  'only the service role can save on behalf of the mobile app',
+  await asUser(admin, async (tx) => {
+    try {
+      await tx.savepoint(
+        async (sp) =>
+          sp`select public.apply_changes_as(${ORG_ID}::uuid, ${crypto.randomUUID()}::uuid, 'x', ${sp.json({ steps: [] } as never)})`,
+      )
+      return false
+    } catch {
+      return true
+    }
+  }),
+])
+checks.push([
+  'saving for the mobile app never overwrites rows of another organization',
+  await (async () => {
+    const [existing] = await sql`select id, name from core.clubs limit 1`
+    const stranger = '00000000-0000-0000-0000-0000000000ff'
+    const step = {
+      op: 'upsert',
+      table: 'core.clubs',
+      keys: ['id'],
+      conflict: ['id'],
+      rows: [{ id: existing.id, name: 'Hacked' }],
+    }
+    let name = ''
+    try {
+      await sql.begin(async (tx) => {
+        await tx`select public.apply_changes_as(${stranger}::uuid, ${crypto.randomUUID()}::uuid, 'x', ${tx.json({ steps: [step] } as never)})`
+        name = (await tx`select name from core.clubs where id = ${existing.id}`)[0].name
+        throw new Error('rollback')
+      })
+    } catch {
+      // rolled back on purpose
+    }
+    return name === existing.name
+  })(),
+])
+checks.push([
   'a teacher cannot read the audit log',
   (await count({ role: 'teacher', organization_id: ORG_ID }, 'core.audit_log')) === 0,
 ])

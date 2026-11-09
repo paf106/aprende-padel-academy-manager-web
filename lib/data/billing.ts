@@ -29,7 +29,7 @@ export function activePayments(payments: readonly PaymentRecord[]) {
   return payments.filter((p) => !p.reversesId && !voided.has(p.id))
 }
 
-const memberName = (s: { firstName: string; lastName: string }) => `${s.firstName} ${s.lastName}`
+const memberName = (s: { firstName: string; lastName: string }) => `${s.firstName} ${s.lastName}`.trim()
 
 export function creditApplies(state: AppData, session: Session, studentId: string) {
   const reason = (session.cancelReason ?? 'rain') as CancellationReason

@@ -53,3 +53,8 @@ applied optimistically; the changed rows are saved by a server action (`lib/db/p
 - `bun audit` before every release. Known and deferred: one moderate `minimatch` advisory in the ESLint chain (only used
   while linting repository files); review it again when `eslint` or `typescript-eslint` publish a fix.
 - `bun run db:verify` checks row level security, the transactional save and the audit log against the real database.
+
+## Mobile app
+
+The Expo app for teachers and students (`aprende-padel-academy-mobile`) talks to the endpoints described in
+[docs/MOBILE_API.md](docs/MOBILE_API.md). Create their logins with `bun run app-user teacher|student "<name>" <email>`.
