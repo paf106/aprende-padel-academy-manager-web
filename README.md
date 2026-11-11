@@ -54,7 +54,8 @@ applied optimistically; the changed rows are saved by a server action (`lib/db/p
   while linting repository files); review it again when `eslint` or `typescript-eslint` publish a fix.
 - `bun run db:verify` checks row level security, the transactional save and the audit log against the real database.
 
-## Mobile app
+## API
 
-The Expo app for teachers and students (`aprende-padel-academy-mobile`) talks to the endpoints described in
-[docs/MOBILE_API.md](docs/MOBILE_API.md). Create their logins with `bun run app-user teacher|student "<name>" <email>`.
+The REST API (`/api/v1`) serves the mobile app of teachers and students and any integration. Documentation:
+[docs/API.md](docs/API.md), interactive at `/api/docs` and the OpenAPI document at `/api/v1/openapi.json`. Create their
+logins with `bun run app-user teacher|student "<name>" <email>`.

@@ -24,6 +24,8 @@ function withCsp(request: NextRequest) {
 }
 
 export async function proxy(request: NextRequest) {
+  // The API answers JSON with its own rules (tokens, problem+json): no page nonce, no cookie session.
+  if (request.nextUrl.pathname.startsWith('/api/v1/')) return NextResponse.next()
   const { headers, csp } = withCsp(request)
   const forward = () => {
     // Cookies refreshed by Supabase must reach the page being rendered, so the cookie header is rebuilt each time.

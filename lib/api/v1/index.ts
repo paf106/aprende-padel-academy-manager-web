@@ -1,0 +1,47 @@
+import type { DefinedRoute } from '@/lib/api/define'
+import { adminRoutes } from '@/lib/api/v1/admin'
+import { getAccount, listAccounts, patchAccount } from '@/lib/api/v1/accounts'
+import { getClass, listClasses, patchAttendance, patchClass, putAttendee } from '@/lib/api/v1/classes'
+import { getMe, patchMe } from '@/lib/api/v1/me'
+import {
+  createPayment,
+  createReversal,
+  deleteSettlementPayment,
+  getAccountCharge,
+  getPayment,
+  listCharges,
+  listPayments,
+  listSettlements,
+  putSettlementPayment,
+} from '@/lib/api/v1/payments'
+
+/** Every endpoint of the API. The OpenAPI document is generated from this list. */
+export const routes: DefinedRoute[] = [
+  getMe,
+  patchMe,
+  listClasses,
+  getClass,
+  patchClass,
+  putAttendee,
+  patchAttendance,
+  listPayments,
+  getPayment,
+  createPayment,
+  createReversal,
+  listCharges,
+  getAccountCharge,
+  listSettlements,
+  putSettlementPayment,
+  deleteSettlementPayment,
+  listAccounts,
+  getAccount,
+  patchAccount,
+  ...adminRoutes,
+]
+
+/** The handler of an endpoint, by operation id: the route files of Next.js are one-liners that point here. */
+export function handlerFor(operationId: string): DefinedRoute['handler'] {
+  const route = routes.find((r) => r.spec.operationId === operationId)
+  if (!route) throw new Error(`Unknown API operation ${operationId}`)
+  return route.handler
+}

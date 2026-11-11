@@ -1,0 +1,64 @@
+# API v1
+
+REST API under `/api/v1` for the mobile app of teachers and students, for admins and for any integration. The
+interactive documentation is at `/api/docs` (in production only for signed-in admins) and the OpenAPI 3.1 document at
+`/api/v1/openapi.json`. Both are **generated from the same zod schemas that validate the requests**, so they cannot drift
+from the code.
+
+## Conventions
+
+| Topic          | Rule                                                                                                                                                                                                                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentication | `Authorization: Bearer <Supabase access token>`. The role (`admin`, `teacher`, `student`) and the ids come from `app_metadata`, which users cannot edit.                                                                                                                               |
+| Format         | JSON in camelCase. Money is an integer of cents (`amountCents`, currency EUR). Dates `YYYY-MM-DD`, months `YYYY-MM`, times `HH:MM` in the venue's time (Europe/Madrid).                                                                                                                |
+| Resources      | Plural nouns, no verbs in paths. State changes are `PATCH` with the new state; actions that create something are `POST` to a sub-resource (`/payments/{id}/reversal`).                                                                                                                 |
+| Lists          | Cursor pagination: `?limit=25&cursor=…` answers `{ data, meta: { limit, count, nextCursor } }`. Filters and `q` are query parameters.                                                                                                                                                  |
+| Status codes   | `200`, `201` + `Location`, `204`, `304`, `400` (broken JSON), `401`, `403`, `404`, `409`, `412`, `413`, `415`, `422`, `429`, `500`.                                                                                                                                                    |
+| Errors         | `application/problem+json` (RFC 9457): `type`, `title`, `status`, `code` (stable, for programs), `detail` (Spanish, for people), `errors[]` per field on `422`, `blockers[]` on `409 has_history`, `requestId`.                                                                        |
+| Request ids    | Every answer has `X-Request-Id`; send your own (8–64 chars) to correlate. It is also in the server logs.                                                                                                                                                                               |
+| Idempotency    | `POST /payments` **requires** `Idempotency-Key` (8–128 chars). A retry with the same key and body returns the first answer (`Idempotent-Replayed: true`) instead of creating a second payment; the same key with another body is `422 idempotency_key_reused`. Keys are kept 24 hours. |
+| Concurrency    | Single resources send an `ETag` and honour `If-None-Match` (`304`). `PATCH` honours `If-Match`: a stale version is `412`.                                                                                                                                                              |
+| Rate limit     | Per user, `API_RATE_LIMIT_PER_MINUTE` (default 120). `RateLimit-Limit/Remaining/Reset` on every answer, `429` + `Retry-After` when exceeded. The counter is in memory per instance; put a shared limiter in front when running several instances.                                      |
+| Limits         | JSON bodies up to 100 KB, `Content-Type: application/json`.                                                                                                                                                                                                                            |
+| Data window    | The last 14 months. Older months answer `422 month_out_of_range` instead of an empty `200`.                                                                                                                                                                                            |
+| CORS           | None: the API is for native apps and servers.                                                                                                                                                                                                                                          |
+
+## Who can do what
+
+| Resource                                                               | Admin                                                                                               | Teacher                                         | Student                                                |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------ |
+| `GET/PATCH /me`                                                        | read                                                                                                | read                                            | read, change phone                                     |
+| `/classes`                                                             | all, filters, finish/cancel/reopen, attendance                                                      | their own; same actions                         | their account's classes (classmates' first names only) |
+| `/payments`, `/charges`                                                | everything; reverse payments                                                                        | their students' accounts; **register** payments | their own account                                      |
+| `/settlements`, `/teachers/{id}/settlements/{month}/payment`           | everything; mark as paid / undo                                                                     | their own (read)                                | —                                                      |
+| `/students`, `/teachers`, `/clubs`, `/groups`, `/courses`, `/accounts` | full CRUD (`DELETE` answers `409 has_history` when there is history; use `PATCH {"active": false}`) | —                                               | —                                                      |
+
+A teacher asking for a class of somebody else gets `404`, so its existence is not revealed. Teachers and students that
+are not active get `403`, and the payment endpoints answer `403 module_disabled` when the module is off.
+
+## How it works
+
+`lib/api/define.ts` (`defineRoute`) wraps every endpoint with: request id, rate limit, authentication and role check,
+validation of path, query and body, idempotency, conditional requests and problem answers. Endpoints live in
+`lib/api/v1/*.ts`; the files under `app/api/v1` only point to them (`bun scripts/gen-api-routes.ts` writes them, and a
+test fails if one is missing).
+
+Business rules are the same as in the web panel: the pure reducers of `lib/data/mutations.ts`, the billing of
+`lib/data/billing.ts` and the rules of `lib/services/actions.ts`. The API verifies the token, loads the data of the
+organization with the service role (always filtered by the organization of the token) and saves changes in one
+transaction with `public.apply_changes_as`, which only the service role can run and which never touches rows of another
+organization. Every save leaves an audit row, and payments remember who entered them.
+
+`SUPABASE_SECRET_KEY` must be set wherever the web app runs, and the URL must be reachable by the phones.
+
+## Creating logins
+
+`bun run app-user teacher "Pablo" pablo@correo.es` or `bun run app-user student "Denisa" denisa@correo.es` (a password
+is generated when none is given). A student login belongs to a **billing account**: a tutor or a family sees every
+member. Admins of the web panel use their own token on the same API.
+
+## Adding an endpoint
+
+1. Define it with `defineRoute` in `lib/api/v1/` (schemas, roles, response) and add it to `routes` in `lib/api/v1/index.ts`.
+2. Run `bun scripts/gen-api-routes.ts`.
+3. The documentation updates itself; `lib/api/api.test.ts` checks the route files and the conventions.

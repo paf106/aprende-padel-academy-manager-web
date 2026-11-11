@@ -154,6 +154,17 @@ checks.push([
     })),
 ])
 checks.push([
+  'an admin cannot read or write the idempotency keys of the API',
+  await asUser(admin, async (tx) => {
+    try {
+      await tx.savepoint(async (sp) => sp`select count(*) from core.idempotency_keys`)
+      return false
+    } catch {
+      return true
+    }
+  }),
+])
+checks.push([
   'only the service role can save on behalf of the mobile app',
   await asUser(admin, async (tx) => {
     try {
