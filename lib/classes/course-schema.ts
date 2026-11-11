@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/core/format'
 import { z } from 'zod'
 import { defaultCapacity } from '@/lib/classes/capacity'
 import { slotsOverlap } from '@/lib/classes/sessions'
@@ -88,7 +89,7 @@ export function courseConflicts(input: {
       (s) => s.teacherId === input.teacherId && s.status !== 'cancelled' && slotsOverlap(slot, s),
     )
     if (clash) {
-      errors.start = `El profesor ya tiene una clase el ${slot.date.split('-').reverse().join('/')} a esa hora`
+      errors.start = `El profesor ya tiene una clase el ${formatDate(slot.date)} a esa hora`
       break
     }
   }

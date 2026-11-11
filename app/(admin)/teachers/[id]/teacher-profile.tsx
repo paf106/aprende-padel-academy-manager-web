@@ -1,10 +1,10 @@
 'use client'
 
-import { formatHours } from '@/lib/core/format'
+import { formatHours, formatDate } from '@/lib/core/format'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
-import { Badge } from '@/components/ds/badge'
+import { Badge, ActiveBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { BentoCard, BentoGrid, Stat } from '@/components/ds/card'
 import { EmptyState } from '@/components/ds/empty-state'
@@ -60,9 +60,7 @@ export function TeacherProfile({ id, today }: { id: string; today: string }) {
         }
         title={teacherName(teacher)}
         subtitle={teacher.clubIds.map((clubId) => clubLabel(clubId)).join(' · ')}
-        badge={
-          <Badge tone={teacher.active ? 'brand' : 'neutral'}>{teacher.active ? 'Activo' : 'Baja'}</Badge>
-        }
+        badge={<ActiveBadge active={teacher.active} />}
         actions={
           <>
             <Button variant="secondary" onClick={() => setEditing(true)}>
@@ -104,7 +102,7 @@ export function TeacherProfile({ id, today }: { id: string; today: string }) {
           />
           <p className="text-xs text-muted-foreground">
             {paid
-              ? `Pagada el ${paid.paidOn.split('-').reverse().join('/')} · ${formatMoney(paid.amountCents)}`
+              ? `Pagada el ${formatDate(paid.paidOn)} · ${formatMoney(paid.amountCents)}`
               : 'Pendiente de pago'}
           </p>
         </BentoCard>

@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/core/format'
 import { expandClosedDays, type Closure } from '@/lib/classes/closures'
 import type { ClubInput } from '@/lib/classes/club-schema'
 import { generateCourseSlots, type CourseInput } from '@/lib/classes/course-schema'
@@ -569,7 +570,7 @@ function dropInCharge(state: AppData, session: Session, student: Student): Extra
     accountId: student.accountId,
     studentId: student.id,
     kind: 'drop_in',
-    description: `Clase suelta del ${session.date.split('-').reverse().join('/')}`,
+    description: `Clase suelta del ${formatDate(session.date)}`,
     amountCents: dropInPrice(state.extras, session.duration),
     month: session.date.slice(0, 7),
     sessionId: session.id,
@@ -596,7 +597,7 @@ function privateCharges(current: AppData, session: Session): ExtraCharge[] {
     accountId: student.accountId,
     studentId: student.id,
     kind: 'private' as const,
-    description: `Clase particular del ${session.date.split('-').reverse().join('/')}`,
+    description: `Clase particular del ${formatDate(session.date)}`,
     amountCents: price.perStudentCents[index],
     month: session.date.slice(0, 7),
     sessionId: session.id,

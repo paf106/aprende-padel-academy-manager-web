@@ -19,7 +19,7 @@ export function Tabs({
     <div
       role="tablist"
       aria-label={label}
-      className="flex flex-wrap gap-1 rounded-full border border-border bg-card p-0.5"
+      className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-card p-0.5"
     >
       {tabs.map((tab) => (
         <button
@@ -27,9 +27,20 @@ export function Tabs({
           type="button"
           role="tab"
           aria-selected={tab.value === value}
+          tabIndex={tab.value === value ? 0 : -1}
           onClick={() => onChange(tab.value)}
+          onKeyDown={(event) => {
+            const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+            if (!step) return
+            event.preventDefault()
+            const index = tabs.findIndex((t) => t.value === value)
+            const next = tabs[(index + step + tabs.length) % tabs.length]
+            onChange(next.value)
+            const buttons = event.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')
+            buttons?.[tabs.indexOf(next)]?.focus()
+          }}
           className={cn(
-            'h-8 cursor-pointer rounded-full px-4 text-[13px] font-medium transition-colors',
+            'h-8 shrink-0 cursor-pointer rounded-full px-4 text-[13px] font-medium transition-colors',
             tab.value === value
               ? 'bg-brand text-brand-foreground'
               : 'text-muted-foreground hover:text-foreground',

@@ -1,4 +1,4 @@
-import type { PaymentMethod } from '@/lib/core/types'
+import type { AttendanceStatus, PaymentMethod } from '@/lib/core/types'
 
 export type MobileRole = 'teacher' | 'student'
 
@@ -7,7 +7,7 @@ export type Principal =
   | { role: 'teacher'; userId: string; email: string; organizationId: string; teacherId: string }
   | { role: 'student'; userId: string; email: string; organizationId: string; accountId: string }
 
-export type Attendance = 'unmarked' | 'present' | 'absent'
+export type Attendance = AttendanceStatus
 export type ClassStatus = 'pending' | 'completed' | 'cancelled'
 
 export type ClassCard = {

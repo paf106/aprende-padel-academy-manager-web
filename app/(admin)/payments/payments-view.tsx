@@ -12,7 +12,7 @@ import { FilterBar, type FilterDef } from '@/components/ds/filter-bar'
 import { PageContainer, PageToolbar } from '@/components/ds/page-header'
 import { Tabs } from '@/components/ds/tabs'
 import { useToast } from '@/components/ds/toast'
-import { formatHours } from '@/lib/core/format'
+import { formatHours, formatDate } from '@/lib/core/format'
 import { formatMoney } from '@/lib/core/money'
 import { buildCharges, buildSettlements, chargesOfClub, groupProfitability } from '@/lib/data/billing'
 import { useAppData } from '@/lib/data/provider'
@@ -198,8 +198,7 @@ export function PaymentsView({
                         <SettlementStatusBadge paid={Boolean(record)} />
                         {record ? (
                           <span className="text-xs text-muted-foreground">
-                            Pagada el {record.paidOn.split('-').reverse().join('/')} ·{' '}
-                            {formatMoney(record.amountCents)}
+                            Pagada el {formatDate(record.paidOn)} · {formatMoney(record.amountCents)}
                             {record.createdByEmail ? ` · ${record.createdByEmail}` : ''}
                           </span>
                         ) : null}

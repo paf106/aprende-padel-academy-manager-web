@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDate } from '@/lib/core/format'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
 import { PaymentStatusBadge } from '@/components/ds/badge'
@@ -190,7 +191,7 @@ export function ChargesTab({
                       </td>
                       <td className="px-4 py-3">
                         {charge.lastPayment
-                          ? `${charge.lastPayment.paidOn.split('-').reverse().join('/')} · ${paymentMethodLabels[charge.lastPayment.method]}`
+                          ? `${formatDate(charge.lastPayment.paidOn)} · ${paymentMethodLabels[charge.lastPayment.method]}`
                           : '—'}
                       </td>
                       <td className="px-4 py-3">

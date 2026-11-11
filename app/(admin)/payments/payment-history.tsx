@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDate } from '@/lib/core/format'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { Button } from '@/components/ds/button'
@@ -10,7 +11,7 @@ import { formatMoney } from '@/lib/core/money'
 import { activePayments } from '@/lib/data/billing'
 import { useAppData } from '@/lib/data/provider'
 
-const day = (date: string) => date.split('-').reverse().join('/')
+const day = (date: string) => formatDate(date)
 
 /** Payments of an account in a month. They are never deleted: a wrong one is voided and stays in the list. */
 export function PaymentHistory({ accountId, month }: { accountId: string; month: string }) {

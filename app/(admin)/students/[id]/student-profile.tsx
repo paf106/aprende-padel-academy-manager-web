@@ -1,9 +1,10 @@
 'use client'
 
+import { formatDate } from '@/lib/core/format'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
-import { Badge, PaymentStatusBadge } from '@/components/ds/badge'
+import { Badge, PaymentStatusBadge, ActiveBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { BentoCard, BentoGrid, Stat } from '@/components/ds/card'
 import { EmptyState } from '@/components/ds/empty-state'
@@ -66,9 +67,7 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
         }
         title={fullName(student)}
         subtitle={`${categoryLabels[student.category]} · ${levelLabels[student.level]} · ${years} años`}
-        badge={
-          <Badge tone={student.active ? 'brand' : 'neutral'}>{student.active ? 'Activo' : 'Baja'}</Badge>
-        }
+        badge={<ActiveBadge active={student.active} />}
         actions={
           <>
             <Button variant="secondary" onClick={() => setEditing(true)}>
@@ -89,7 +88,7 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
       <BentoGrid>
         <BentoCard span="md" title="Datos">
           <dl className="grid gap-3 text-sm">
-            <Row label="Nacimiento" value={student.birthDate.split('-').reverse().join('/')} />
+            <Row label="Nacimiento" value={formatDate(student.birthDate)} />
             <Row label="Género" value={genderLabels[student.gender]} />
             <Row label="Sede habitual" value={clubLabel(student.clubId) ?? '—'} />
             {otherClubs.length ? <Row label="Otras sedes" value={otherClubs.join(', ')} /> : null}

@@ -5,6 +5,7 @@ import type {
   StudentCategory,
   StudentGender,
   StudentLevel,
+  AttendanceStatus,
 } from '@/lib/core/types'
 import type { CoursePrices } from '@/lib/payments/courses'
 import type { ExtraRates } from '@/lib/payments/extras'
@@ -99,7 +100,7 @@ export type Session = {
   status: ClassStatus
   studentIds: string[]
   level?: StudentLevel
-  attendance?: Record<string, 'unmarked' | 'present' | 'absent'>
+  attendance?: Record<string, AttendanceStatus>
   cancelReason?: string
   /** When set, only these students get a credit for the cancellation (e.g. only one student showed up). */
   creditedStudentIds?: string[]

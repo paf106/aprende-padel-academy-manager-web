@@ -4,7 +4,7 @@ import { Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
-import { Badge } from '@/components/ds/badge'
+import { Badge, ActiveBadge } from '@/components/ds/badge'
 import type { FilterDef } from '@/components/ds/filter-bar'
 import { useToast } from '@/components/ds/toast'
 import { defaultCapacity } from '@/lib/classes/capacity'
@@ -49,7 +49,7 @@ const buildFilters = (clubs: readonly Club[], teachers: readonly Teacher[]): Fil
     allLabel: 'Todos los estados',
     options: [
       { value: 'active', label: 'Activos' },
-      { value: 'inactive', label: 'Finalizados' },
+      { value: 'inactive', label: 'De baja' },
     ],
   },
 ]
@@ -125,9 +125,7 @@ export function GroupsView() {
           {
             key: 'status',
             header: 'Estado',
-            cell: (g) => (
-              <Badge tone={g.active ? 'brand' : 'neutral'}>{g.active ? 'Activo' : 'Finalizado'}</Badge>
-            ),
+            cell: (g) => <ActiveBadge active={g.active} />,
           },
         ]}
         rowActions={(g) => [

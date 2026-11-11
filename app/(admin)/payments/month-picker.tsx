@@ -5,12 +5,10 @@ import { useMemo } from 'react'
 import { Button } from '@/components/ds/button'
 import { Dropdown } from '@/components/ds/dropdown'
 import { addMonths } from '@/lib/core/calendar-nav'
+import { formatMonth } from '@/lib/core/format'
 import { useAppData } from '@/lib/data/provider'
 
-export const monthLabel = (month: string) =>
-  new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-    new Date(`${month}-01T00:00:00Z`),
-  )
+export const monthLabel = formatMonth
 
 /** Months from the first class of the academy to the end of the season, so any month can be charged in advance or settled later. */
 export function useMonthOptions(currentMonth: string) {

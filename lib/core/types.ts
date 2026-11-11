@@ -10,7 +10,7 @@ export const studentCategories = ['adult', 'child'] as const
 export type StudentCategory = (typeof studentCategories)[number]
 export const studentGenders = ['female', 'male', 'other', 'unspecified'] as const
 export type StudentGender = (typeof studentGenders)[number]
-export const attendanceStatuses = ['present', 'absent', 'justified'] as const
+export const attendanceStatuses = ['unmarked', 'present', 'absent'] as const
 export type AttendanceStatus = (typeof attendanceStatuses)[number]
 
 export type ModuleId = 'classes' | 'courts' | 'payments' | 'inventory'

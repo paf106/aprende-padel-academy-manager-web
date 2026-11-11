@@ -15,9 +15,9 @@ export const classStatusLabels: Record<ClassStatus, string> = {
   cancelled: 'Cancelada',
 }
 export const attendanceLabels: Record<AttendanceStatus, string> = {
-  present: 'Presente',
-  absent: 'Ausente',
-  justified: 'Justificada',
+  unmarked: 'Sin marcar',
+  present: 'Asiste',
+  absent: 'Falta',
 }
 export const levelLabels: Record<StudentLevel, string> = {
   starter: 'Iniciación',

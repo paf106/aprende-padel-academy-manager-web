@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDate } from '@/lib/core/format'
 import { CalendarOff, MapPin, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
@@ -152,8 +153,8 @@ export function ClubsView() {
                     </span>
                   </span>
                   <span className="tabular-nums text-muted-foreground">
-                    {c.from.split('-').reverse().join('/')}
-                    {c.to !== c.from ? ` – ${c.to.split('-').reverse().join('/')}` : ''}
+                    {formatDate(c.from)}
+                    {c.to !== c.from ? ` – ${formatDate(c.to)}` : ''}
                   </span>
                 </li>
               ))}

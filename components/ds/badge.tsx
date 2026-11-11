@@ -61,3 +61,8 @@ export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
 export function SettlementStatusBadge({ paid }: { paid: boolean }) {
   return <Badge tone={paid ? 'brand' : 'warning'}>{paid ? 'Pagada' : 'Pendiente'}</Badge>
 }
+
+/** Active or deactivated ("de baja"): the same words in every list, profile and filter. */
+export function ActiveBadge({ active }: { active: boolean }) {
+  return <Badge tone={active ? 'brand' : 'neutral'}>{active ? 'Activo' : 'De baja'}</Badge>
+}

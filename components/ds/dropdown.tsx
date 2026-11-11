@@ -28,6 +28,7 @@ export function Dropdown({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const listId = useId()
   const all: Option[] = useMemo(
     () => (allLabel ? [{ value: '', label: allLabel }, ...options] : [...options]),
@@ -49,19 +50,47 @@ export function Dropdown({
     onChange(next)
     setOpen(false)
     setQuery('')
+    trigger.current?.focus()
   }
 
   return (
     <div
       ref={root}
       className={cn('relative', className)}
+      onBlur={(event) => {
+        if (open && !event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false)
+      }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') setOpen(false)
+        if (event.key === 'Escape' && open) {
+          setOpen(false)
+          trigger.current?.focus()
+          return
+        }
+        const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End']
+        if (!keys.includes(event.key)) return
+        event.preventDefault()
+        if (!open) {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') setOpen(true)
+          return
+        }
+        const items = [...(root.current?.querySelectorAll<HTMLElement>('[role="option"] button') ?? [])]
+        if (items.length === 0) return
+        const index = items.indexOf(document.activeElement as HTMLElement)
+        const next =
+          event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? items.length - 1
+              : event.key === 'ArrowDown'
+                ? Math.min(index + 1, items.length - 1)
+                : Math.max(index - 1, 0)
+        items[next]?.focus()
       }}
     >
       <button
+        ref={trigger}
         type="button"
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ? `${ariaLabel}: ${current?.label ?? placeholder}` : undefined}
         title={current?.label}
         aria-haspopup="listbox"
         aria-expanded={open}

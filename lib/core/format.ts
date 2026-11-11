@@ -2,3 +2,15 @@
 export function formatHours(hours: number) {
   return new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 }).format(hours)
 }
+
+/** An ISO date (2026-11-09) as dd/mm/yyyy. */
+export function formatDate(iso: string) {
+  return iso.split('-').reverse().join('/')
+}
+
+/** A month (2026-11) as "noviembre de 2026". */
+export function formatMonth(month: string) {
+  return new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${month}-01T00:00:00Z`),
+  )
+}

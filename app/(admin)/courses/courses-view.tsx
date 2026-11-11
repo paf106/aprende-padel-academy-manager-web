@@ -4,7 +4,7 @@ import { CalendarRange } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
-import { Badge } from '@/components/ds/badge'
+import { Badge, ActiveBadge } from '@/components/ds/badge'
 import type { FilterDef } from '@/components/ds/filter-bar'
 import { useToast } from '@/components/ds/toast'
 import { defaultCapacity } from '@/lib/classes/capacity'
@@ -110,9 +110,7 @@ export function CoursesView() {
           {
             key: 'status',
             header: 'Estado',
-            cell: (c) => (
-              <Badge tone={c.active ? 'brand' : 'neutral'}>{c.active ? 'Activo' : 'De baja'}</Badge>
-            ),
+            cell: (c) => <ActiveBadge active={c.active} />,
           },
         ]}
         rowActions={(c) => [

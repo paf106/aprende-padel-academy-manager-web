@@ -1,7 +1,7 @@
 'use client'
 
 import { X } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 export function Drawer({
   open,
@@ -19,6 +19,8 @@ export function Drawer({
   footer?: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+  const descriptionId = useId()
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
@@ -29,6 +31,8 @@ export function Drawer({
   return (
     <dialog
       ref={ref}
+      aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === ref.current) onClose()
@@ -38,8 +42,14 @@ export function Drawer({
       <div className="flex h-full flex-col">
         <header className="flex items-start justify-between gap-3 border-b border-border px-6 py-5">
           <div>
-            <h2 className="text-lg font-semibold">{title}</h2>
-            {description ? <p className="mt-0.5 text-sm text-muted-foreground">{description}</p> : null}
+            <h2 id={titleId} className="text-lg font-semibold">
+              {title}
+            </h2>
+            {description ? (
+              <p id={descriptionId} className="mt-0.5 text-sm text-muted-foreground">
+                {description}
+              </p>
+            ) : null}
           </div>
           <button
             type="button"

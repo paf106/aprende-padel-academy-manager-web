@@ -1,6 +1,7 @@
 'use client'
 
-import { UserCheck, X } from 'lucide-react'
+import { formatDate } from '@/lib/core/format'
+import { Plus, UserCheck, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { cancellationReasonLabels, classStatusLabels } from '@/lib/core/labels'
 import { followingScope } from '@/lib/data/mutations'
@@ -10,6 +11,7 @@ import {
   classStatuses,
   type CancellationReason,
   type StudentLevel,
+  type AttendanceStatus,
 } from '@/lib/core/types'
 import {
   Calendar,
@@ -37,7 +39,7 @@ import { formatMoney } from '@/lib/core/money'
 import { fullName, teacherName, type Session } from '@/lib/data/types'
 import { dropInPrice } from '@/lib/payments/extras'
 
-type Attendance = 'unmarked' | 'present' | 'absent'
+type Attendance = AttendanceStatus
 type SessionState = Session & {
   level?: StudentLevel
   attendance: Record<string, Attendance>
@@ -253,7 +255,16 @@ export function ClassesView({ today }: { today: string }) {
 
   return (
     <PageContainer fill>
-      <PageToolbar title="Clases">
+      <PageToolbar
+        title="Clases"
+        actions={
+          <Button onClick={() => openNew(date, null)}>
+            <Plus size={16} aria-hidden="true" />
+            <span className="hidden sm:inline">Nueva clase</span>
+            <span className="sm:hidden">Nueva</span>
+          </Button>
+        }
+      >
         <FilterBar
           filters={filters}
           values={filterValues}
@@ -280,9 +291,7 @@ export function ClassesView({ today }: { today: string }) {
         onClose={() => setSelectedId(null)}
         title={selected ? sessionTitle(selected) : ''}
         description={
-          selected
-            ? `${selected.date.split('-').reverse().join('/')} · ${selected.start} · ${selected.duration} min`
-            : undefined
+          selected ? `${formatDate(selected.date)} · ${selected.start} · ${selected.duration} min` : undefined
         }
         footer={
           selected ? (
@@ -643,7 +652,7 @@ function deleteDescription(
   if (sessions.length === 0) return ''
   const ids = new Set(sessions.map((s) => s.id))
   const linked = charges.filter((c) => c.sessionId && ids.has(c.sessionId))
-  const day = (date: string) => date.split('-').reverse().join('/')
+  const day = (date: string) => formatDate(date)
   const what =
     sessions.length === 1
       ? `la clase del ${day(sessions[0].date)} a las ${sessions[0].start}`
@@ -665,7 +674,7 @@ function removeText(
 ) {
   if (!session || !studentId) return ''
   const name = info.label(studentId)
-  const day = session.date.split('-').reverse().join('/')
+  const day = formatDate(session.date)
   if (scope === 'following' && following === 'group') {
     return `${name} saldrá del grupo desde la clase del ${day}. Las clases anteriores no cambian y se le dejará de cobrar desde esa fecha.`
   }

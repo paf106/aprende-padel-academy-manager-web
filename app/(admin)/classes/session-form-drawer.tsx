@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDate } from '@/lib/core/format'
 import { useEffect, useMemo, useState } from 'react'
 import { FormDrawer } from '@/components/crud/form-drawer'
 import type { CalendarDraft } from '@/components/calendar/calendar'
@@ -181,7 +182,7 @@ export function SessionFormDrawer({
         })
         if (clash.start) {
           setErrors({
-            start: `El profesor ya tiene una clase el ${date.split('-').reverse().join('/')} a esa hora`,
+            start: `El profesor ya tiene una clase el ${formatDate(date)} a esa hora`,
           })
           return
         }
@@ -309,8 +310,7 @@ export function SessionFormDrawer({
         <span>
           Repetir cada semana hasta fin de temporada
           <span className="block text-xs text-muted-foreground">
-            Hasta el {seasonEnd.split('-').reverse().join('/')}, el mismo día y a la misma hora. Los días de
-            cierre se saltan.
+            Hasta el {formatDate(seasonEnd)}, el mismo día y a la misma hora. Los días de cierre se saltan.
           </span>
         </span>
       </label>

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
-import { Badge } from '@/components/ds/badge'
+import { Badge, ActiveBadge } from '@/components/ds/badge'
 import type { FilterDef } from '@/components/ds/filter-bar'
 import { useToast } from '@/components/ds/toast'
 import { studentDeletionBlockers } from '@/lib/classes/deletion'
@@ -44,7 +44,7 @@ const buildFilters = (clubs: readonly Club[]): FilterDef[] => [
     allLabel: 'Todos los estados',
     options: [
       { value: 'active', label: 'Activos' },
-      { value: 'inactive', label: 'Bajas' },
+      { value: 'inactive', label: 'De baja' },
       { value: 'review', label: 'Datos por completar' },
     ],
   },
@@ -122,7 +122,7 @@ export function StudentsView() {
               s.needsReview ? (
                 <Badge tone="warning">Datos por completar</Badge>
               ) : (
-                <Badge tone={s.active ? 'brand' : 'neutral'}>{s.active ? 'Activo' : 'Baja'}</Badge>
+                <ActiveBadge active={s.active} />
               ),
           },
         ]}
