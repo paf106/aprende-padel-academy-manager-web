@@ -367,3 +367,22 @@ export const deleteSettlementPayment = defineRoute({
     return noContent()
   },
 })
+
+export const listPaymentMethods = defineRoute({
+  method: 'GET',
+  path: '/payment-methods',
+  operationId: 'listPaymentMethods',
+  summary: 'Métodos de pago admitidos',
+  description: 'Los que la academia acepta al registrar un pago.',
+  tags: ['Pagos'],
+  roles: ['admin', 'teacher'],
+  response: {
+    status: 200,
+    schema: z.object({ data: z.array(paymentMethod) }),
+    description: 'Los métodos admitidos.',
+  },
+  handler: async ({ ctx }) => {
+    await requirePayments(ctx)
+    return ok({ data: (await ctx.data()).billing.allowedPaymentMethods })
+  },
+})

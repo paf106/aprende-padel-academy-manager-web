@@ -93,6 +93,7 @@ export type Profile =
       role: 'student'
       email: string
       phone: string
+      accountId: string
       accountName: string
       members: { id: string; name: string; category: 'adult' | 'child' }[]
     }

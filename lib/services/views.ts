@@ -244,6 +244,7 @@ export function profileOf(data: AppData, principal: Principal): Profile {
     role: 'student',
     email: principal.email,
     phone: contact,
+    accountId: principal.accountId,
     accountName: data.accounts.find((a) => a.id === principal.accountId)?.name ?? '',
     members: members.map((m) => ({ id: m.id, name: fullName(m), category: m.category })),
   }
