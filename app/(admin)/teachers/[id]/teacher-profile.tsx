@@ -1,5 +1,6 @@
 'use client'
 
+import { formatHours } from '@/lib/core/format'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
@@ -99,7 +100,7 @@ export function TeacherProfile({ id, today }: { id: string; today: string }) {
           <Stat
             value={formatMoney(settlement?.totalCents ?? 0)}
             label="A liquidar"
-            hint={`${settlement?.sessions ?? 0} clases terminadas · ${settlement?.hours ?? 0} h`}
+            hint={`${settlement?.sessions ?? 0} clases terminadas · ${formatHours(settlement?.hours ?? 0)} h`}
           />
           <p className="text-xs text-muted-foreground">
             {paid

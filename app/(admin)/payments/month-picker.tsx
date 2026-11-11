@@ -41,7 +41,7 @@ export function MonthPicker({
   return (
     <div className="flex items-center gap-1">
       <Button
-        size="sm"
+        size="icon-sm"
         variant="ghost"
         aria-label="Mes anterior"
         disabled={index <= 0}
@@ -51,13 +51,13 @@ export function MonthPicker({
       </Button>
       <Dropdown
         aria-label="Mes"
-        className="w-44"
+        className="min-w-44"
         value={month}
         onChange={onChange}
         options={months.map((value) => ({ value, label: monthLabel(value) }))}
       />
       <Button
-        size="sm"
+        size="icon-sm"
         variant="ghost"
         aria-label="Mes siguiente"
         disabled={index < 0 || index >= months.length - 1}

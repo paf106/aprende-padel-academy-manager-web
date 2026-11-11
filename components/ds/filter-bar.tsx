@@ -57,7 +57,7 @@ export function FilterBar({
           <Dropdown
             key={filter.key}
             aria-label={filter.label}
-            className={filter.className ?? 'w-44'}
+            className={filter.className ?? 'min-w-40 max-w-72'}
             allLabel={filter.allLabel}
             searchable={filter.options.length > 6}
             value={values[filter.key] ?? ''}

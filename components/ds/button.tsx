@@ -2,18 +2,19 @@ import type { ButtonHTMLAttributes } from 'react'
 import { cn } from '@/lib/core/cn'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
-type Size = 'md' | 'sm' | 'icon'
+type Size = 'md' | 'sm' | 'icon' | 'icon-sm'
 
 const variants: Record<Variant, string> = {
   primary: 'bg-brand text-brand-foreground hover:bg-brand-strong shadow-sm',
   secondary: 'border border-border bg-card text-foreground hover:bg-muted',
   ghost: 'text-muted-foreground hover:bg-muted hover:text-foreground',
-  danger: 'bg-danger text-white hover:opacity-90',
+  danger: 'bg-danger text-danger-foreground hover:opacity-90',
 }
 const sizes: Record<Size, string> = {
   md: 'h-10 px-4 text-sm',
   sm: 'h-8 px-3 text-[13px]',
   icon: 'size-10',
+  'icon-sm': 'size-8',
 }
 
 export function buttonClasses(variant: Variant = 'primary', size: Size = 'md', className?: string) {

@@ -168,7 +168,6 @@ export function ClassesView({ today }: { today: string }) {
       key: 'teacher',
       label: 'Profesor',
       allLabel: 'Todos los profesores',
-      className: 'w-52',
       options: teachers.filter((t) => t.active).map((t) => ({ value: t.id, label: teacherName(t) })),
     },
     {
@@ -418,7 +417,7 @@ export function ClassesView({ today }: { today: string }) {
                             onClick={() =>
                               update(selected.id, { attendance: { ...selected.attendance, [id]: option } })
                             }
-                            className={`h-8 cursor-pointer rounded-full px-3 text-xs font-medium disabled:opacity-40 ${value === option ? (option === 'present' ? 'bg-brand text-brand-foreground' : 'bg-danger text-white') : 'bg-muted text-muted-foreground'}`}
+                            className={`h-8 cursor-pointer rounded-full px-3 text-xs font-medium disabled:opacity-40 ${value === option ? (option === 'present' ? 'bg-brand text-brand-foreground' : 'bg-danger text-danger-foreground') : 'bg-muted text-muted-foreground'}`}
                           >
                             {option === 'present' ? 'Asiste' : 'Falta'}
                           </button>

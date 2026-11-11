@@ -2,7 +2,7 @@
 
 import { Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { PaymentStatusBadge } from '@/components/ds/badge'
+import { SettlementStatusBadge, paymentLabel } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { Card } from '@/components/ds/card'
@@ -12,6 +12,7 @@ import { FilterBar, type FilterDef } from '@/components/ds/filter-bar'
 import { PageContainer, PageToolbar } from '@/components/ds/page-header'
 import { Tabs } from '@/components/ds/tabs'
 import { useToast } from '@/components/ds/toast'
+import { formatHours } from '@/lib/core/format'
 import { formatMoney } from '@/lib/core/money'
 import { buildCharges, buildSettlements, chargesOfClub, groupProfitability } from '@/lib/data/billing'
 import { useAppData } from '@/lib/data/provider'
@@ -108,7 +109,7 @@ export function PaymentsView({
     if (tab === 'teachers') {
       downloadCsv(`liquidaciones-${month}.csv`, [
         ['Profesor', 'Clases', 'Horas', 'Total'],
-        ...settlements.map((s) => [s.name, s.sessions, s.hours, euros(s.totalCents)]),
+        ...settlements.map((s) => [s.name, s.sessions, formatHours(s.hours), euros(s.totalCents)]),
       ])
     } else {
       downloadCsv(`cobros-${month}.csv`, [
@@ -118,7 +119,7 @@ export function PaymentsView({
           euros(c.dueCents),
           euros(c.paidCents),
           euros(c.balanceCents),
-          c.status,
+          paymentLabel[c.status],
         ]),
       ])
     }
@@ -131,10 +132,12 @@ export function PaymentsView({
         actions={
           <>
             <MonthPicker month={month} currentMonth={today.slice(0, 7)} onChange={chooseMonth} />
-            <Button variant="secondary" onClick={exportCsv}>
-              <Download size={16} aria-hidden="true" />
-              Exportar CSV
-            </Button>
+            {tab === 'charges' || tab === 'teachers' ? (
+              <Button variant="secondary" onClick={exportCsv} aria-label="Exportar CSV">
+                <Download size={16} aria-hidden="true" />
+                <span className="hidden sm:inline">Exportar CSV</span>
+              </Button>
+            ) : null}
           </>
         }
       >
@@ -176,7 +179,7 @@ export function PaymentsView({
                   cell: (s) => <span className="font-medium">{s.name}</span>,
                 },
                 { key: 'sessions', header: 'Clases terminadas', align: 'right', cell: (s) => s.sessions },
-                { key: 'hours', header: 'Horas', align: 'right', cell: (s) => s.hours },
+                { key: 'hours', header: 'Horas', align: 'right', cell: (s) => formatHours(s.hours) },
                 {
                   key: 'total',
                   header: 'Total',
@@ -191,8 +194,8 @@ export function PaymentsView({
                       (r) => r.teacherId === s.teacherId && r.month === month,
                     )
                     return (
-                      <div className="grid gap-0.5">
-                        <PaymentStatusBadge status={record ? 'paid' : 'pending'} />
+                      <div className="grid justify-items-start gap-0.5">
+                        <SettlementStatusBadge paid={Boolean(record)} />
                         {record ? (
                           <span className="text-xs text-muted-foreground">
                             Pagada el {record.paidOn.split('-').reverse().join('/')} ·{' '}
@@ -290,7 +293,7 @@ export function PaymentsView({
         title="Marcar liquidación como pagada"
         description={
           settling
-            ? `${settling.name} · ${monthLabel(month)} · ${formatMoney(settling.amountCents)} (${settling.sessions} clases, ${settling.hours} h).`
+            ? `${settling.name} · ${monthLabel(month)} · ${formatMoney(settling.amountCents)} (${settling.sessions} clases, ${formatHours(settling.hours)} h).`
             : ''
         }
         confirmLabel="Marcar pagada"

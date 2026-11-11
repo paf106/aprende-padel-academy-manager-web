@@ -62,14 +62,26 @@ export function Dropdown({
       <button
         type="button"
         aria-label={ariaLabel}
+        title={current?.label}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((v) => !v)}
         className="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-input bg-card px-3 text-sm transition-colors hover:border-muted-foreground/40"
       >
-        <span className={cn('truncate', !current && 'text-muted-foreground')}>
-          {current?.label ?? placeholder}
+        <span className="grid min-w-0 flex-1 text-left">
+          <span className={cn('col-start-1 row-start-1 truncate', !current && 'text-muted-foreground')}>
+            {current?.label ?? placeholder}
+          </span>
+          {all.map((option) => (
+            <span
+              key={option.value}
+              aria-hidden="true"
+              className="invisible col-start-1 row-start-1 h-0 overflow-hidden whitespace-nowrap"
+            >
+              {option.label}
+            </span>
+          ))}
         </span>
         <ChevronDown
           size={16}

@@ -29,7 +29,6 @@ const buildFilters = (clubs: readonly Club[], teachers: readonly Teacher[]): Fil
     key: 'teacher',
     label: 'Profesor',
     allLabel: 'Todos los profesores',
-    className: 'w-52',
     options: teachers.filter((t) => t.active).map((t) => ({ value: t.id, label: teacherName(t) })),
   },
   {
@@ -42,7 +41,6 @@ const buildFilters = (clubs: readonly Club[], teachers: readonly Teacher[]): Fil
     key: 'level',
     label: 'Nivel',
     allLabel: 'Todos los niveles',
-    className: 'w-44',
     options: studentLevels.map((l) => ({ value: l, label: levelLabels[l] })),
   },
   {

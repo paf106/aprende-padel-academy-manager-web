@@ -15,7 +15,12 @@ export const metadata: Metadata = {
   title: 'AprendePadel | Academy Manager',
   description: 'Gestión de clubes y clases de pádel',
 }
-export const viewport: Viewport = { themeColor: '#f8fafc' }
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f5f6f2' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a100c' },
+  ],
+}
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const nonce = (await headers()).get('x-nonce') ?? undefined
   return (

@@ -2,15 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '@/lib/core/cn'
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn(
-        'rounded-[var(--radius-card)] border border-border bg-card shadow-[var(--shadow-card)]',
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <div className={cn('rounded-card border border-border bg-card shadow-card', className)} {...props} />
 }
 
 export function BentoGrid({ className, ...props }: HTMLAttributes<HTMLDivElement>) {

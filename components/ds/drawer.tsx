@@ -52,7 +52,9 @@ export function Drawer({
         </header>
         <div className="min-h-0 flex-1 overflow-auto px-6 py-5">{children}</div>
         {footer ? (
-          <footer className="flex justify-end gap-2 border-t border-border px-6 py-4">{footer}</footer>
+          <footer className="flex flex-wrap justify-end gap-2 border-t border-border px-6 py-4">
+            {footer}
+          </footer>
         ) : null}
       </div>
     </dialog>

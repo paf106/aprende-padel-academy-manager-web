@@ -169,7 +169,7 @@ export function Calendar({
       </div>
       <div
         ref={scroller}
-        className="min-h-0 flex-1 overflow-auto rounded-[var(--radius-card)] border border-border bg-card shadow-[var(--shadow-card)]"
+        className="min-h-0 flex-1 overflow-auto rounded-card border border-border bg-card shadow-card"
       >
         {view === 'day' || view === 'week' ? (
           <TimeGrid

@@ -95,7 +95,7 @@ export function ClubsView() {
         renderCard={(club, menu) => (
           <article
             className={cn(
-              'overflow-hidden rounded-[var(--radius-card)] border border-border bg-card shadow-[var(--shadow-card)]',
+              'overflow-hidden rounded-card border border-border bg-card shadow-card',
               !club.active && 'opacity-70',
             )}
           >

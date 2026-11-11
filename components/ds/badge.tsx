@@ -24,7 +24,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium',
+        'inline-flex h-6 w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-medium',
         tones[tone],
         className,
       )}
@@ -47,7 +47,7 @@ const paymentTone: Record<PaymentStatus, Tone> = {
   pending: 'danger',
   none: 'neutral',
 }
-const paymentLabel: Record<PaymentStatus, string> = {
+export const paymentLabel: Record<PaymentStatus, string> = {
   paid: 'Pagado',
   partial: 'Parcial',
   pending: 'No pagado',
@@ -55,4 +55,9 @@ const paymentLabel: Record<PaymentStatus, string> = {
 }
 export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
   return <Badge tone={paymentTone[status]}>{paymentLabel[status]}</Badge>
+}
+
+/** A teacher settlement is either paid or still pending: it is not a charge that nobody paid. */
+export function SettlementStatusBadge({ paid }: { paid: boolean }) {
+  return <Badge tone={paid ? 'brand' : 'warning'}>{paid ? 'Pagada' : 'Pendiente'}</Badge>
 }

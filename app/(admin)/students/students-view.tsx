@@ -30,7 +30,6 @@ const buildFilters = (clubs: readonly Club[]): FilterDef[] => [
     key: 'level',
     label: 'Nivel',
     allLabel: 'Todos los niveles',
-    className: 'w-44',
     options: studentLevels.map((l) => ({ value: l, label: levelLabels[l] })),
   },
   {
