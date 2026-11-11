@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 export function DeleteDialog({
   open,
   name,
+  person = false,
   blockers,
   onDelete,
   onDeactivate,
@@ -13,6 +14,8 @@ export function DeleteDialog({
 }: {
   open: boolean
   name: string
+  /** People are addressed with "a": "Eliminar a Ana". Other entities are not. */
+  person?: boolean
   blockers: readonly string[]
   onDelete: () => void
   onDeactivate: () => void
@@ -22,8 +25,8 @@ export function DeleteDialog({
     return (
       <ConfirmDialog
         open={open}
-        title={`No se puede eliminar a ${name}`}
-        description="Tiene historial y eliminarlo lo perdería. Puedes darlo de baja: dejará de aparecer como activo pero conservará su historial."
+        title={`No se puede eliminar ${person ? 'a ' : ''}${name}`}
+        description="Tiene historial y, si se elimina, se perdería. Se puede dar de baja: dejará de aparecer como activo pero conservará su historial."
         confirmLabel="Dar de baja"
         tone="primary"
         onConfirm={onDeactivate}
@@ -40,7 +43,7 @@ export function DeleteDialog({
   return (
     <ConfirmDialog
       open={open}
-      title={`Eliminar a ${name}`}
+      title={`Eliminar ${person ? 'a ' : ''}${name}`}
       description="Esta acción no se puede deshacer."
       confirmLabel="Eliminar"
       onConfirm={onDelete}

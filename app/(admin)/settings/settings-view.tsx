@@ -42,7 +42,7 @@ export function SettingsView() {
       <BentoGrid>
         <BentoCard span="xl" title="Cobro de cuotas">
           <div className="grid gap-5">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid items-end gap-4 sm:grid-cols-2">
               <TextField
                 id="included-classes"
                 type="number"

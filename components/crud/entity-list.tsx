@@ -29,6 +29,7 @@ export function EntityList<T>({
   onCreate,
   onRowClick,
   layout = 'table',
+  feminine = false,
   renderCard,
   children,
 }: {
@@ -49,6 +50,8 @@ export function EntityList<T>({
   onCreate: () => void
   onRowClick?: (row: T) => void
   layout?: 'table' | 'cards'
+  /** Grammatical gender of the entity name, for "Nueva sede" and "Ninguna sede coincide". */
+  feminine?: boolean
   /** Card renderer for layout="cards"; receives the row and its actions menu. */
   renderCard?: (row: T, actions: ReactNode) => ReactNode
   /** Extra content rendered below the list. */
@@ -71,7 +74,7 @@ export function EntityList<T>({
         actions={
           <Button onClick={onCreate}>
             <Plus size={16} aria-hidden="true" />
-            Nuevo {singular}
+            {feminine ? 'Nueva' : 'Nuevo'} {singular}
           </Button>
         }
       >
@@ -96,7 +99,11 @@ export function EntityList<T>({
       {layout === 'cards' && renderCard ? (
         rows.length === 0 ? (
           <Card>
-            <EmptyState icon={icon} title={`Ningún ${singular} coincide`} description={emptyDescription} />
+            <EmptyState
+              icon={icon}
+              title={`${feminine ? 'Ninguna' : 'Ningún'} ${singular} coincide`}
+              description={emptyDescription}
+            />
           </Card>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -118,7 +125,11 @@ export function EntityList<T>({
             rowKey={rowKey}
             onRowClick={onRowClick}
             empty={
-              <EmptyState icon={icon} title={`Ningún ${singular} coincide`} description={emptyDescription} />
+              <EmptyState
+                icon={icon}
+                title={`${feminine ? 'Ninguna' : 'Ningún'} ${singular} coincide`}
+                description={emptyDescription}
+              />
             }
           />
         </Card>

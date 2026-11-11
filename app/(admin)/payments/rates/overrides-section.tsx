@@ -15,6 +15,7 @@ import { useAppData } from '@/lib/data/provider'
 import type { RateOverride } from '@/lib/payments/monthly-charge'
 import { overrideSchema, type OverrideInput } from '@/lib/payments/rate-schemas'
 import { SectionCard } from './section-card'
+import { monthLabel } from '../month-picker'
 
 export function OverrideFormDrawer({
   initial,
@@ -147,7 +148,11 @@ export function OverridesSection({ month }: { month: string }) {
           },
           { key: 'amount', header: 'Precio al mes', align: 'right', cell: (o) => formatMoney(o.amountCents) },
           { key: 'reason', header: 'Motivo', cell: (o) => o.reason },
-          { key: 'range', header: 'Meses', cell: (o) => `${o.from}${o.to ? ` a ${o.to}` : ' en adelante'}` },
+          {
+            key: 'range',
+            header: 'Meses',
+            cell: (o) => `${monthLabel(o.from)}${o.to ? ` a ${monthLabel(o.to)}` : ' en adelante'}`,
+          },
           {
             key: 'actions',
             header: '',

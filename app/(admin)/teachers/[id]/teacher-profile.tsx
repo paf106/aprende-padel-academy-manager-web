@@ -88,11 +88,11 @@ export function TeacherProfile({ id, today }: { id: string; today: string }) {
           <dl className="grid gap-3 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">Email</dt>
-              <dd>{teacher.email}</dd>
+              <dd className="min-w-0 text-right [overflow-wrap:anywhere]">{teacher.email || '—'}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">Teléfono</dt>
-              <dd>{teacher.phone}</dd>
+              <dd className="min-w-0 text-right">{teacher.phone || '—'}</dd>
             </div>
           </dl>
         </BentoCard>

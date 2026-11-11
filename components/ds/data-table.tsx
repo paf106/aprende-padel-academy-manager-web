@@ -22,7 +22,13 @@ export function DataTable<T>({
   empty?: ReactNode
   onRowClick?: (row: T) => void
 }) {
-  if (rows.length === 0 && empty) return <>{empty}</>
+  if (rows.length === 0) {
+    return empty ? (
+      <>{empty}</>
+    ) : (
+      <p className="px-6 py-10 text-center text-sm text-muted-foreground">No hay nada que mostrar.</p>
+    )
+  }
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-sm">

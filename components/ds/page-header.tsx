@@ -25,11 +25,20 @@ export function PageToolbar({
   children?: ReactNode
   actions?: ReactNode
 }) {
+  const topbar = actions ? <TopbarActions>{actions}</TopbarActions> : null
+  if (!children) {
+    return (
+      <>
+        <h1 className="sr-only">{title}</h1>
+        {topbar}
+      </>
+    )
+  }
   return (
     <div className="flex flex-wrap items-center gap-2">
       <h1 className="sr-only">{title}</h1>
       {children}
-      {actions ? <TopbarActions>{actions}</TopbarActions> : null}
+      {topbar}
     </div>
   )
 }

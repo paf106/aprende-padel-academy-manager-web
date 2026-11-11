@@ -48,7 +48,7 @@ export function ImportView() {
       <p className="text-sm text-muted-foreground">
         Sube un CSV (exportado desde Excel), revisa la vista previa y confirma.
       </p>
-      <label className="flex cursor-pointer flex-col items-center gap-2 rounded-card border-2 border-dashed border-input bg-card px-6 py-10 text-center transition-colors hover:border-brand">
+      <label className="flex cursor-pointer flex-col items-center gap-2 rounded-card border-2 border-dashed border-input bg-card px-6 py-10 text-center transition-colors hover:border-brand has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand">
         <FileUp size={24} aria-hidden="true" className="text-brand" />
         <span className="font-medium">{fileName || 'Elige un archivo CSV'}</span>
         <span className="text-sm text-muted-foreground">

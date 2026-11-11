@@ -145,6 +145,7 @@ export function TeachersView({ today }: { today: string }) {
         <DeleteDialog
           open
           name={teacherName(deleting)}
+          person
           blockers={teacherDeletionBlockers(teacherUsage(groups, deleting.id))}
           onClose={() => setDeleting(null)}
           onDelete={() => {

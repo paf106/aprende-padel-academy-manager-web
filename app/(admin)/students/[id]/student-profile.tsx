@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, ShieldCheck } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import { Badge, PaymentStatusBadge } from '@/components/ds/badge'
@@ -102,7 +102,7 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
             <div className="grid gap-1">
               {renaming !== null && account ? (
                 <form
-                  className="flex items-end gap-2"
+                  className="flex flex-wrap items-end gap-2"
                   onSubmit={(event) => {
                     event.preventDefault()
                     actions.renameAccount(account.id, renaming)
@@ -174,10 +174,6 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
               {student.guardianPhone ? (
                 <p className="text-muted-foreground">{student.guardianPhone}</p>
               ) : null}
-              <p className="flex items-center gap-2 text-success">
-                <ShieldCheck size={16} aria-hidden="true" /> RGPD aceptado
-              </p>
-              <p className="text-muted-foreground">Autorización de imagen: sí</p>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">No aplica: alumno adulto.</p>
@@ -210,7 +206,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right">{value}</dd>
+      <dd className="min-w-0 text-right [overflow-wrap:anywhere]">{value}</dd>
     </div>
   )
 }

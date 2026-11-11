@@ -67,6 +67,7 @@ export function ClubsView() {
         singular="sede"
         icon={MapPin}
         layout="cards"
+        feminine
         emptyDescription="Prueba a cambiar el filtro o buscar por otro nombre."
         search={{ value: query, onChange: setQuery, placeholder: 'Buscar sede…', label: 'Buscar sede' }}
         filters={filters}
@@ -188,12 +189,15 @@ export function ClubsView() {
                   />
                 </div>
               </div>
-              <Input
-                aria-label="Motivo"
-                placeholder="Motivo (festivo, vacaciones…)"
-                value={closure.reason}
-                onChange={(e) => setClosure((c) => ({ ...c, reason: e.target.value }))}
-              />
+              <div className="grid gap-1.5">
+                <Label htmlFor="closure-reason">Motivo</Label>
+                <Input
+                  id="closure-reason"
+                  placeholder="Festivo, vacaciones…"
+                  value={closure.reason}
+                  onChange={(e) => setClosure((c) => ({ ...c, reason: e.target.value }))}
+                />
+              </div>
               <Button onClick={addClosure}>
                 <Plus size={16} aria-hidden="true" />
                 Añadir

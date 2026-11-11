@@ -120,7 +120,7 @@ export function Calendar({
           <button
             type="button"
             onClick={() => onDateChange(today)}
-            className="h-9 cursor-pointer rounded-full border border-border bg-card px-4 text-sm font-medium hover:bg-muted"
+            className="h-10 cursor-pointer rounded-full border border-border bg-card px-4 text-sm font-medium hover:bg-muted"
           >
             Hoy
           </button>
@@ -300,7 +300,7 @@ function TimeGrid({
 
   return (
     <div>
-      <div className="min-w-[640px]">
+      <div className={cn(days.length > 1 && 'min-w-[640px]')}>
         <div
           className="sticky top-0 z-30 grid border-b border-border bg-card"
           style={{ gridTemplateColumns: `56px repeat(${days.length}, 1fr)` }}
@@ -486,7 +486,7 @@ function MonthGrid({
                 if (event.target === event.currentTarget) onDaySelect?.(day)
               }}
               className={cn(
-                'min-h-28 border-b border-r border-border p-1.5 last:border-r-0',
+                'min-h-28 border-b border-r border-border p-1.5 [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0',
                 !inMonth && 'bg-muted/40',
               )}
             >

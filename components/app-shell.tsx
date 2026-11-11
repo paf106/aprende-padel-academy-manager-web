@@ -11,6 +11,8 @@ import {
   GraduationCap,
   LayoutDashboard,
   MapPin,
+  Menu,
+  Search,
   UserRound,
   Users,
   type LucideIcon,
@@ -61,6 +63,7 @@ export function AppShell({
   )
   const [override, setOverride] = useState<boolean | null>(null)
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
+  const [moreOpen, setMoreOpen] = useState(false)
   const collapsed = override ?? storedCollapsed
 
   const primary = [{ href: '/', label: 'Resumen' }, ...getModuleRoutes(enabled, 'primary')]
@@ -118,7 +121,7 @@ export function AppShell({
             </nav>
           ) : null}
           <div className="mt-auto grid gap-1">
-            {collapsed ? null : <LogoutButton />}
+            <LogoutButton collapsed={collapsed} />
             <button
               type="button"
               onClick={toggle}
@@ -145,9 +148,11 @@ export function AppShell({
           )}
         >
           <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:px-8">
-            <p className="min-w-0 truncate text-lg font-semibold tracking-tight">{sectionTitle}</p>
-            <div className="ml-auto flex items-center gap-3">
-              <div ref={setActionsSlot} className="flex items-center gap-2" />
+            <p className="hidden min-w-0 truncate text-lg font-semibold tracking-tight sm:block">
+              {sectionTitle}
+            </p>
+            <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
+              <div ref={setActionsSlot} className="flex min-w-0 items-center gap-2" />
               <ThemeToggle />
             </div>
           </header>
@@ -177,7 +182,56 @@ export function AppShell({
               </Link>
             )
           })}
+          <button
+            type="button"
+            aria-expanded={moreOpen}
+            aria-controls="more-menu"
+            onClick={() => setMoreOpen((v) => !v)}
+            className={cn(
+              'flex min-w-16 shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium',
+              moreOpen || secondary.some((item) => isActive(item.href))
+                ? 'bg-brand-soft text-brand'
+                : 'text-muted-foreground',
+            )}
+          >
+            <Menu size={18} aria-hidden="true" />
+            Más
+          </button>
         </nav>
+        {moreOpen ? (
+          <div
+            id="more-menu"
+            className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-30 grid gap-1 rounded-2xl border border-border bg-card p-2 shadow-xl md:hidden"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false)
+                window.dispatchEvent(new Event('open-command-palette'))
+              }}
+              className="flex h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm hover:bg-muted"
+            >
+              <Search size={18} aria-hidden="true" />
+              Buscar
+            </button>
+            {secondary.map((item) => {
+              const Icon = icons[item.href] ?? LayoutDashboard
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMoreOpen(false)}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm hover:bg-muted aria-[current=page]:text-brand"
+                >
+                  <Icon size={18} aria-hidden="true" />
+                  {item.label}
+                </Link>
+              )
+            })}
+            <LogoutButton />
+          </div>
+        ) : null}
         <CommandPalette items={commands} />
       </div>
     </TopbarSlotContext.Provider>

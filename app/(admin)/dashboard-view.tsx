@@ -40,7 +40,11 @@ export function DashboardView({ today }: { today: string }) {
     { label: 'Grupos infrautilizados (menos de 2 alumnos)', count: underused.length, href: '/groups' },
     {
       label: 'Liquidaciones de profesores por pagar',
-      count: settlements.filter((s) => s.totalCents > 0).length,
+      count: settlements.filter(
+        (s) =>
+          s.totalCents > 0 &&
+          !demo.teacherSettlements.some((r) => r.teacherId === s.teacherId && r.month === today.slice(0, 7)),
+      ).length,
       href: '/payments?view=teachers',
     },
   ]
@@ -107,11 +111,16 @@ export function DashboardView({ today }: { today: string }) {
           </ul>
         </BentoCard>
         <BentoCard span="md" title="Próximas clases">
+          {upcoming.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No hay clases próximas.</p>
+          ) : null}
           <ul className="grid gap-3">
             {upcoming.map((s) => (
               <li key={s.id} className="flex items-center justify-between gap-2 text-sm">
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{groupById(s.groupId)?.name}</p>
+                  <p className="truncate font-medium">
+                    {s.kind === 'private' ? 'Clase particular' : (groupById(s.groupId)?.name ?? 'Clase')}
+                  </p>
                   <p className="truncate text-xs text-muted-foreground">
                     {s.date.slice(8)}/{s.date.slice(5, 7)} · {s.start} · {teacherLabel(s.teacherId)}
                   </p>

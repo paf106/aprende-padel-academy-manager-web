@@ -23,7 +23,7 @@ export function TeacherPaySection() {
     >
       <div className="grid gap-6 p-5">
         {(['adult', 'child'] as const).map((category) => (
-          <fieldset key={category} className="grid gap-3 sm:grid-cols-3">
+          <fieldset key={category} className="grid items-end gap-3 sm:grid-cols-3">
             <legend className="mb-2 text-sm font-semibold">{categoryLabels[category]}</legend>
             <Field label="Alumnos para la tarifa alta">
               <Input

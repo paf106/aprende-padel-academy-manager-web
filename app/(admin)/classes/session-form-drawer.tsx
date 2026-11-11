@@ -219,7 +219,7 @@ export function SessionFormDrawer({
           ]}
         />
       )}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <TextField
           id="session-date"
           type="date"
@@ -227,7 +227,7 @@ export function SessionFormDrawer({
           value={values.date}
           error={errors.date}
           onChange={(e) => patch({ date: e.target.value })}
-          className="col-span-3 sm:col-span-1"
+          className="col-span-2 sm:col-span-1"
         />
         <TextField
           id="session-start"

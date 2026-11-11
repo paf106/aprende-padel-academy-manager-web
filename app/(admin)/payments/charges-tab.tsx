@@ -143,6 +143,13 @@ export function ChargesTab({
               </tr>
             </thead>
             <tbody>
+              {rows.length === 0 ? (
+                <tr>
+                  <td colSpan={COLUMNS.length} className="px-4 py-10 text-center text-muted-foreground">
+                    No hay cobros que coincidan con los filtros.
+                  </td>
+                </tr>
+              ) : null}
               {rows.map((charge) => {
                 const expanded = open === charge.account.id
                 return (
@@ -186,23 +193,25 @@ export function ChargesTab({
                           ? `${charge.lastPayment.paidOn.split('-').reverse().join('/')} · ${paymentMethodLabels[charge.lastPayment.method]}`
                           : '—'}
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <Button size="sm" variant="ghost" onClick={() => setFixPriceFor(charge.account.id)}>
-                          Fijar precio
-                        </Button>
-                        {charge.balanceCents > 0 ? (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => {
-                              setPayFor(charge.account.id)
-                              setAmount((charge.balanceCents / 100).toFixed(2))
-                              setMethod(billing.allowedPaymentMethods[0] ?? 'cash')
-                            }}
-                          >
-                            Registrar pago
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-2 whitespace-nowrap">
+                          <Button size="sm" variant="ghost" onClick={() => setFixPriceFor(charge.account.id)}>
+                            Fijar precio
                           </Button>
-                        ) : null}
+                          {charge.balanceCents > 0 ? (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => {
+                                setPayFor(charge.account.id)
+                                setAmount((charge.balanceCents / 100).toFixed(2))
+                                setMethod(billing.allowedPaymentMethods[0] ?? 'cash')
+                              }}
+                            >
+                              Registrar pago
+                            </Button>
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                     {expanded ? (

@@ -150,6 +150,7 @@ export function StudentsView() {
         <DeleteDialog
           open
           name={fullName(deleting)}
+          person
           blockers={studentDeletionBlockers(studentUsage(groups, deleting.id))}
           onClose={() => setDeleting(null)}
           onDelete={() => {
