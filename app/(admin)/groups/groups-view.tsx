@@ -151,6 +151,9 @@ export function GroupsView() {
         <DeleteDialog
           open
           name={deleting.name}
+          sessionIds={sessions
+            .filter((s) => s.groupId === deleting.id && s.status === 'pending')
+            .map((s) => s.id)}
           blockers={groupDeletionBlockers({
             completedSessions: sessions.filter((s) => s.groupId === deleting.id && s.status === 'completed')
               .length,

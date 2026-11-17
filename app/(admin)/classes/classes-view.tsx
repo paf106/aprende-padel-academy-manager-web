@@ -2,7 +2,7 @@
 
 import { formatDate } from '@/lib/core/format'
 import { Plus, UserCheck, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { cancellationReasonLabels, classStatusLabels } from '@/lib/core/labels'
 import { followingScope } from '@/lib/data/mutations'
 import { zonedInstant, type CalendarView } from '@/lib/core/dates'
@@ -34,6 +34,8 @@ import { useAppData } from '@/lib/data/provider'
 import { AddGuestPanel } from './add-guest-panel'
 import { CancelSessionDrawer } from './cancel-session-drawer'
 import { SessionFormDrawer } from './session-form-drawer'
+import { SessionNote } from './session-note'
+import { countSessionNotes } from '@/lib/db/notes'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { formatMoney } from '@/lib/core/money'
 import { fullName, teacherName, type Session } from '@/lib/data/types'
@@ -89,6 +91,9 @@ export function ClassesView({ today }: { today: string }) {
   const { club, teacher, status, category } = filterValues
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [massOpen, setMassOpen] = useState(false)
+  const [noteDirty, setNoteDirty] = useState(false)
+  const [askDiscard, setAskDiscard] = useState(false)
+  const [notesToLose, setNotesToLose] = useState(0)
   const [reason, setReason] = useState<CancellationReason>('rain')
   const [cancelling, setCancelling] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
@@ -145,6 +150,7 @@ export function ClassesView({ today }: { today: string }) {
     dropInCents: removingSession ? dropInPrice(extras, removingSession.duration) : 0,
   })
   const deletingSession = sessions.find((s) => s.id === deleting)
+  const closeSelected = () => (noteDirty ? setAskDiscard(true) : setSelectedId(null))
   const deletedSessions = !deletingSession
     ? []
     : deleteScope === 'following' && deletingSession.seriesId
@@ -152,6 +158,19 @@ export function ClassesView({ today }: { today: string }) {
           .filter((s) => s.seriesId === deletingSession.seriesId && s.date >= deletingSession.date)
           .sort((a, b) => a.date.localeCompare(b.date))
       : [deletingSession]
+  const deletedIds = deletedSessions.map((s) => s.id).join(',')
+  useEffect(() => {
+    let current = true
+    if (!deletedIds) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- nothing to delete: no notes would be lost
+      setNotesToLose(0)
+      return
+    }
+    void countSessionNotes(deletedIds.split(',')).then((count) => current && setNotesToLose(count))
+    return () => {
+      current = false
+    }
+  }, [deletedIds])
   // Group members first, then recoveries and single classes, each by name, so rows never jump after saving.
   const orderedAttendees = selected
     ? [...selected.studentIds].sort((a, b) => {
@@ -288,7 +307,8 @@ export function ClassesView({ today }: { today: string }) {
 
       <Drawer
         open={selected !== null}
-        onClose={() => setSelectedId(null)}
+        onClose={closeSelected}
+        guard={noteDirty}
         title={selected ? sessionTitle(selected) : ''}
         description={
           selected ? `${formatDate(selected.date)} · ${selected.start} · ${selected.duration} min` : undefined
@@ -455,6 +475,7 @@ export function ClassesView({ today }: { today: string }) {
               </p>
             </div>
             {selected.status === 'pending' ? <AddGuestPanel session={selected} /> : null}
+            <SessionNote key={selected.id} sessionId={selected.id} onDirtyChange={setNoteDirty} />
           </div>
         ) : null}
       </Drawer>
@@ -527,6 +548,18 @@ export function ClassesView({ today }: { today: string }) {
         }}
       />
       <ConfirmDialog
+        open={askDiscard}
+        title="Notas sin guardar"
+        description="Has escrito una nota que todavía no se ha guardado. Si sales, se perderá."
+        confirmLabel="Salir sin guardar"
+        onClose={() => setAskDiscard(false)}
+        onConfirm={() => {
+          setAskDiscard(false)
+          setNoteDirty(false)
+          setSelectedId(null)
+        }}
+      />
+      <ConfirmDialog
         open={removing !== null}
         title="Quitar alumno de la clase"
         description={removeDescription}
@@ -576,7 +609,7 @@ export function ClassesView({ today }: { today: string }) {
       <ConfirmDialog
         open={deleting !== null}
         title="Eliminar clase"
-        description={deleteDescription(deletedSessions, extraCharges)}
+        description={`${deleteDescription(deletedSessions, extraCharges)}${notesToLose > 0 ? ` ${notesToLose === 1 ? 'Se perderá 1 nota de clase.' : `Se perderán ${notesToLose} notas de clase.`}` : ''}`}
         confirmLabel={deletedSessions.length > 1 ? 'Eliminar clases' : 'Eliminar'}
         onClose={() => {
           setDeleting(null)

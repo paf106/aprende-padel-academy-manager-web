@@ -1,12 +1,14 @@
 'use client'
 
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
+import { notesWarning, useNoteCount } from '@/lib/db/use-note-count'
 
 /** Deletes an entity when it has no history; otherwise explains why and offers to deactivate it instead. */
 export function DeleteDialog({
   open,
   name,
   person = false,
+  sessionIds = [],
   blockers,
   onDelete,
   onDeactivate,
@@ -16,11 +18,14 @@ export function DeleteDialog({
   name: string
   /** People are addressed with "a": "Eliminar a Ana". Other entities are not. */
   person?: boolean
+  /** Classes that deleting removes: when some have a note, the dialog says so. */
+  sessionIds?: readonly string[]
   blockers: readonly string[]
   onDelete: () => void
   onDeactivate: () => void
   onClose: () => void
 }) {
+  const lostNotes = useNoteCount(sessionIds)
   if (blockers.length > 0) {
     return (
       <ConfirmDialog
@@ -44,7 +49,7 @@ export function DeleteDialog({
     <ConfirmDialog
       open={open}
       title={`Eliminar ${person ? 'a ' : ''}${name}`}
-      description="Esta acción no se puede deshacer."
+      description={`Esta acción no se puede deshacer.${notesWarning(lostNotes)}`}
       confirmLabel="Eliminar"
       onConfirm={onDelete}
       onClose={onClose}

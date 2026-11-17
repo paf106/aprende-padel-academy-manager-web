@@ -3,6 +3,7 @@ import { adminRoutes } from '@/lib/api/v1/admin'
 import { getAccount, listAccounts, patchAccount } from '@/lib/api/v1/accounts'
 import { getClass, listClasses, patchAttendance, patchClass, putAttendee } from '@/lib/api/v1/classes'
 import { getMe, patchMe } from '@/lib/api/v1/me'
+import { deleteNote, getNote, putNote } from '@/lib/api/v1/notes'
 import {
   createPayment,
   createReversal,
@@ -25,6 +26,9 @@ export const routes: DefinedRoute[] = [
   patchClass,
   putAttendee,
   patchAttendance,
+  getNote,
+  putNote,
+  deleteNote,
   listPayments,
   getPayment,
   createPayment,

@@ -10,6 +10,7 @@ export function Drawer({
   description,
   children,
   footer,
+  guard = false,
 }: {
   open: boolean
   onClose: () => void
@@ -17,6 +18,8 @@ export function Drawer({
   description?: string
   children: ReactNode
   footer?: ReactNode
+  /** With unsaved changes: Escape does not close the panel by itself, it asks `onClose` (which can confirm). */
+  guard?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -33,6 +36,11 @@ export function Drawer({
       ref={ref}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
+      onCancel={(event) => {
+        if (!guard) return
+        event.preventDefault()
+        onClose()
+      }}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === ref.current) onClose()

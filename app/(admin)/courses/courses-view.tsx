@@ -136,6 +136,9 @@ export function CoursesView() {
         <DeleteDialog
           open
           name={deleting.name}
+          sessionIds={sessions
+            .filter((s) => s.courseId === deleting.id && s.status === 'pending')
+            .map((s) => s.id)}
           blockers={courseDeletionBlockers({
             completedSessions: sessions.filter((s) => s.courseId === deleting.id && s.status === 'completed')
               .length,
