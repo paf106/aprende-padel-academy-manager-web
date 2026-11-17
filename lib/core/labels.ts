@@ -32,6 +32,7 @@ export const moduleLabels: Record<ModuleId, string> = {
   courts: 'Pistas',
   payments: 'Pagos',
   inventory: 'Inventario',
+  tournaments: 'Torneos',
 }
 export const paymentMethodLabels: Record<PaymentMethod, string> = {
   cash: 'Efectivo',

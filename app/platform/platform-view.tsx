@@ -10,7 +10,13 @@ import { PageContainer } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
 
 type Org = { id: string; name: string; clubCount: number; modules: Record<ModuleId, boolean>; paid: boolean }
-const price: Record<ModuleId, number> = { classes: 4900, payments: 3900, courts: 2900, inventory: 1900 }
+const price: Record<ModuleId, number> = {
+  classes: 4900,
+  payments: 3900,
+  courts: 2900,
+  inventory: 1900,
+  tournaments: 2400,
+}
 
 export function PlatformView() {
   const toast = useToast()
@@ -19,14 +25,14 @@ export function PlatformView() {
       id: 'aprende',
       name: 'AprendePadel Academy',
       clubCount: 4,
-      modules: { classes: true, payments: true, courts: false, inventory: false },
+      modules: { classes: true, payments: true, courts: false, inventory: false, tournaments: true },
       paid: true,
     },
     {
       id: 'club-norte',
       name: 'Club Pádel Norte',
       clubCount: 1,
-      modules: { classes: true, payments: false, courts: true, inventory: false },
+      modules: { classes: true, payments: false, courts: true, inventory: false, tournaments: false },
       paid: false,
     },
   ])

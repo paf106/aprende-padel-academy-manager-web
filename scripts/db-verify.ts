@@ -176,6 +176,51 @@ checks.push([
   }),
 ])
 checks.push([
+  'an admin cannot read tournaments directly nor call the sign-up functions',
+  await asUser(admin, async (tx) => {
+    let denied = 0
+    for (const query of [
+      (sp: postgres.TransactionSql) => sp`select count(*) from tournaments.events`,
+      (sp: postgres.TransactionSql) =>
+        sp`select * from tournaments.enroll(${ORG_ID}::uuid, ${crypto.randomUUID()}::uuid, ${crypto.randomUUID()}::uuid, 'x', '[]'::jsonb)`,
+    ]) {
+      try {
+        await tx.savepoint(async (sp) => query(sp))
+      } catch {
+        denied += 1
+      }
+    }
+    return denied === 2
+  }),
+])
+checks.push([
+  'sign-ups never oversell the places, even all at once',
+  await (async () => {
+    const pool = postgres(process.env.SUPABASE_DB_URL!, { max: 8, prepare: false, onnotice: () => undefined })
+    try {
+      const [club] = await pool`select id from core.clubs where organization_id = ${ORG_ID} limit 1`
+      const students =
+        await pool`select id from core.students where organization_id = ${ORG_ID} and active limit 8`
+      const [event] = await pool`
+        insert into tournaments.events (organization_id, club_id, kind, format, title, date, start_time, deadline_date, min_participants, max_participants)
+        values (${ORG_ID}, ${club.id}, 'pozo', 'individual', 'verify tournament', '2099-01-02', '18:00', '2099-01-01', 1, 3) returning id`
+      await Promise.allSettled(
+        students.map(
+          (s) =>
+            pool`select * from tournaments.enroll(${ORG_ID}::uuid, ${event.id}::uuid, ${crypto.randomUUID()}::uuid, 'verify', ${pool.json([{ student_id: s.id }] as never)})`,
+        ),
+      )
+      const [row] =
+        await pool`select count(*) filter (where status = 'confirmed')::int as confirmed, count(*)::int as total from tournaments.entries where event_id = ${event.id}`
+      await pool`delete from tournaments.events where id = ${event.id}`
+      await pool`delete from core.audit_log where user_email = 'verify'`
+      return row.confirmed === 3 && row.total === students.length
+    } finally {
+      await pool.end()
+    }
+  })(),
+])
+checks.push([
   'only the service role can save on behalf of the mobile app',
   await asUser(admin, async (tx) => {
     try {

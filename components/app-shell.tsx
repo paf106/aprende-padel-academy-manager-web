@@ -8,6 +8,7 @@ import {
   CreditCard,
   FileUp,
   Settings,
+  Trophy,
   GraduationCap,
   LayoutDashboard,
   MapPin,
@@ -36,6 +37,7 @@ const icons: Record<string, LucideIcon> = {
   '/teachers': UserRound,
   '/clubs': MapPin,
   '/payments': CreditCard,
+  '/tournaments': Trophy,
   '/import': FileUp,
   '/settings': Settings,
 }

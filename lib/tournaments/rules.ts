@@ -1,0 +1,62 @@
+import { addDays } from '@/lib/core/calendar-nav'
+import { localTodayInTimeZone } from '@/lib/core/dates'
+import type { EntryRecord, TournamentEvent } from '@/lib/tournaments/types'
+
+/** The day before at 20:00: people can sign off until the evening before. */
+export function defaultDeadline(date: string) {
+  return { deadlineDate: addDays(date, -1), deadlineTime: '20:00' }
+}
+
+/** The local date and time (HH:MM) of the venue right now. */
+export function nowLocal(now = new Date(), timeZone = 'Europe/Madrid') {
+  const time = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(now)
+  return { date: localTodayInTimeZone(timeZone, now), time }
+}
+
+type Clock = { date: string; time: string }
+
+/** Whether people can still sign up and sign off by themselves: open, before the deadline and before the event. */
+export function registrationOpen(
+  event: Pick<TournamentEvent, 'status' | 'date' | 'deadlineDate' | 'deadlineTime'>,
+  now: Clock,
+) {
+  if (event.status !== 'open') return false
+  if (now.date > event.date) return false
+  if (now.date !== event.deadlineDate) return now.date < event.deadlineDate
+  return now.time < event.deadlineTime
+}
+
+/** A tournament has ended when its last day is before today. */
+export const isPast = (event: Pick<TournamentEvent, 'date' | 'endDate'>, today: string) =>
+  (event.endDate ?? event.date) < today
+
+export const peopleIn = (entries: readonly EntryRecord[], status: EntryRecord['status']) =>
+  entries.filter((e) => e.status === status).reduce((sum, e) => sum + e.players.length, 0)
+
+export function counts(
+  event: Pick<TournamentEvent, 'minParticipants' | 'maxParticipants'>,
+  entries: readonly EntryRecord[],
+) {
+  const confirmed = peopleIn(entries, 'confirmed')
+  return {
+    confirmed,
+    waitlist: entries.filter((e) => e.status === 'waitlist').length,
+    spotsLeft: Math.max(0, event.maxParticipants - confirmed),
+    missingForMinimum: Math.max(0, event.minParticipants - confirmed),
+    seekingPartner: entries.filter((e) => e.players.length === 1).length,
+  }
+}
+
+/** The position in the waiting list (1 is next), or null when the entry is confirmed. */
+export function waitlistPosition(entries: readonly EntryRecord[], entryId: string) {
+  const waiting = entries
+    .filter((e) => e.status === 'waitlist')
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
+  const index = waiting.findIndex((e) => e.id === entryId)
+  return index === -1 ? null : index + 1
+}

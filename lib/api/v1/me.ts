@@ -17,12 +17,13 @@ export const getMe = defineRoute({
   operationId: 'getMe',
   summary: 'Perfil de quien llama',
   description:
-    'Alumnos: teléfono, cuenta y miembros. Profesores: nombre, teléfono y sedes. Administradores: solo el email.',
+    'Alumnos: teléfono, cuenta y miembros. Profesores: nombre, teléfono y sedes. Administradores: solo el email. En todos, `modules`: los módulos que la academia tiene contratados (`classes`, `payments`, `tournaments`...), para saber qué mostrar.',
   tags: ['Perfil'],
   roles: ['admin', 'teacher', 'student'],
   etag: true,
   response: { status: 200, schema: profile, description: 'El perfil.' },
-  handler: async ({ ctx }) => ok(profileOf(await ctx.data(), ctx.principal)),
+  handler: async ({ ctx }) =>
+    ok({ ...profileOf(await ctx.data(), ctx.principal), modules: await ctx.modules() }),
 })
 
 export const patchMe = defineRoute({
@@ -43,7 +44,7 @@ export const patchMe = defineRoute({
     const result = updateContactPhone(before, principal, body.phone)
     if (!result.ok) throw fromAction(result)
     await ctx.save(before, result.data)
-    return ok(profileOf(result.data, principal))
+    return ok({ ...profileOf(result.data, principal), modules: await ctx.modules() })
   },
 })
 

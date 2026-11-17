@@ -13,7 +13,7 @@ export type StudentGender = (typeof studentGenders)[number]
 export const attendanceStatuses = ['unmarked', 'present', 'absent'] as const
 export type AttendanceStatus = (typeof attendanceStatuses)[number]
 
-export type ModuleId = 'classes' | 'courts' | 'payments' | 'inventory'
+export type ModuleId = 'classes' | 'courts' | 'payments' | 'inventory' | 'tournaments'
 export type PaymentMethod = 'cash' | 'transfer' | 'bizum'
 
 export const cancellationReasons = [

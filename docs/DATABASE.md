@@ -505,6 +505,20 @@ erDiagram
 Views: `free_slots_by_club_slot` (free spots heatmap), `admin_tasks` (classes without attendance, pending
 charges, full or underused groups, pending settlements), `account_debt`, `group_profitability`.
 
+## 5b. Tournaments
+
+Schema `tournaments` (exposed through `pgrst.db_schemas`, set in the migration). Only the service role reaches it: RLS is on and
+there is no policy for authenticated users; the web panel (server actions) and the API check the role and the module first.
+
+- `events`: club, `kind` (tournament, pozo, americano, league), `format` (individual, pairs), title, rules, `date` + `start_time`,
+  `end_date` (leagues only), `deadline_date` + `deadline_time`, `price_cents` (informative), `min_participants`, `max_participants`
+  (people), `poster_url`, `status` (open, cancelled), `cancel_reason`.
+- `entries`: one sign-up (a person or a pair) with `status` confirmed or waitlist; the order of arrival is `created_at`.
+- `players`: one or two per entry (`slot`), a student or a person from outside (`guest_name`, `guest_phone`); a student takes part
+  once per event (partial unique index).
+- Functions `enroll`, `remove_player`, `remove_entry`, `pair_entries`, `set_entry_status`, `reconcile` lock the event row, so places are
+  never oversold, and write the audit log. Posters live in the public bucket `tournament-posters` (`<organization>/<uuid>`).
+
 ## 6. Future modules (reserved only)
 
 ```mermaid

@@ -5,6 +5,19 @@ import { getClass, listClasses, patchAttendance, patchClass, putAttendee } from 
 import { getMe, getMyStats, patchMe } from '@/lib/api/v1/me'
 import { deleteNote, getNote, putNote } from '@/lib/api/v1/notes'
 import {
+  createEntryRoute,
+  createTournamentRoute,
+  deleteEntryRoute,
+  deletePlayerRoute,
+  deleteTournamentRoute,
+  getTournamentRoute,
+  listEntriesRoute,
+  listTournamentsRoute,
+  patchEntryRoute,
+  patchTournamentRoute,
+  searchStudentsRoute,
+} from '@/lib/api/v1/tournaments'
+import {
   createPayment,
   createReversal,
   deleteSettlementPayment,
@@ -43,6 +56,17 @@ export const routes: DefinedRoute[] = [
   listAccounts,
   getAccount,
   patchAccount,
+  listTournamentsRoute,
+  getTournamentRoute,
+  createTournamentRoute,
+  patchTournamentRoute,
+  deleteTournamentRoute,
+  listEntriesRoute,
+  createEntryRoute,
+  patchEntryRoute,
+  deleteEntryRoute,
+  deletePlayerRoute,
+  searchStudentsRoute,
   ...adminRoutes,
 ]
 

@@ -39,6 +39,14 @@ export const modules: readonly ModuleDefinition[] = [
     routes: [{ href: '/payments', label: 'Pagos', section: 'primary' }],
   },
   {
+    id: 'tournaments',
+    name: 'Torneos',
+    description: 'Torneos, pozos, americanos y ligas con inscripciones.',
+    href: '/tournaments',
+    status: 'active',
+    routes: [{ href: '/tournaments', label: 'Torneos', section: 'primary' }],
+  },
+  {
     id: 'courts',
     name: 'Pistas',
     description: 'Reservas y disponibilidad.',

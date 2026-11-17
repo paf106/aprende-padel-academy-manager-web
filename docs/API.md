@@ -25,16 +25,17 @@ from the code.
 
 ## Who can do what
 
-| Resource                                                               | Admin                                                                                               | Teacher                                                  | Student                                                          |
-| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------- |
-| `GET/PATCH /me`                                                        | read                                                                                                | read                                                     | read, change phone                                               |
-| `GET /me/stats`                                                        | —                                                                                                   | classes given, hours and clubs (season and total)        | classes attended and clubs (season and total, per family member) |
-| `/classes/{id}/note`                                                   | read, write, delete                                                                                 | their classes: read, write, delete                       | — (the note is internal)                                         |
-| `GET /clubs`, `GET /clubs/{id}`                                        | full                                                                                                | active clubs, public data (name, address, photo, courts) | same                                                             |
-| `/classes`                                                             | all, filters, finish/cancel/reopen, attendance                                                      | their own; same actions                                  | their account's classes (classmates' first names only)           |
-| `/payments`, `/charges`                                                | everything; reverse payments                                                                        | their students' accounts; **register** payments          | their own account                                                |
-| `/settlements`, `/teachers/{id}/settlements/{month}/payment`           | everything; mark as paid / undo                                                                     | their own (read)                                         | —                                                                |
-| `/students`, `/teachers`, `/clubs`, `/groups`, `/courses`, `/accounts` | full CRUD (`DELETE` answers `409 has_history` when there is history; use `PATCH {"active": false}`) | —                                                        | —                                                                |
+| Resource                                                               | Admin                                                                                               | Teacher                                                  | Student                                                                              |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `GET/PATCH /me`                                                        | read                                                                                                | read                                                     | read, change phone                                                                   |
+| `GET /me/stats`                                                        | —                                                                                                   | classes given, hours and clubs (season and total)        | classes attended and clubs (season and total, per family member)                     |
+| `/tournaments` (and `/entries`, `/players`)                            | full: create, edit, cancel, add and remove people, pair                                             | read; no sign-ups                                        | read, sign up (themselves, a family member, a partner), sign off before the deadline |
+| `/classes/{id}/note`                                                   | read, write, delete                                                                                 | their classes: read, write, delete                       | — (the note is internal)                                                             |
+| `GET /clubs`, `GET /clubs/{id}`                                        | full                                                                                                | active clubs, public data (name, address, photo, courts) | same                                                                                 |
+| `/classes`                                                             | all, filters, finish/cancel/reopen, attendance                                                      | their own; same actions                                  | their account's classes (classmates' first names only)                               |
+| `/payments`, `/charges`                                                | everything; reverse payments                                                                        | their students' accounts; **register** payments          | their own account                                                                    |
+| `/settlements`, `/teachers/{id}/settlements/{month}/payment`           | everything; mark as paid / undo                                                                     | their own (read)                                         | —                                                                                    |
+| `/students`, `/teachers`, `/clubs`, `/groups`, `/courses`, `/accounts` | full CRUD (`DELETE` answers `409 has_history` when there is history; use `PATCH {"active": false}`) | —                                                        | —                                                                                    |
 
 A teacher asking for a class of somebody else gets `404`, so its existence is not revealed. Teachers and students that
 are not active get `403`, and the payment endpoints answer `403 module_disabled` when the module is off.
@@ -79,3 +80,21 @@ leaves an audit row. The web panel uses the same service (`lib/services/notes.ts
 `GET /me/stats` counts in the database, so it covers the whole history. A class counts for a student when it was given
 (completed) and they were not marked absent; for a teacher, when it was completed. The season runs from 1 September to
 30 June.
+
+## Tournaments
+
+The module must be contracted (`GET /me` lists `modules`; without it the endpoints answer `403 module_disabled`). An event is a
+`tournament`, `pozo`, `americano` or `league` (the only one with `endDate`), for `individual` people or for `pairs`. The price is
+informative (it is paid at the venue). Maximum and minimum count **people**, also in pairs.
+
+- **Places:** if everybody of an entry does not fit, it goes to the waiting list (`status: waitlist`). When somebody signs off,
+  or the admin raises the maximum, the waiting list moves up in order of arrival (the first entries that fit). Places are
+  counted inside the database under a lock, so they are never oversold (`db:verify` checks it with parallel sign-ups).
+- **Pairs:** a student signs up with a partner (another student, who sees it in their app) or alone ("looking for a partner",
+  `seeking: true`). If one of a pair signs off, the other stays looking for a partner. The admin pairs two people who are
+  looking (`PATCH …/entries/{id} { pairWith }`, both in the same list).
+- **Deadline:** `deadlineDate` + `deadlineTime` (proposed: the day before at 20:00). Until then students sign up and off by
+  themselves (`registrationOpen`); after it only the admin can, as long as the event is not cancelled.
+- **Privacy:** students and teachers see first names only (and the id of their own players); admins see full names, phones and
+  who is from outside. `GET /students/search?q=` returns first name and the initial of the surname, at least 2 letters.
+- **Cancel:** `PATCH { status: "cancelled", cancelReason }` keeps the list; `open` reopens. `DELETE` only without entries.

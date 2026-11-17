@@ -16,7 +16,8 @@ export const oldestMonth = (now = today()) => addMonths(now.slice(0, 7), -HISTOR
 /** The organization data and the module flags are read once per request, and only when a handler asks for them. */
 export function createContext(principal: Principal) {
   let loaded: Promise<AppData> | null = null
-  let payments: Promise<boolean> | null = null
+  let moduleList: Promise<string[]> | null = null
+  let members: Promise<{ id: string; firstName: string }[]> | null = null
 
   const load = () =>
     (loaded ??= loadAppData({
@@ -40,16 +41,33 @@ export function createContext(principal: Principal) {
     return current
   }
 
-  const paymentsEnabled = () =>
-    (payments ??= (async () => {
-      const { data: row } = await getSupabaseService()
+  /** The modules the organization has contracted, read once per request. */
+  const modules = () =>
+    (moduleList ??= (async () => {
+      const { data: rows } = await getSupabaseService()
         .schema('core')
         .from('organization_modules')
-        .select('enabled')
+        .select('module_id')
         .eq('organization_id', principal.organizationId)
-        .eq('module_id', 'payments')
-        .maybeSingle()
-      return Boolean(row?.enabled)
+        .eq('enabled', true)
+      return (rows ?? []).map((row) => row.module_id as string)
+    })())
+
+  const paymentsEnabled = async () => (await modules()).includes('payments')
+
+  /** The students of the account of a student login, which is who they may sign up. */
+  const accountMembers = () =>
+    (members ??= (async () => {
+      if (principal.role !== 'student') return []
+      const { data: rows } = await getSupabaseService()
+        .schema('core')
+        .from('students')
+        .select('id, first_name, active')
+        .eq('organization_id', principal.organizationId)
+        .eq('account_id', principal.accountId)
+      const found = (rows ?? []).filter((row) => row.active)
+      if (found.length === 0) throw problems.forbidden('Tu cuenta no está activa.')
+      return found.map((row) => ({ id: row.id as string, firstName: row.first_name as string }))
     })())
 
   /** Saves what changed between two states in one transaction, recording who did it. */
@@ -80,7 +98,7 @@ export function createContext(principal: Principal) {
     }
   }
 
-  return { principal, data, paymentsEnabled, save, today: today() }
+  return { principal, data, modules, paymentsEnabled, accountMembers, save, today: today() }
 }
 
 export type ApiContext = ReturnType<typeof createContext>
