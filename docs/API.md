@@ -69,13 +69,13 @@ member. Admins of the web panel use their own token on the same API.
 ## Class notes
 
 Each class can have one internal note (up to 1000 characters): what was worked on and comments. It is stored in
-, apart from the class, so saving a class from an old copy never overwrites a note. returns an
-(the time of the last edit); replaces the note and needs with that when a note already
-exists, otherwise it answers and writes nothing. An empty text deletes the note (). Every save leaves
-an audit row. The web panel uses the same service ().
+`classes.session_notes`, apart from the class, so saving a class from an old copy never overwrites a note. `GET` returns
+an `ETag` (the time of the last edit); `PUT` replaces the note and needs `If-Match` with that `ETag` when a note already
+exists, otherwise it answers `412 note_changed` and writes nothing. An empty text deletes the note (`204`). Every save
+leaves an audit row. The web panel uses the same service (`lib/services/notes.ts`).
 
 ## Statistics
 
-counts in the database, so it covers the whole history. A class counts for a student when it was given
+`GET /me/stats` counts in the database, so it covers the whole history. A class counts for a student when it was given
 (completed) and they were not marked absent; for a teacher, when it was completed. The season runs from 1 September to
 30 June.
