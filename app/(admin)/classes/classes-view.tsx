@@ -1,7 +1,7 @@
 'use client'
 
 import { formatDate } from '@/lib/core/format'
-import { Plus, UserCheck, X } from 'lucide-react'
+import { CalendarX, Plus, UserCheck, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { cancellationReasonLabels, classStatusLabels } from '@/lib/core/labels'
 import { followingScope } from '@/lib/data/mutations'
@@ -23,6 +23,7 @@ import { ClassStatusBadge } from '@/components/ds/badge'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { Button } from '@/components/ds/button'
 import { Drawer } from '@/components/ds/drawer'
+import { MenuButton } from '@/components/ds/menu-button'
 import { Dropdown } from '@/components/ds/dropdown'
 import { FilterBar, type FilterDef } from '@/components/ds/filter-bar'
 import { Badge } from '@/components/ds/badge'
@@ -99,6 +100,7 @@ export function ClassesView({ today }: { today: string }) {
   const [deleting, setDeleting] = useState<string | null>(null)
   const [deleteScope, setDeleteScope] = useState<'one' | 'following'>('one')
   const [resetting, setResetting] = useState<string | null>(null)
+  const [confirmFuture, setConfirmFuture] = useState<string | null>(null)
   const [removing, setRemoving] = useState<{ sessionId: string; studentId: string } | null>(null)
   const [removeScope, setRemoveScope] = useState<'one' | 'following'>('one')
   const [massClub, setMassClub] = useState(activeClubs[0]?.id ?? '')
@@ -277,11 +279,17 @@ export function ClassesView({ today }: { today: string }) {
       <PageToolbar
         title="Clases"
         actions={
-          <Button onClick={() => openNew(date, null)}>
-            <Plus size={16} aria-hidden="true" />
-            <span className="hidden sm:inline">Nueva clase</span>
-            <span className="sm:hidden">Nueva</span>
-          </Button>
+          <>
+            <Button variant="secondary" onClick={() => openMass(date)} aria-label="Cancelar un día">
+              <CalendarX size={16} aria-hidden="true" />
+              <span className="hidden sm:inline">Cancelar un día</span>
+            </Button>
+            <Button onClick={() => openNew(date, null)}>
+              <Plus size={16} aria-hidden="true" />
+              <span className="hidden sm:inline">Nueva clase</span>
+              <span className="sm:hidden">Nueva</span>
+            </Button>
+          </>
         }
       >
         <FilterBar
@@ -313,169 +321,174 @@ export function ClassesView({ today }: { today: string }) {
         description={
           selected ? `${formatDate(selected.date)} · ${selected.start} · ${selected.duration} min` : undefined
         }
+        size="lg"
+        headerActions={
+          selected ? (
+            <MenuButton
+              label="Más acciones de la clase"
+              actions={[
+                {
+                  label: `Cancelar todas las clases del día en ${clubById(selected.clubId)?.name ?? 'la sede'}…`,
+                  onSelect: () => {
+                    if (noteDirty) return setAskDiscard(true)
+                    setSelectedId(null)
+                    openMass(selected.date, selected.clubId)
+                  },
+                },
+                { label: 'Eliminar clase', tone: 'danger', onSelect: () => setDeleting(selected.id) },
+              ]}
+            />
+          ) : undefined
+        }
         footer={
           selected ? (
-            <>
-              <Button
-                variant="ghost"
-                className="mr-auto text-danger"
-                onClick={() => setDeleting(selected.id)}
-              >
-                Eliminar clase
-              </Button>
-              {selected.status !== 'pending' ? (
-                <Button variant="secondary" onClick={() => setResetting(selected.id)}>
-                  Volver a pendiente
+            selected.status === 'pending' ? (
+              <>
+                <Button variant="secondary" onClick={() => setCancelling(selected.id)}>
+                  Cancelar clase…
                 </Button>
-              ) : null}
-              {selected.status === 'pending' ? (
-                <>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setSelectedId(null)
-                      openMass(selected.date, selected.clubId)
-                    }}
-                  >
-                    Cancelar el día
-                  </Button>
-                  <Button variant="secondary" onClick={() => setCancelling(selected.id)}>
-                    Cancelar clase
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      update(selected.id, { status: 'completed' })
-                      toast('Clase marcada como terminada.')
-                    }}
-                  >
-                    Marcar terminada
-                  </Button>
-                </>
-              ) : null}
-            </>
+                <Button
+                  onClick={() => {
+                    if (selected.date > today) return setConfirmFuture(selected.id)
+                    update(selected.id, { status: 'completed' })
+                    toast('Clase marcada como terminada.')
+                  }}
+                >
+                  Marcar terminada
+                </Button>
+              </>
+            ) : (
+              <Button variant="secondary" onClick={() => setResetting(selected.id)}>
+                Volver a pendiente
+              </Button>
+            )
           ) : undefined
         }
       >
         {selected ? (
-          <div className="grid gap-6">
-            <dl className="grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <dt className="text-muted-foreground">Estado</dt>
-                <dd className="mt-1">
-                  <ClassStatusBadge status={selected.status} />
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Sede</dt>
-                <dd className="mt-1 font-medium">{clubById(selected.clubId)?.name}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Categoría</dt>
-                <dd className="mt-1 font-medium">
-                  {categoryLabels[selected.category]} ·{' '}
-                  {levelLabels[selected.level ?? groupById(selected.groupId)?.level ?? 'starter']}
-                </dd>
-              </div>
-              {selected.cancelReason ? (
+          <div className="grid gap-6 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-8">
+            <div className="grid content-start gap-6">
+              <dl className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <dt className="text-muted-foreground">Motivo</dt>
-                  <dd className="mt-1 font-medium">
-                    {cancellationReasonLabels[selected.cancelReason as CancellationReason] ??
-                      selected.cancelReason}
+                  <dt className="text-muted-foreground">Estado</dt>
+                  <dd className="mt-1">
+                    <ClassStatusBadge status={selected.status} />
                   </dd>
                 </div>
-              ) : null}
-            </dl>
-            <div>
-              <Label>Profesor que imparte</Label>
-              <Dropdown
-                aria-label="Profesor que imparte"
-                value={selected.teacherId}
-                onChange={(value) => {
-                  update(selected.id, { teacherId: value })
-                  toast('Sustitución registrada: cobra quien imparte la clase.')
-                }}
-                options={teachers
-                  .filter((t) => t.active)
-                  .map((t) => ({ value: t.id, label: teacherName(t) }))}
-              />
-            </div>
-            <div>
-              <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-sm font-semibold">Asistencia ({selected.studentIds.length})</h3>
-                {selected.status !== 'cancelled' ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() =>
-                      update(selected.id, {
-                        attendance: Object.fromEntries(selected.studentIds.map((id) => [id, 'present'])),
-                      })
-                    }
-                  >
-                    <UserCheck size={14} aria-hidden="true" />
-                    Todos asistieron
-                  </Button>
+                <div>
+                  <dt className="text-muted-foreground">Sede</dt>
+                  <dd className="mt-1 font-medium">{clubById(selected.clubId)?.name}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Categoría</dt>
+                  <dd className="mt-1 font-medium">
+                    {categoryLabels[selected.category]} ·{' '}
+                    {levelLabels[selected.level ?? groupById(selected.groupId)?.level ?? 'starter']}
+                  </dd>
+                </div>
+                {selected.cancelReason ? (
+                  <div>
+                    <dt className="text-muted-foreground">Motivo</dt>
+                    <dd className="mt-1 font-medium">
+                      {cancellationReasonLabels[selected.cancelReason as CancellationReason] ??
+                        selected.cancelReason}
+                    </dd>
+                  </div>
                 ) : null}
+              </dl>
+              <div>
+                <Label>Profesor que imparte</Label>
+                <Dropdown
+                  aria-label="Profesor que imparte"
+                  value={selected.teacherId}
+                  onChange={(value) => {
+                    update(selected.id, { teacherId: value })
+                    toast('Sustitución registrada: cobra quien imparte la clase.')
+                  }}
+                  options={teachers
+                    .filter((t) => t.active)
+                    .map((t) => ({ value: t.id, label: teacherName(t) }))}
+                />
               </div>
-              <ul className="divide-y divide-border rounded-2xl border border-border">
-                {orderedAttendees.map((id) => {
-                  const student = studentById(id)
-                  const value = selected.attendance[id]
-                  return (
-                    <li key={id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
-                      <span className="flex min-w-0 items-center gap-2">
-                        <span className="truncate">{student ? fullName(student) : id}</span>
-                        {selected.guests?.[id] === 'drop_in' ? (
-                          <Badge tone="warning">
-                            Suelta · {formatMoney(dropInPrice(extras, selected.duration))}
-                          </Badge>
-                        ) : null}
-                      </span>
-                      <div
-                        role="group"
-                        aria-label={`Asistencia de ${student?.firstName}`}
-                        className="flex gap-1"
-                      >
-                        {(['present', 'absent'] as const).map((option) => (
-                          <button
-                            key={option}
-                            type="button"
-                            disabled={selected.status === 'cancelled'}
-                            aria-pressed={value === option}
-                            onClick={() =>
-                              update(selected.id, { attendance: { ...selected.attendance, [id]: option } })
-                            }
-                            className={`h-8 cursor-pointer rounded-full px-3 text-xs font-medium disabled:opacity-40 ${value === option ? (option === 'present' ? 'bg-brand text-brand-foreground' : 'bg-danger text-danger-foreground') : 'bg-muted text-muted-foreground'}`}
-                          >
-                            {option === 'present' ? 'Asiste' : 'Falta'}
-                          </button>
-                        ))}
-                        <button
-                          type="button"
-                          aria-label={`Quitar a ${student?.firstName ?? 'alumno'} de la clase`}
-                          title={
-                            selected.kind === 'private' && selected.studentIds.length <= 1
-                              ? 'Para quitar al único alumno, elimina la clase'
-                              : 'Quitar de la clase'
-                          }
-                          disabled={selected.kind === 'private' && selected.studentIds.length <= 1}
-                          onClick={() => setRemoving({ sessionId: selected.id, studentId: id })}
-                          className="grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <h3 className="text-sm font-semibold">Asistencia ({selected.studentIds.length})</h3>
+                  {selected.status !== 'cancelled' ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() =>
+                        update(selected.id, {
+                          attendance: Object.fromEntries(selected.studentIds.map((id) => [id, 'present'])),
+                        })
+                      }
+                    >
+                      <UserCheck size={14} aria-hidden="true" />
+                      Todos asistieron
+                    </Button>
+                  ) : null}
+                </div>
+                <ul className="divide-y divide-border rounded-2xl border border-border">
+                  {orderedAttendees.map((id) => {
+                    const student = studentById(id)
+                    const value = selected.attendance[id]
+                    return (
+                      <li key={id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="truncate">{student ? fullName(student) : id}</span>
+                          {selected.guests?.[id] === 'drop_in' ? (
+                            <Badge tone="warning">
+                              Suelta · {formatMoney(dropInPrice(extras, selected.duration))}
+                            </Badge>
+                          ) : null}
+                        </span>
+                        <div
+                          role="group"
+                          aria-label={`Asistencia de ${student?.firstName}`}
+                          className="flex gap-1"
                         >
-                          <X size={14} aria-hidden="true" />
-                        </button>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Las faltas del alumno se cobran; solo las cancelaciones con descuento se restan de la cuota.
-              </p>
+                          {(['present', 'absent'] as const).map((option) => (
+                            <button
+                              key={option}
+                              type="button"
+                              disabled={selected.status === 'cancelled'}
+                              aria-pressed={value === option}
+                              onClick={() =>
+                                update(selected.id, { attendance: { ...selected.attendance, [id]: option } })
+                              }
+                              className={`h-8 cursor-pointer rounded-full px-3 text-xs font-medium disabled:opacity-40 ${value === option ? (option === 'present' ? 'bg-brand text-brand-foreground' : 'bg-danger text-danger-foreground') : 'bg-muted text-muted-foreground'}`}
+                            >
+                              {option === 'present' ? 'Asiste' : 'Falta'}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            aria-label={`Quitar a ${student?.firstName ?? 'alumno'} de la clase`}
+                            title={
+                              selected.kind === 'private' && selected.studentIds.length <= 1
+                                ? 'Para quitar al único alumno, elimina la clase'
+                                : 'Quitar de la clase'
+                            }
+                            disabled={selected.kind === 'private' && selected.studentIds.length <= 1}
+                            onClick={() => setRemoving({ sessionId: selected.id, studentId: id })}
+                            className="grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <X size={14} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Las faltas del alumno se cobran; solo las cancelaciones con descuento se restan de la cuota.
+                </p>
+              </div>
+              {selected.status === 'pending' ? <AddGuestPanel session={selected} /> : null}
             </div>
-            {selected.status === 'pending' ? <AddGuestPanel session={selected} /> : null}
-            <SessionNote key={selected.id} sessionId={selected.id} onDirtyChange={setNoteDirty} />
+            <div className="content-start">
+              <SessionNote key={selected.id} sessionId={selected.id} onDirtyChange={setNoteDirty} />
+            </div>
           </div>
         ) : null}
       </Drawer>
@@ -483,7 +496,7 @@ export function ClassesView({ today }: { today: string }) {
       <Drawer
         open={massOpen}
         onClose={() => setMassOpen(false)}
-        title="Cancelar por lluvia o mal tiempo"
+        title="Cancelar un día"
         description="Cancela de una vez todas las clases pendientes de una sede en un día."
         footer={
           <>
@@ -533,6 +546,20 @@ export function ClassesView({ today }: { today: string }) {
           </p>
         </div>
       </Drawer>
+      <ConfirmDialog
+        open={confirmFuture !== null}
+        title="Marcar como terminada"
+        description={`Esta clase es el ${formatDate(sessions.find((s) => s.id === confirmFuture)?.date ?? '')} y todavía no ha llegado. ¿Marcarla como terminada? Contará para la liquidación del profesor.`}
+        confirmLabel="Marcar terminada"
+        tone="primary"
+        onClose={() => setConfirmFuture(null)}
+        onConfirm={() => {
+          if (!confirmFuture) return
+          update(confirmFuture, { status: 'completed' })
+          setConfirmFuture(null)
+          toast('Clase marcada como terminada.')
+        }}
+      />
       <ConfirmDialog
         open={resetting !== null}
         title="Volver a pendiente"
