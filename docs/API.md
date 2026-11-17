@@ -25,13 +25,16 @@ from the code.
 
 ## Who can do what
 
-| Resource                                                               | Admin                                                                                               | Teacher                                         | Student                                                |
-| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------ |
-| `GET/PATCH /me`                                                        | read                                                                                                | read                                            | read, change phone                                     |
-| `/classes`                                                             | all, filters, finish/cancel/reopen, attendance                                                      | their own; same actions                         | their account's classes (classmates' first names only) |
-| `/payments`, `/charges`                                                | everything; reverse payments                                                                        | their students' accounts; **register** payments | their own account                                      |
-| `/settlements`, `/teachers/{id}/settlements/{month}/payment`           | everything; mark as paid / undo                                                                     | their own (read)                                | —                                                      |
-| `/students`, `/teachers`, `/clubs`, `/groups`, `/courses`, `/accounts` | full CRUD (`DELETE` answers `409 has_history` when there is history; use `PATCH {"active": false}`) | —                                               | —                                                      |
+| Resource                                                               | Admin                                                                                               | Teacher                                                  | Student                                                          |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------- |
+| `GET/PATCH /me`                                                        | read                                                                                                | read                                                     | read, change phone                                               |
+| `GET /me/stats`                                                        | —                                                                                                   | classes given, hours and clubs (season and total)        | classes attended and clubs (season and total, per family member) |
+| `/classes/{id}/note`                                                   | read, write, delete                                                                                 | their classes: read, write, delete                       | — (the note is internal)                                         |
+| `GET /clubs`, `GET /clubs/{id}`                                        | full                                                                                                | active clubs, public data (name, address, photo, courts) | same                                                             |
+| `/classes`                                                             | all, filters, finish/cancel/reopen, attendance                                                      | their own; same actions                                  | their account's classes (classmates' first names only)           |
+| `/payments`, `/charges`                                                | everything; reverse payments                                                                        | their students' accounts; **register** payments          | their own account                                                |
+| `/settlements`, `/teachers/{id}/settlements/{month}/payment`           | everything; mark as paid / undo                                                                     | their own (read)                                         | —                                                                |
+| `/students`, `/teachers`, `/clubs`, `/groups`, `/courses`, `/accounts` | full CRUD (`DELETE` answers `409 has_history` when there is history; use `PATCH {"active": false}`) | —                                                        | —                                                                |
 
 A teacher asking for a class of somebody else gets `404`, so its existence is not revealed. Teachers and students that
 are not active get `403`, and the payment endpoints answer `403 module_disabled` when the module is off.
@@ -62,3 +65,17 @@ member. Admins of the web panel use their own token on the same API.
 1. Define it with `defineRoute` in `lib/api/v1/` (schemas, roles, response) and add it to `routes` in `lib/api/v1/index.ts`.
 2. Run `bun scripts/gen-api-routes.ts`.
 3. The documentation updates itself; `lib/api/api.test.ts` checks the route files and the conventions.
+
+## Class notes
+
+Each class can have one internal note (up to 1000 characters): what was worked on and comments. It is stored in
+, apart from the class, so saving a class from an old copy never overwrites a note. returns an
+(the time of the last edit); replaces the note and needs with that when a note already
+exists, otherwise it answers and writes nothing. An empty text deletes the note (). Every save leaves
+an audit row. The web panel uses the same service ().
+
+## Statistics
+
+counts in the database, so it covers the whole history. A class counts for a student when it was given
+(completed) and they were not marked absent; for a teacher, when it was completed. The season runs from 1 September to
+30 June.
