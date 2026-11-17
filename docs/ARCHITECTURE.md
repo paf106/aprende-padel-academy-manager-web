@@ -81,6 +81,14 @@ docs/           Documentation
 - Single (drop-in) classes are not created from the interface: nobody has needed them, and trial classes are free and
   are not recorded. The logic (`addGuestToSession`, the drop-in charge, its label in the attendance list) stays so that
   old data keeps working. Private classes are still created with their one or two students from the start.
+- Tournaments (module `tournaments`): a tournament, pozo, americano or league (the only one with an end date), for
+  individuals or pairs, at a club, with price (informative: paid at the venue), rules, optional poster and a minimum and
+  maximum of **people**. People sign up from the app until the deadline (proposed: the day before at 20:00); after it only
+  an admin can. When the places run out, sign-ups go to a waiting list that moves up in order of arrival when somebody
+  signs off or the maximum is raised. In pairs, a student can sign up looking for a partner and the admin pairs them; if
+  one of a pair signs off the other keeps looking. A student takes part once per event. Admins can also sign up people
+  from outside (name and phone). Cancelling keeps the list and can be undone. Students see first names only. Places are
+  counted in the database under a lock, never in the client. Brackets, results and league tables are a later phase.
 
 ## Dates and times
 

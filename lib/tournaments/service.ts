@@ -92,22 +92,7 @@ const toRow = (organizationId: string, input: TournamentInput) => ({
   poster_url: input.poster,
 })
 
-export const inputOf = (event: TournamentEvent): TournamentInput => ({
-  clubId: event.clubId,
-  kind: event.kind,
-  format: event.format,
-  title: event.title,
-  rules: event.rules,
-  date: event.date,
-  startTime: event.startTime,
-  endDate: event.endDate,
-  deadlineDate: event.deadlineDate,
-  deadlineTime: event.deadlineTime,
-  priceCents: event.priceCents,
-  minParticipants: event.minParticipants,
-  maxParticipants: event.maxParticipants,
-  poster: event.poster,
-})
+export { inputOf } from '@/lib/tournaments/input'
 
 const chunks = <T>(items: readonly T[], size: number) =>
   Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, i * size + size))
