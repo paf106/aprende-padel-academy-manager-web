@@ -32,7 +32,6 @@ import { PageContainer, PageToolbar } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
 import type { SessionInput } from '@/lib/classes/session-schema'
 import { useAppData } from '@/lib/data/provider'
-import { AddGuestPanel } from './add-guest-panel'
 import { CancelSessionDrawer } from './cancel-session-drawer'
 import { SessionFormDrawer } from './session-form-drawer'
 import { SessionNote } from './session-note'
@@ -484,7 +483,6 @@ export function ClassesView({ today }: { today: string }) {
                   Las faltas del alumno se cobran; solo las cancelaciones con descuento se restan de la cuota.
                 </p>
               </div>
-              {selected.status === 'pending' ? <AddGuestPanel session={selected} /> : null}
             </div>
             <div className="content-start">
               <SessionNote key={selected.id} sessionId={selected.id} onDirtyChange={setNoteDirty} />

@@ -78,6 +78,9 @@ docs/           Documentation
   (`reverses_id`), neither counts, and the month goes back to unpaid. A payment can be voided once.
 - The payments page can be filtered by club: accounts with a student whose usual club it is, the classes given there
   and its groups.
+- Single (drop-in) classes are not created from the interface: nobody has needed them, and trial classes are free and
+  are not recorded. The logic (`addGuestToSession`, the drop-in charge, its label in the attendance list) stays so that
+  old data keeps working. Private classes are still created with their one or two students from the start.
 
 ## Dates and times
 
