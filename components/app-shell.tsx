@@ -68,6 +68,9 @@ export function AppShell({
 
   const primary = [{ href: '/', label: 'Resumen' }, ...getModuleRoutes(enabled, 'primary')]
   const secondary = getModuleRoutes(enabled, 'secondary')
+  const MOBILE_MAIN = ['/', '/classes', '/students', '/payments']
+  const mobileMain = primary.filter((item) => MOBILE_MAIN.includes(item.href))
+  const mobileMore = [...primary.filter((item) => !MOBILE_MAIN.includes(item.href)), ...secondary]
   const commands: CommandItem[] = [
     ...[...primary, ...secondary].map((r) => ({ id: r.href, label: r.label, href: r.href, group: 'Ir a' })),
     ...searchItems,
@@ -165,7 +168,7 @@ export function AppShell({
           aria-label="Navegación móvil"
           className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-1 overflow-x-auto border-t border-border bg-card/95 p-2 pb-[calc(env(safe-area-inset-bottom)+8px)] backdrop-blur md:hidden"
         >
-          {primary.map((item) => {
+          {mobileMain.map((item) => {
             const Icon = icons[item.href] ?? LayoutDashboard
             return (
               <Link
@@ -173,7 +176,7 @@ export function AppShell({
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 className={cn(
-                  'flex min-w-16 shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium',
+                  'flex min-w-16 flex-1 shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium',
                   isActive(item.href) ? 'bg-brand-soft text-brand' : 'text-muted-foreground',
                 )}
               >
@@ -188,8 +191,8 @@ export function AppShell({
             aria-controls="more-menu"
             onClick={() => setMoreOpen((v) => !v)}
             className={cn(
-              'flex min-w-16 shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium',
-              moreOpen || secondary.some((item) => isActive(item.href))
+              'flex min-w-16 flex-1 shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium',
+              moreOpen || mobileMore.some((item) => isActive(item.href))
                 ? 'bg-brand-soft text-brand'
                 : 'text-muted-foreground',
             )}
@@ -214,7 +217,7 @@ export function AppShell({
               <Search size={18} aria-hidden="true" />
               Buscar
             </button>
-            {secondary.map((item) => {
+            {mobileMore.map((item) => {
               const Icon = icons[item.href] ?? LayoutDashboard
               return (
                 <Link

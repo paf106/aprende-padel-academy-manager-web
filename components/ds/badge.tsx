@@ -58,7 +58,8 @@ export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
 }
 
 /** A teacher settlement is either paid or still pending: it is not a charge that nobody paid. */
-export function SettlementStatusBadge({ paid }: { paid: boolean }) {
+export function SettlementStatusBadge({ paid, empty = false }: { paid: boolean; empty?: boolean }) {
+  if (empty && !paid) return <Badge tone="neutral">Sin clases</Badge>
   return <Badge tone={paid ? 'brand' : 'warning'}>{paid ? 'Pagada' : 'Pendiente'}</Badge>
 }
 

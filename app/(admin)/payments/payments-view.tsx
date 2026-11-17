@@ -195,7 +195,7 @@ export function PaymentsView({
                     )
                     return (
                       <div className="grid justify-items-start gap-0.5">
-                        <SettlementStatusBadge paid={Boolean(record)} />
+                        <SettlementStatusBadge paid={Boolean(record)} empty={s.totalCents === 0} />
                         {record ? (
                           <span className="text-xs text-muted-foreground">
                             Pagada el {formatDate(record.paidOn)} · {formatMoney(record.amountCents)}

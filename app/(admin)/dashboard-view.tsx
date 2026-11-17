@@ -60,24 +60,24 @@ export function DashboardView({ today }: { today: string }) {
     <PageContainer>
       <h1 className="sr-only">Resumen</h1>
       <BentoGrid>
-        <BentoCard span="sm">
+        <BentoCard span="sm" compact>
           <Stat
             value={students.filter((s) => s.active).length}
             label="Alumnos activos"
             hint={`${groups.length} grupos en ${clubs.length} sedes`}
           />
         </BentoCard>
-        <BentoCard span="sm">
+        <BentoCard span="sm" compact>
           <Stat
             value={sessions.filter((s) => s.status === 'completed').length}
             label="Clases terminadas"
             hint={`${sessions.filter((s) => s.status === 'cancelled').length} canceladas`}
           />
         </BentoCard>
-        <BentoCard span="sm">
+        <BentoCard span="sm" compact>
           <Stat value={formatMoney(paid)} label="Cobrado" hint={`de ${formatMoney(due)} previstos`} />
         </BentoCard>
-        <BentoCard span="sm">
+        <BentoCard span="sm" compact>
           <Stat
             value={formatMoney(paid - teacherCost)}
             label="Margen estimado"

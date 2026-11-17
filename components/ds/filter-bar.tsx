@@ -1,10 +1,11 @@
 'use client'
 
-import { X } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { SlidersHorizontal, X } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ds/button'
 import { Dropdown, FilterChips, type Option } from '@/components/ds/dropdown'
 import { SearchInput } from '@/components/ds/input'
+import { cn } from '@/lib/core/cn'
 
 export type FilterDef = {
   key: string
@@ -37,10 +38,9 @@ export function FilterBar({
   /** Marks the clear button as relevant when something outside the bar (e.g. a search box) is filtering. */
   extraActive?: boolean
 }) {
-  const active =
-    filters.some((f) => f.allLabel !== undefined && (values[f.key] ?? '') !== '') ||
-    Boolean(search?.value) ||
-    extraActive
+  const [open, setOpen] = useState(false)
+  const activeFilters = filters.filter((f) => f.allLabel !== undefined && (values[f.key] ?? '') !== '').length
+  const active = activeFilters > 0 || Boolean(search?.value) || extraActive
   return (
     <>
       {search ? (
@@ -52,36 +52,54 @@ export function FilterBar({
           className="w-full sm:w-64"
         />
       ) : null}
-      {filters.map((filter) =>
-        isSelectFilter(filter) ? (
-          <Dropdown
-            key={filter.key}
-            aria-label={filter.label}
-            className={filter.className ?? 'min-w-40 max-w-72'}
-            allLabel={filter.allLabel}
-            searchable={filter.options.length > 6}
-            value={values[filter.key] ?? ''}
-            onChange={(value) => onChange(filter.key, value)}
-            options={filter.options}
-          />
-        ) : (
-          <FilterChips
-            key={filter.key}
-            label={filter.label}
-            value={values[filter.key] ?? ''}
-            onChange={(value) => onChange(filter.key, value)}
-            options={
-              filter.allLabel ? [{ value: '', label: filter.allLabel }, ...filter.options] : filter.options
-            }
-          />
-        ),
-      )}
-      {onClear && active ? (
-        <Button variant="ghost" size="sm" onClick={onClear}>
-          <X size={14} aria-hidden="true" />
-          Limpiar
+      {filters.length > 0 ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-expanded={open}
+          aria-controls="page-filters"
+          onClick={() => setOpen((value) => !value)}
+          className="sm:hidden"
+        >
+          <SlidersHorizontal size={14} aria-hidden="true" />
+          Filtros{activeFilters > 0 ? ` (${activeFilters})` : ''}
         </Button>
       ) : null}
+      <div
+        id="page-filters"
+        className={cn('w-full flex-wrap items-center gap-2 sm:contents', open ? 'flex' : 'hidden')}
+      >
+        {filters.map((filter) =>
+          isSelectFilter(filter) ? (
+            <Dropdown
+              key={filter.key}
+              aria-label={filter.label}
+              className={filter.className ?? 'min-w-40 max-w-72'}
+              allLabel={filter.allLabel}
+              searchable={filter.options.length > 6}
+              value={values[filter.key] ?? ''}
+              onChange={(value) => onChange(filter.key, value)}
+              options={filter.options}
+            />
+          ) : (
+            <FilterChips
+              key={filter.key}
+              label={filter.label}
+              value={values[filter.key] ?? ''}
+              onChange={(value) => onChange(filter.key, value)}
+              options={
+                filter.allLabel ? [{ value: '', label: filter.allLabel }, ...filter.options] : filter.options
+              }
+            />
+          ),
+        )}
+        {onClear && active ? (
+          <Button variant="ghost" size="sm" onClick={onClear}>
+            <X size={14} aria-hidden="true" />
+            Limpiar
+          </Button>
+        ) : null}
+      </div>
       {trailing}
     </>
   )

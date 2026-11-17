@@ -34,6 +34,8 @@ const statusFilters: FilterDef[] = [
   },
 ]
 
+/** Columns left out on phones: the row keeps the account, what is owed and the state; actions move to the detail. */
+const HIDE_ON_PHONE = [1, 2, 5, 6]
 const COLUMNS = ['Cuenta', 'A cobrar', 'Pagado', 'Deuda total', 'Estado', 'Último pago', '']
 
 export function ChargesTab({
@@ -96,17 +98,17 @@ export function ChargesTab({
   return (
     <>
       <BentoGrid>
-        <BentoCard span="md">
+        <BentoCard span="md" compact>
           <Stat value={formatMoney(totals.due)} label={`A cobrar en ${monthLabel(month)}`} />
         </BentoCard>
-        <BentoCard span="md">
+        <BentoCard span="md" compact>
           <Stat
             value={formatMoney(totals.paid)}
             label="Cobrado"
             hint={`${Math.round((totals.paid / Math.max(totals.due, 1)) * 100)}% del total`}
           />
         </BentoCard>
-        <BentoCard span="md">
+        <BentoCard span="md" className="col-span-2">
           <Stat
             value={formatMoney(totals.debt)}
             label="Deuda acumulada"
@@ -136,7 +138,7 @@ export function ChargesTab({
                   <th
                     key={name || 'actions'}
                     scope="col"
-                    className={`px-4 py-3 font-medium ${index === 1 || index === 2 || index === 3 || index === 6 ? 'text-right' : ''}`}
+                    className={`px-3 py-3 font-medium md:px-4 ${index === 1 || index === 2 || index === 3 || index === 6 ? 'text-right' : ''} ${HIDE_ON_PHONE.includes(index) ? 'hidden md:table-cell' : ''}`}
                   >
                     {name}
                   </th>
@@ -156,7 +158,7 @@ export function ChargesTab({
                 return (
                   <Fragment key={charge.account.id}>
                     <tr className="border-b border-border/60">
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3 md:px-4">
                         <button
                           type="button"
                           aria-expanded={expanded}
@@ -174,9 +176,13 @@ export function ChargesTab({
                           </span>
                         </button>
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums">{formatMoney(charge.dueCents)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums">{formatMoney(charge.paidCents)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums">
+                      <td className="hidden px-4 py-3 text-right tabular-nums md:table-cell">
+                        {formatMoney(charge.dueCents)}
+                      </td>
+                      <td className="hidden px-4 py-3 text-right tabular-nums md:table-cell">
+                        {formatMoney(charge.paidCents)}
+                      </td>
+                      <td className="px-3 py-3 text-right tabular-nums md:px-4">
                         {charge.debtCents > 0 ? (
                           <span className={charge.monthsOverdue > 0 ? 'font-semibold text-danger' : ''}>
                             {formatMoney(charge.debtCents)}
@@ -186,15 +192,15 @@ export function ChargesTab({
                           '—'
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3 md:px-4">
                         <PaymentStatusBadge status={charge.status} />
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="hidden px-4 py-3 md:table-cell">
                         {charge.lastPayment
                           ? `${formatDate(charge.lastPayment.paidOn)} · ${paymentMethodLabels[charge.lastPayment.method]}`
                           : '—'}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="hidden px-4 py-3 md:table-cell">
                         <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                           <Button size="sm" variant="ghost" onClick={() => setFixPriceFor(charge.account.id)}>
                             Fijar precio
@@ -217,7 +223,7 @@ export function ChargesTab({
                     </tr>
                     {expanded ? (
                       <tr className="bg-muted/40">
-                        <td colSpan={COLUMNS.length} className="px-10 py-4">
+                        <td colSpan={COLUMNS.length} className="px-4 py-4 md:px-10">
                           <ChargeBreakdown
                             data={{
                               offers: charge.offers,
@@ -229,6 +235,30 @@ export function ChargesTab({
                             catalog={catalog}
                           />
                           <PaymentHistory accountId={charge.account.id} month={month} />
+                          <div className="mt-4 md:hidden">
+                            <div className="flex items-center justify-start flex-wrap gap-2 whitespace-nowrap">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => setFixPriceFor(charge.account.id)}
+                              >
+                                Fijar precio
+                              </Button>
+                              {charge.balanceCents > 0 ? (
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() => {
+                                    setPayFor(charge.account.id)
+                                    setAmount((charge.balanceCents / 100).toFixed(2))
+                                    setMethod(billing.allowedPaymentMethods[0] ?? 'cash')
+                                  }}
+                                >
+                                  Registrar pago
+                                </Button>
+                              ) : null}
+                            </div>
+                          </div>
                         </td>
                       </tr>
                     ) : null}

@@ -141,7 +141,7 @@ export function Calendar({
             <ChevronRight size={18} aria-hidden="true" />
           </button>
         </div>
-        <h2 className="text-lg font-semibold capitalize" aria-live="polite">
+        <h2 className="text-lg font-semibold first-letter:uppercase" aria-live="polite">
           {calendarHeadingLabel(date, view)}
         </h2>
         <div
