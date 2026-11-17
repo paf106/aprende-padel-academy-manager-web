@@ -13,6 +13,9 @@ for (const [path, operations] of byPath) {
   const dir = `app/api/v1${path.replace(/\{(\w+)\}/g, '[$1]')}`
   mkdirSync(dir, { recursive: true })
   const lines = operations.map((o) => `export const ${o.method} = handlerFor('${o.operationId}')`)
-  writeFileSync(`${dir}/route.ts`, `import { handlerFor } from '@/lib/api/v1'\n\n${lines.join('\n')}\n`)
+  writeFileSync(
+    `${dir}/route.ts`,
+    `import { preflight } from '@/lib/api/cors'\nimport { handlerFor } from '@/lib/api/v1'\n\n${lines.join('\n')}\nexport const OPTIONS = preflight\n`,
+  )
   console.log(dir)
 }

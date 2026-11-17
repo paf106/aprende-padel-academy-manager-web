@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { authenticate } from '@/lib/api/auth'
+import { corsHeaders } from '@/lib/api/cors'
 import { createContext, type ApiContext } from '@/lib/api/context'
 import { abandonIdempotent, beginIdempotent, completeIdempotent, hashRequest } from '@/lib/api/idempotency'
 import { ApiProblem, problemResponse, problems, type FieldError } from '@/lib/api/problem'
@@ -102,7 +103,7 @@ export function defineRoute<
   Q extends z.ZodType | undefined = undefined,
   B extends z.ZodType | undefined = undefined,
 >(spec: RouteSpec<P, Q, B>): DefinedRoute {
-  const handler: DefinedRoute['handler'] = async (request, context) => {
+  const run: DefinedRoute['handler'] = async (request, context) => {
     const requestId = request.headers.get('x-request-id')?.match(/^[\w.-]{8,64}$/)?.[0] ?? randomUUID()
     const headers: Record<string, string> = { 'X-Request-Id': requestId }
     try {
@@ -224,6 +225,11 @@ export function defineRoute<
       console.error('api failed', { requestId, path: new URL(request.url).pathname, error })
       return problemResponse(problems.internal(), requestId, headers)
     }
+  }
+  const handler: DefinedRoute['handler'] = async (request, context) => {
+    const response = await run(request, context)
+    for (const [name, value] of Object.entries(corsHeaders(request))) response.headers.set(name, value)
+    return response
   }
   return { spec: spec as unknown as DefinedRoute['spec'], handler }
 }
