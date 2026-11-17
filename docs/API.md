@@ -21,7 +21,7 @@ from the code.
 | Rate limit     | Per user, `API_RATE_LIMIT_PER_MINUTE` (default 120). `RateLimit-Limit/Remaining/Reset` on every answer, `429` + `Retry-After` when exceeded. The counter is in memory per instance; put a shared limiter in front when running several instances.                                      |
 | Limits         | JSON bodies up to 100 KB, `Content-Type: application/json`.                                                                                                                                                                                                                            |
 | Data window    | The last 14 months. Older months answer `422 month_out_of_range` instead of an empty `200`.                                                                                                                                                                                            |
-| CORS           | None: the API is for native apps and servers.                                                                                                                                                                                                                                          |
+| CORS           | Closed by default (native apps, servers). List browser origins in `API_ALLOWED_ORIGINS` to allow them.                                                                                                                                                                                 |
 
 ## Who can do what
 
