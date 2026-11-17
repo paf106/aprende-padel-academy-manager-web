@@ -65,32 +65,38 @@ export const listPayments = defineRoute({
   method: 'GET',
   path: '/payments',
   operationId: 'listPayments',
-  summary: 'Pagos de un mes',
+  summary: 'Pagos de un mes o de un rango de meses',
   description:
     'El libro de pagos del mes, con las anulaciones como entradas aparte que apuntan al pago (`reversesId`). Alumnos: los de su cuenta. Profesores: los de las cuentas de sus alumnos. Administradores: todos.',
   tags: ['Pagos'],
   roles: ['admin', 'teacher', 'student'],
   query: pageQuery.extend({
     month: month.optional().describe('Por defecto, el mes actual.'),
+    from: month.optional().describe('Primer mes de un rango (con `to`); sustituye a `month`.'),
+    to: month.optional().describe('Último mes del rango.'),
     accountId: uuid.optional(),
   }),
   response: { status: 200, schema: pageOf(payment), description: 'Una página de pagos.' },
   handler: async ({ ctx, query }) => {
     await requirePayments(ctx)
     const forMonth = query.month ?? ctx.today.slice(0, 7)
-    assertMonthInRange(forMonth, ctx.today)
+    const [first, last] =
+      query.from || query.to ? [query.from ?? query.to!, query.to ?? query.from!] : [forMonth, forMonth]
+    if (last < first) throw new ApiProblem(422, 'invalid_range', '`to` no puede ser anterior a `from`.')
+    assertMonthInRange(first, ctx.today)
     const data = await ctx.data()
-    const visible = visibleAccounts(ctx, data, forMonth)
+    const visible = visibleAccounts(ctx, data, last)
     const items = data.payments
       .filter(
         (p) =>
-          p.month === forMonth &&
+          p.month >= first &&
+          p.month <= last &&
           visible(p.accountId) &&
           (!query.accountId || p.accountId === query.accountId),
       )
       .map((p) => toPayment(data, p))
-      .sort((a, b) => `${a.paidOn}#${a.id}`.localeCompare(`${b.paidOn}#${b.id}`))
-    return ok(paginate(items, query, (p) => `${p.paidOn}#${p.id}`))
+      .sort((a, b) => `${b.paidOn}#${b.id}`.localeCompare(`${a.paidOn}#${a.id}`))
+    return ok(paginate(items, query, (p) => `${p.paidOn}#${p.id}`, 'desc'))
   },
 })
 

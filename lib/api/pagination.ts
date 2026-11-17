@@ -19,6 +19,7 @@ export function paginate<T>(
   items: readonly T[],
   query: { limit: number; cursor?: string },
   key: (item: T) => string,
+  order: 'asc' | 'desc' = 'asc',
 ): Page<T> {
   let start = 0
   if (query.cursor) {
@@ -28,7 +29,7 @@ export function paginate<T>(
     } catch {
       throw new ApiProblem(422, 'invalid_cursor', 'El cursor no es válido.')
     }
-    start = items.findIndex((item) => key(item) > after)
+    start = items.findIndex((item) => (order === 'asc' ? key(item) > after : key(item) < after))
     if (start === -1) start = items.length
   }
   const data = items.slice(start, start + query.limit)

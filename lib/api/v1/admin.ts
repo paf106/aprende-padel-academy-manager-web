@@ -56,6 +56,8 @@ type CrudConfig<T extends Entity> = {
   blockers: (data: AppData, id: string) => string[]
   /** Properties of the resource that PATCH also accepts besides those of the schema. */
   extraPatch?: z.ZodRawShape
+  /** Roles that may read (list and detail). The others in the list only see what `publicView` returns, of active items. */
+  publicView?: (item: T) => unknown
 }
 
 const missing = (path: string, what: string): FieldError => ({ path, message: `${what} no existe.` })
@@ -100,7 +102,7 @@ function crud<T extends Entity>(config: CrudConfig<T>): DefinedRoute[] {
     summary: `Lista de ${config.tag.toLowerCase()}`,
     description: 'Ordenada por nombre. `q` busca en el nombre; `active` filtra por estado.',
     tags: [config.tag],
-    roles: ['admin'],
+    roles: config.publicView ? ['admin', 'teacher', 'student'] : ['admin'],
     query: pageQuery.extend({
       q: z.string().trim().max(100).optional(),
       active: z.enum(['true', 'false']).optional(),
@@ -111,9 +113,11 @@ function crud<T extends Entity>(config: CrudConfig<T>): DefinedRoute[] {
     response: { status: 200, schema: pageOf(itemSchema), description: 'Una página.' },
     handler: async ({ ctx, query }) => {
       const params = query as unknown as Record<string, string | undefined>
+      const isAdmin = ctx.principal.role === 'admin'
       const items = config
         .list(await ctx.data())
         .filter((item) => {
+          if (!isAdmin && !item.active) return false
           if (params.q && !config.label(item).toLowerCase().includes(params.q.toLowerCase())) return false
           if (params.active && Boolean(item.active) !== (params.active === 'true')) return false
           return Object.entries(config.filters ?? {}).every(
@@ -121,7 +125,8 @@ function crud<T extends Entity>(config: CrudConfig<T>): DefinedRoute[] {
           )
         })
         .sort((a, b) => sortKey(a).localeCompare(sortKey(b)))
-      return ok(paginate(items, query as { limit: number; cursor?: string }, sortKey))
+      const page = paginate(items, query as { limit: number; cursor?: string }, sortKey)
+      return ok(isAdmin || !config.publicView ? page : { ...page, data: page.data.map(config.publicView) })
     },
   })
 
@@ -131,11 +136,17 @@ function crud<T extends Entity>(config: CrudConfig<T>): DefinedRoute[] {
     operationId: `get${config.tag}`,
     summary: `Detalle de ${config.noun}`,
     tags: [config.tag],
-    roles: ['admin'],
+    roles: config.publicView ? ['admin', 'teacher', 'student'] : ['admin'],
     params: z.object({ id: uuid }),
     etag: true,
     response: { status: 200, schema: itemSchema, description: 'El recurso. Lleva `ETag`.' },
-    handler: async ({ ctx, params }) => ok(find(await ctx.data(), params.id)),
+    handler: async ({ ctx, params }) => {
+      const found = find(await ctx.data(), params.id)
+      if (ctx.principal.role === 'admin') return ok(found)
+      if (!found.active || !config.publicView)
+        throw problems.notFound(`No encontramos ${config.noun}.`, `${config.resource}_not_found`)
+      return ok(config.publicView(found))
+    },
   })
 
   const create = defineRoute({
@@ -276,6 +287,16 @@ export const adminRoutes: DefinedRoute[] = [
     schema: clubSchema,
     list: (d) => d.clubs,
     label: (c) => c.name,
+    publicView: (c) => ({
+      id: c.id,
+      name: c.name,
+      address: c.address,
+      city: c.city,
+      postalCode: c.postalCode,
+      color: c.color,
+      courts: c.courts,
+      photo: c.photo,
+    }),
     references: () => [],
     create: (d, i) => mutations.createClub(d, i),
     update: (d, id, i) => mutations.updateClub(d, id, i),

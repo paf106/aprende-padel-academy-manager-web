@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { defineRoute, ok } from '@/lib/api/define'
 import { fromAction, problems } from '@/lib/api/problem'
 import { updateContactPhone } from '@/lib/services/actions'
+import { fullName } from '@/lib/data/types'
+import { profileStats } from '@/lib/services/stats'
 import { profileOf } from '@/lib/services/views'
 
 const profile = z
@@ -42,5 +44,31 @@ export const patchMe = defineRoute({
     if (!result.ok) throw fromAction(result)
     await ctx.save(before, result.data)
     return ok(profileOf(result.data, principal))
+  },
+})
+
+const stats = z.object({ role: z.enum(['teacher', 'student']) }).loose()
+
+export const getMyStats = defineRoute({
+  method: 'GET',
+  path: '/me/stats',
+  operationId: 'getMyStats',
+  summary: 'Estadísticas del perfil',
+  description:
+    'Profesores: clases dadas y horas, en la temporada (1 sep – 30 jun) y en total, y las sedes donde han dado clase. Alumnos: clases a las que han asistido (terminadas y sin marcar como falta), también por miembro de la cuenta, y las sedes donde han tenido clase. Se cuentan en la base de datos, así que cubren todo el historial.',
+  tags: ['Perfil'],
+  roles: ['teacher', 'student'],
+  response: { status: 200, schema: stats, description: 'Las estadísticas.' },
+  handler: async ({ ctx }) => {
+    const principal = ctx.principal
+    if (principal.role === 'admin') throw problems.forbidden()
+    const data = await ctx.data()
+    const names =
+      principal.role === 'student'
+        ? data.students
+            .filter((s) => s.accountId === principal.accountId)
+            .map((s) => ({ id: s.id, name: fullName(s) }))
+        : []
+    return ok(await profileStats(principal, ctx.today, names))
   },
 })

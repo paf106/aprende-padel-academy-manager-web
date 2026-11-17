@@ -21,7 +21,7 @@ export type ClassCard = {
   kind: 'group' | 'private'
   title: string
   level: string | null
-  club: { name: string; address: string; city: string }
+  club: { name: string; address: string; city: string; photo: string; color: string }
   clubId: string
   teacher: string
   teacherId: string
