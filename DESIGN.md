@@ -103,7 +103,7 @@ Cards use a bento grid (6 columns). Everything must work at 375px.
 
 ## Elevation & Depth
 
-Almost flat: a single soft card shadow (`--card-shadow`) and 1px borders. Drawers and dialogs are native `<dialog>`
+Almost flat: a single soft card shadow (`--card-shadow`) and 1px borders. Modals and dialogs are native `<dialog>`
 elements with a 40% black backdrop.
 
 ## Shapes
@@ -116,7 +116,7 @@ Controls 12px, cards 20px (`rounded-card`), buttons, badges, chips and tabs are 
   importe), settlement (Pagada / Pendiente), class (Pendiente / Terminada / Cancelada), active (Activo / De baja).
 - **Dropdown**: sizes to its longest option; keyboard operable.
 - **DataTable**: scrolls horizontally on narrow screens, has a default empty state.
-- **Drawer**: right panel for class details and forms; its footer wraps.
+- **Drawer** (a centered modal): details and forms. `md` (560px) for forms, `lg` (896px, two columns) for the class detail; full screen on phones; header and footer stay fixed and only the body scrolls. A "more actions" menu (`MenuButton`) goes in the header, and the footer holds the one or two decisions of the moment.
 - **Toast**: a persistent live region.
 
 ## Do's and Don'ts

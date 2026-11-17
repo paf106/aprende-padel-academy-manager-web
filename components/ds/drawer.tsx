@@ -2,7 +2,12 @@
 
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { cn } from '@/lib/core/cn'
 
+/**
+ * Centered modal for details and forms (it keeps the name Drawer, and its API, from when it was a side panel). It is a
+ * native <dialog>: Escape, focus and the backdrop come with it. On phones it fills the screen.
+ */
 export function Drawer({
   open,
   onClose,
@@ -10,6 +15,8 @@ export function Drawer({
   description,
   children,
   footer,
+  headerActions,
+  size = 'md',
   guard = false,
 }: {
   open: boolean
@@ -18,7 +25,11 @@ export function Drawer({
   description?: string
   children: ReactNode
   footer?: ReactNode
-  /** With unsaved changes: Escape does not close the panel by itself, it asks `onClose` (which can confirm). */
+  /** Extra controls next to the close button, such as a "more actions" menu. */
+  headerActions?: ReactNode
+  /** `md` for forms, `lg` for a detail with two columns. */
+  size?: 'md' | 'lg'
+  /** With unsaved changes: Escape does not close the modal by itself, it asks `onClose` (which can confirm). */
   guard?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -45,20 +56,25 @@ export function Drawer({
       onClick={(event) => {
         if (event.target === ref.current) onClose()
       }}
-      className="fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-none w-full max-w-md border-l border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/40 open:animate-[drawer-in_180ms_ease-out]"
+      className={cn(
+        'm-auto max-h-[90dvh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-card border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/40 open:flex',
+        'max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0',
+        size === 'lg' ? 'sm:max-w-4xl' : 'sm:max-w-xl',
+      )}
     >
-      <div className="flex h-full flex-col">
-        <header className="flex items-start justify-between gap-3 border-b border-border px-6 py-5">
-          <div>
-            <h2 id={titleId} className="text-lg font-semibold">
-              {title}
-            </h2>
-            {description ? (
-              <p id={descriptionId} className="mt-0.5 text-sm text-muted-foreground">
-                {description}
-              </p>
-            ) : null}
-          </div>
+      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-5 py-4 sm:px-6 sm:py-5">
+        <div className="min-w-0">
+          <h2 id={titleId} className="text-lg font-semibold">
+            {title}
+          </h2>
+          {description ? (
+            <p id={descriptionId} className="mt-0.5 text-sm text-muted-foreground">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          {headerActions}
           <button
             type="button"
             aria-label="Cerrar"
@@ -67,14 +83,14 @@ export function Drawer({
           >
             <X size={18} aria-hidden="true" />
           </button>
-        </header>
-        <div className="min-h-0 flex-1 overflow-auto px-6 py-5">{children}</div>
-        {footer ? (
-          <footer className="flex flex-wrap justify-end gap-2 border-t border-border px-6 py-4">
-            {footer}
-          </footer>
-        ) : null}
-      </div>
+        </div>
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+      {footer ? (
+        <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-border px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-4 max-sm:[&>button]:flex-1">
+          {footer}
+        </footer>
+      ) : null}
     </dialog>
   )
 }
