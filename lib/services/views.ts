@@ -204,6 +204,9 @@ export function teacherPayments(
   const row = buildSettlements(data, `${month}-01`).find((s) => s.teacherId === principal.teacherId)
   const record = data.teacherSettlements.find((s) => s.teacherId === principal.teacherId && s.month === month)
   const accountIds = paymentsEnabled ? teacherAccountIds(data, principal.teacherId, month) : new Set<string>()
+  const grouped = paymentsEnabled
+    ? teacherGroups(data, principal.teacherId, month, accountIds)
+    : { groups: [], others: [] }
   return {
     month,
     paymentsEnabled,
@@ -225,7 +228,54 @@ export function teacherPayments(
         balanceCents: c.balanceCents,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, 'es')),
+    ...grouped,
   }
+}
+
+/** The students of the active groups of a teacher, group by group; those who only had other classes this month go apart. */
+export function teacherGroups(
+  data: AppData,
+  teacherId: string,
+  month: string,
+  accountIds: ReadonlySet<string>,
+) {
+  const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'es')
+  const person = (id: string) => {
+    const s = data.students.find((x) => x.id === id)
+    if (!s || !accountIds.has(s.accountId)) return null
+    return {
+      studentId: s.id,
+      name: fullName(s),
+      accountId: s.accountId,
+      accountName: data.accounts.find((a) => a.id === s.accountId)?.name ?? '',
+    }
+  }
+  const inGroups = new Set<string>()
+  const groups = data.groups
+    .filter((g) => g.teacherId === teacherId && g.active)
+    .map((g) => {
+      g.studentIds.forEach((id) => inGroups.add(id))
+      const club = data.clubs.find((c) => c.id === g.clubId)
+      return {
+        id: g.id,
+        name: g.name,
+        clubName: club?.name ?? '',
+        weekday: g.weekday,
+        start: g.start,
+        students: g.studentIds.flatMap((id) => person(id) ?? []).sort(byName),
+      }
+    })
+    .filter((g) => g.students.length > 0)
+    .sort(
+      (a, b) => a.weekday - b.weekday || a.start.localeCompare(b.start) || a.name.localeCompare(b.name, 'es'),
+    )
+  const loose = new Set<string>()
+  for (const s of data.sessions) {
+    if (s.teacherId === teacherId && s.date.startsWith(month))
+      s.studentIds.forEach((id) => !inGroups.has(id) && loose.add(id))
+  }
+  const others = [...loose].flatMap((id) => person(id) ?? []).sort(byName)
+  return { groups, others }
 }
 
 export function profileOf(data: AppData, principal: Principal): Profile {

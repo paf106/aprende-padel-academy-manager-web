@@ -94,6 +94,16 @@ export type TeacherPayments = {
     paidCents: number
     balanceCents: number
   }[]
+  /** The same accounts by group: the students of each active group of the teacher, and the rest in `others`. */
+  groups: {
+    id: string
+    name: string
+    clubName: string
+    weekday: number
+    start: string
+    students: { studentId: string; name: string; accountId: string; accountName: string }[]
+  }[]
+  others: { studentId: string; name: string; accountId: string; accountName: string }[]
 }
 
 export type Profile =

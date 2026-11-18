@@ -244,6 +244,24 @@ describe('teacher payments', () => {
     expect(teacherPayments(data, teacher, month(), false).accounts).toEqual([])
   })
 
+  it('groups the students by group, with the same account in every group where it appears', () => {
+    const { data, teacher, otherTeacher, madre, ana } = setup()
+    const view = teacherPayments(data, teacher, month(), true)
+    const group = view.groups.find((g) => g.students.some((s) => s.studentId === madre.id))!
+    expect(group.students.map((s) => s.studentId)).toEqual(expect.arrayContaining([madre.id, ana.id]))
+    expect(group.students.every((s) => view.accounts.some((a) => a.accountId === s.accountId))).toBe(true)
+    expect(view.others).toEqual([])
+    const second = mutations.createGroup(data, {
+      ...data.groups[0],
+      name: 'Segundo grupo',
+      studentIds: [madre.id],
+    })
+    const twice = teacherPayments(second, teacher, month(), true)
+    expect(twice.groups.filter((g) => g.students.some((s) => s.studentId === madre.id))).toHaveLength(2)
+    expect(teacherPayments(data, otherTeacher, month(), true).groups).toEqual([])
+    expect(teacherPayments(data, teacher, month(), false)).toMatchObject({ groups: [], others: [] })
+  })
+
   it('registers the payment of a student of theirs and it counts directly', () => {
     const { data, teacher, madre } = setup()
     const input = {

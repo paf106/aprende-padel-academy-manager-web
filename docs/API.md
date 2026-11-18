@@ -97,3 +97,9 @@ informative (it is paid at the venue). Maximum and minimum count **people**, als
 - **Privacy:** students and teachers see first names only (and the id of their own players); admins see full names, phones and
   who is from outside. `GET /students/search?q=` returns first name and the initial of the surname, at least 2 letters.
 - **Cancel:** `PATCH { status: "cancelled", cancelReason }` keeps the list; `open` reopens. `DELETE` only without entries.
+
+## Teacher payments by group
+
+`GET /payments` for a teacher also returns `groups` (their active groups, by day and time, each with its students: `studentId`,
+`name`, `accountId`, `accountName`) and `others` (students who only had other classes that month). Payments are per billing
+account, so the same account shows up in every group where one of its students is; `accounts` keeps the status of each account.
