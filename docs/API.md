@@ -100,6 +100,7 @@ informative (it is paid at the venue). Maximum and minimum count **people**, als
 
 ## Teacher payments by group
 
-`GET /payments` for a teacher also returns `groups` (their active groups, by day and time, each with its students: `studentId`,
-`name`, `accountId`, `accountName`) and `others` (students who only had other classes that month). Payments are per billing
-account, so the same account shows up in every group where one of its students is; `accounts` keeps the status of each account.
+`GET /payment-groups?month=` (teachers only) returns `groups` (their active groups, by day and time, each with its students:
+`studentId`, `name`, `accountId`, `accountName`) and `others` (students who only had other classes that month). Payments are per
+billing account, so the same account shows up in every group where one of its students is; the status of each account is in
+`/charges`.
