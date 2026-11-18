@@ -67,7 +67,7 @@ export const getMyStats = defineRoute({
     const names =
       principal.role === 'student'
         ? data.students
-            .filter((s) => s.accountId === principal.accountId)
+            .filter((s) => s.id === principal.studentId)
             .map((s) => ({ id: s.id, name: fullName(s) }))
         : []
     return ok(await profileStats(principal, ctx.today, names))

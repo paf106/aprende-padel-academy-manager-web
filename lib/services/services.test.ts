@@ -39,11 +39,14 @@ function setup() {
     ana,
     teacher: { role: 'teacher', teacherId: pablo.id, ...base } as Extract<Principal, { role: 'teacher' }>,
     otherTeacher: { role: 'teacher', teacherId: otro.id, ...base } as Extract<Principal, { role: 'teacher' }>,
-    family: { role: 'student', accountId: madre.accountId, ...base } as Extract<
+    family: { role: 'student', accountId: madre.accountId, studentId: madre.id, ...base } as Extract<
       Principal,
       { role: 'student' }
     >,
-    single: { role: 'student', accountId: ana.accountId, ...base } as Extract<Principal, { role: 'student' }>,
+    single: { role: 'student', accountId: ana.accountId, studentId: ana.id, ...base } as Extract<
+      Principal,
+      { role: 'student' }
+    >,
   }
 }
 
@@ -53,7 +56,7 @@ const must = <T>(result: { ok: true; data: T } | { ok: false; error: string }) =
 }
 
 describe('student view', () => {
-  it('shows the classes of every member of the account with the first names of the classmates only', () => {
+  it('shows only the classes of the student of the login with the first names of the classmates only', () => {
     const { data, family, single } = setup()
     const classes = studentClasses(data, family, range)
     expect(classes.length).toBeGreaterThan(5)
@@ -70,7 +73,11 @@ describe('student view', () => {
     const { data, family, teacher } = setup()
     const alone = data.sessions.find((s) => s.groupId && !s.studentIds.includes(family.accountId))!
     const other = data.students.find((s) => s.firstName === 'Luis')!
-    const hidden = studentClassById(data, { ...family, accountId: other.accountId }, alone.id)
+    const hidden = studentClassById(
+      data,
+      { ...family, accountId: other.accountId, studentId: other.id },
+      alone.id,
+    )
     expect(hidden).toBeNull()
     expect(teacherClassById(data, teacher, alone.id)).not.toBeNull()
   })
@@ -100,27 +107,19 @@ describe('student view', () => {
     expect(studentPayments(voided, family, month).paidCents).toBe(0)
   })
 
-  it('shows the profile with the members of the family', () => {
+  it('shows the profile of the student alone', () => {
     const { data, family } = setup()
     expect(profileOf(data, family)).toMatchObject({ role: 'student', email: 'x@y.es' })
-    expect((profileOf(data, family) as { members: unknown[] }).members).toHaveLength(3)
+    expect((profileOf(data, family) as { members: unknown[] }).members).toHaveLength(1)
   })
 
   it('changes the phone of adults and the guardian phone of children, and nothing else', () => {
     const { data, family } = setup()
     const next = must(updateContactPhone(data, family, '+34 600 111 222'))
-    const members = next.students.filter((s) => s.accountId === family.accountId)
-    expect(members.filter((s) => s.category === 'adult').every((s) => s.phone === '+34 600 111 222')).toBe(
-      true,
-    )
-    expect(
-      members.filter((s) => s.category === 'child').every((s) => s.guardianPhone === '+34 600 111 222'),
-    ).toBe(true)
-    expect(members.map((s) => s.email)).toEqual(
-      data.students.filter((s) => s.accountId === family.accountId).map((s) => s.email),
-    )
-    expect(next.students.filter((s) => s.accountId !== family.accountId)).toEqual(
-      data.students.filter((s) => s.accountId !== family.accountId),
+    const self = next.students.find((s) => s.id === family.studentId)!
+    expect(self.category === 'adult' ? self.phone : self.guardianPhone).toBe('+34 600 111 222')
+    expect(next.students.filter((s) => s.id !== family.studentId)).toEqual(
+      data.students.filter((s) => s.id !== family.studentId),
     )
     expect(updateContactPhone(data, family, 'hola').ok).toBe(false)
   })

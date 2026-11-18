@@ -58,8 +58,7 @@ organization. Every save leaves an audit row, and payments remember who entered 
 ## Creating logins
 
 `bun run app-user teacher "Pablo" pablo@correo.es` or `bun run app-user student "Denisa" denisa@correo.es` (a password
-is generated when none is given). A student login belongs to a **billing account**: a tutor or a family sees every
-member. Admins of the web panel use their own token on the same API.
+is generated when none is given). A student login belongs to **one student** (`student_id`): classes, classmates, statistics and tournaments are theirs alone. Payments stay per **billing account** (the family pays together). A tutor with several children needs one email per child (`tutor+hugo@gmail.com` reaches the same inbox). Old logins with only `account_id` resolve to the single active student of the account; with several the API answers `403 student_not_linked` and the login must be created again. Admins of the web panel use their own token on the same API.
 
 ## Adding an endpoint
 

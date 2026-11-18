@@ -34,7 +34,7 @@ export function createContext(principal: Principal) {
     }
     if (
       principal.role === 'student' &&
-      !current.students.some((s) => s.accountId === principal.accountId && s.active)
+      !current.students.some((s) => s.id === principal.studentId && s.active)
     ) {
       throw problems.forbidden('Tu cuenta no está activa.')
     }
@@ -55,8 +55,8 @@ export function createContext(principal: Principal) {
 
   const paymentsEnabled = async () => (await modules()).includes('payments')
 
-  /** The students of the account of a student login, which is who they may sign up. */
-  const accountMembers = () =>
+  /** The student of a student login, which is who they may sign up. */
+  const ownStudents = () =>
     (members ??= (async () => {
       if (principal.role !== 'student') return []
       const { data: rows } = await getSupabaseService()
@@ -64,7 +64,7 @@ export function createContext(principal: Principal) {
         .from('students')
         .select('id, first_name, active')
         .eq('organization_id', principal.organizationId)
-        .eq('account_id', principal.accountId)
+        .eq('id', principal.studentId)
       const found = (rows ?? []).filter((row) => row.active)
       if (found.length === 0) throw problems.forbidden('Tu cuenta no está activa.')
       return found.map((row) => ({ id: row.id as string, firstName: row.first_name as string }))
@@ -98,7 +98,7 @@ export function createContext(principal: Principal) {
     }
   }
 
-  return { principal, data, modules, paymentsEnabled, accountMembers, save, today: today() }
+  return { principal, data, modules, paymentsEnabled, ownStudents, save, today: today() }
 }
 
 export type ApiContext = ReturnType<typeof createContext>

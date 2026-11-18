@@ -52,7 +52,7 @@ const byTime = (a: { date: string; start: string }, b: { date: string; start: st
 export type DateRange = { from: string; to: string }
 
 function studentClass(data: AppData, principal: StudentPrincipal, session: Session): StudentClass | null {
-  const members = membersOfAccount(data, principal.accountId)
+  const members = data.students.filter((s) => s.id === principal.studentId)
   const memberIds = new Set(members.map((m) => m.id))
   const mine = session.studentIds.filter((id) => memberIds.has(id))
   if (mine.length === 0) return null
@@ -240,16 +240,16 @@ export function profileOf(data: AppData, principal: Principal): Profile {
       clubs: (teacher?.clubIds ?? []).flatMap((id) => data.clubs.find((c) => c.id === id)?.name ?? []),
     }
   }
-  const members = membersOfAccount(data, principal.accountId)
+  const self = data.students.find((s) => s.id === principal.studentId)
+  const members = self ? [self] : []
   const contact =
-    members.find((m) => m.category === 'adult' && m.phone)?.phone ??
-    members.find((m) => m.guardianPhone)?.guardianPhone ??
-    members.find((m) => m.phone)?.phone ??
-    ''
+    (self?.category === 'child' ? self.guardianPhone || self.phone : self?.phone || self?.guardianPhone) ?? ''
   return {
     role: 'student',
     email: principal.email,
     phone: contact,
+    studentId: principal.studentId,
+    name: self ? fullName(self) : '',
     accountId: principal.accountId,
     accountName: data.accounts.find((a) => a.id === principal.accountId)?.name ?? '',
     members: members.map((m) => ({ id: m.id, name: fullName(m), category: m.category })),

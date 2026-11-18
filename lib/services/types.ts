@@ -6,7 +6,16 @@ export type ApiRole = 'admin' | 'teacher' | 'student'
 export type Principal =
   | { role: 'admin'; userId: string; email: string; organizationId: string }
   | { role: 'teacher'; userId: string; email: string; organizationId: string; teacherId: string }
-  | { role: 'student'; userId: string; email: string; organizationId: string; accountId: string }
+  | {
+      role: 'student'
+      userId: string
+      email: string
+      organizationId: string
+      /** The billing account of the student: payments are the account's. */
+      accountId: string
+      /** The student of this login: classes, tournaments and statistics are theirs alone. */
+      studentId: string
+    }
 
 export type Attendance = AttendanceStatus
 export type ClassStatus = 'pending' | 'completed' | 'cancelled'
@@ -93,8 +102,12 @@ export type Profile =
       role: 'student'
       email: string
       phone: string
+      studentId: string
+      name: string
       accountId: string
+      /** The billing account, which can be shared with a family. */
       accountName: string
+      /** Only the student of the login; kept as a list for older apps. */
       members: { id: string; name: string; category: 'adult' | 'child' }[]
     }
   | { role: 'teacher'; email: string; name: string; phone: string; clubs: string[] }

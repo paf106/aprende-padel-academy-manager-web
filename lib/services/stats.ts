@@ -89,14 +89,7 @@ export async function profileStats(
     }
   }
 
-  const { data: members, error: memberError } = await db
-    .schema('core')
-    .from('students')
-    .select('id')
-    .eq('organization_id', principal.organizationId)
-    .eq('account_id', principal.accountId)
-  if (memberError) throw memberError
-  const memberIds = (members ?? []).map((m) => m.id as string)
+  const memberIds = [principal.studentId]
   type Attendance = { student_id: string; attendance: string; session: SessionRow | SessionRow[] | null }
   const rows = memberIds.length
     ? await allRows<Attendance>((from, to) =>

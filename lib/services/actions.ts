@@ -130,7 +130,7 @@ export function registerPayment(
   )
 }
 
-/** The user changes their contact phone: adults keep it as their own, children's accounts as the guardian's. */
+/** The student changes their contact phone: an adult their own, a child the guardian's. Nobody else of the family changes. */
 export function updateContactPhone(
   data: AppData,
   principal: StudentPrincipal,
@@ -138,12 +138,11 @@ export function updateContactPhone(
 ): ActionResult<AppData> {
   const cleaned = phone.trim()
   if (!PHONE.test(cleaned)) return fail(400, 'El teléfono no es válido.')
-  if (!data.students.some((s) => s.accountId === principal.accountId))
-    return fail(404, 'No encontramos tu cuenta.')
+  if (!data.students.some((s) => s.id === principal.studentId)) return fail(404, 'No encontramos tu ficha.')
   return ok({
     ...data,
     students: data.students.map((s) => {
-      if (s.accountId !== principal.accountId) return s
+      if (s.id !== principal.studentId) return s
       return s.category === 'child' ? { ...s, guardianPhone: cleaned } : { ...s, phone: cleaned }
     }),
   })

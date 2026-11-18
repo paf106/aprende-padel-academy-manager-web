@@ -121,7 +121,7 @@ const isAdmin = (ctx: ApiContext) => ctx.principal.role === 'admin'
 const clock = () => nowLocal()
 
 async function memberSet(ctx: ApiContext) {
-  return new Set(ctx.principal.role === 'student' ? (await ctx.accountMembers()).map((m) => m.id) : [])
+  return new Set(ctx.principal.role === 'student' ? (await ctx.ownStudents()).map((m) => m.id) : [])
 }
 
 async function viewOf(ctx: ApiContext, id: string) {
@@ -349,7 +349,7 @@ export const createEntryRoute = defineRoute({
       ])
     }
     if (!isAdmin(ctx)) {
-      const members = new Set((await ctx.accountMembers()).map((m) => m.id))
+      const members = new Set((await ctx.ownStudents()).map((m) => m.id))
       const [first, second] = body.players
       if (!first.studentId || !members.has(first.studentId)) {
         throw problems.forbidden('Solo puedes apuntar a miembros de tu cuenta.')
@@ -448,7 +448,7 @@ export const deletePlayerRoute = defineRoute({
     const player = event?.entries.flatMap((e) => e.players).find((p) => p.id === params.playerId)
     if (!event || !player) throw problems.notFound('No encontramos la inscripción.', 'player_not_found')
     if (!isAdmin(ctx)) {
-      const members = new Set((await ctx.accountMembers()).map((m) => m.id))
+      const members = new Set((await ctx.ownStudents()).map((m) => m.id))
       if (!player.studentId || !members.has(player.studentId)) {
         throw problems.notFound('No encontramos la inscripción.', 'player_not_found')
       }

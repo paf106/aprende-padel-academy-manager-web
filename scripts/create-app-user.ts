@@ -8,7 +8,8 @@ import { createClient } from '@supabase/supabase-js'
  *   bun scripts/create-app-user.ts student "Denisa" denisa@correo.es [password]
  *
  * The role and the teacher or billing account are stored in app_metadata, which users cannot edit. For a student the
- * login belongs to the billing account: the tutor of a child, or a family, sees every member of that account.
+ * login belongs to ONE student (student_id) and pays through its billing account. A tutor with several children needs
+ * one email per child: Supabase forbids repeated emails, but tutor+hugo@gmail.com and tutor+lucia@gmail.com reach the same inbox.
  */
 const [role, search, email, givenPassword] = process.argv.slice(2)
 if ((role !== 'teacher' && role !== 'student') || !search || !email) {
@@ -62,7 +63,13 @@ if (role === 'teacher') {
     .select('first_name, last_name')
     .eq('account_id', data[0].account_id)
   console.log(`Account of ${members.data?.map((m) => `${m.first_name} ${m.last_name}`.trim()).join(', ')}`)
-  appMetadata = { role: 'student', organization_id: data[0].organization_id, account_id: data[0].account_id }
+  appMetadata = {
+    role: 'student',
+    organization_id: data[0].organization_id,
+    account_id: data[0].account_id,
+    student_id: data[0].id,
+  }
+  console.log(`Login linked to ${data[0].first_name} ${data[0].last_name}`.trim())
 }
 
 const password = givenPassword ?? randomBytes(9).toString('base64url')

@@ -259,6 +259,7 @@ export const getAccountCharge = defineRoute({
       email: '',
       organizationId: '',
       accountId: params.accountId,
+      studentId: '',
     }
     return ok(studentPayments(data, asStudent, params.month))
   },
