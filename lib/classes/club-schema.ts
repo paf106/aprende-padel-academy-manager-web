@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { amenitiesSchema, openingHoursSchema } from '@/lib/classes/opening-hours'
 
 export const clubColors = ['brand', 'info', 'warning', 'danger'] as const
 export type ClubColor = (typeof clubColors)[number]
@@ -18,6 +19,8 @@ export const clubSchema = z.object({
     .max(50, 'Demasiadas pistas'),
   courtPriceCents: z.number().int().min(0, 'El precio no puede ser negativo'),
   color: z.enum(clubColors),
+  amenities: amenitiesSchema,
+  openingHours: openingHoursSchema,
   photo: z
     .string()
     .refine(
@@ -39,5 +42,7 @@ export const emptyClubInput: ClubInput = {
   courts: 1,
   courtPriceCents: 0,
   color: 'brand',
+  amenities: [],
+  openingHours: {},
   photo: '',
 }

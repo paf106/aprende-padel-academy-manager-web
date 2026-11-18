@@ -563,3 +563,9 @@ erDiagram
   modules and SaaS billing only; support access goes through a logged read-only view.
 - Teacher and student: policies defined for the future mobile app (teachers see their sessions and settlements,
   students see their classes and billing account); no web screens in the MVP.
+
+### Venue information (`core.clubs`)
+
+`amenities text[]` (fixed list: free_parking, showers, cafe, racket_rental, football7, tennis, pool, gym) and `opening_hours jsonb`
+(keys mon..sun, each up to 2 `{open, close}` ranges in HH:MM; a missing day or an empty list is closed). Both are returned by
+`GET /clubs` and `/clubs/{id}` as `amenities` and `openingHours`.

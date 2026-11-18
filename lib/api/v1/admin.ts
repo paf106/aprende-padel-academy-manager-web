@@ -296,6 +296,8 @@ export const adminRoutes: DefinedRoute[] = [
       color: c.color,
       courts: c.courts,
       photo: c.photo,
+      amenities: c.amenities,
+      openingHours: c.openingHours,
     }),
     references: () => [],
     create: (d, i) => mutations.createClub(d, i),

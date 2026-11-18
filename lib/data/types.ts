@@ -12,6 +12,7 @@ import type { ExtraRates } from '@/lib/payments/extras'
 import type { RateOverride } from '@/lib/payments/monthly-charge'
 import type { RateCatalog } from '@/lib/payments/rates'
 import type { BillingSettings } from '@/lib/payments/settings'
+import type { Amenity, OpeningHours } from '@/lib/classes/opening-hours'
 import type { TeacherRates } from '@/lib/payments/teacher-pay'
 
 export type Club = {
@@ -25,6 +26,8 @@ export type Club = {
   /** Court rental price per hour, used by private classes. */
   courtPriceCents: number
   photo: string
+  amenities: Amenity[]
+  openingHours: OpeningHours
   active: boolean
 }
 export type Teacher = {

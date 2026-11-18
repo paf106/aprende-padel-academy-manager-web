@@ -184,6 +184,8 @@ function buildRows(data: AppData): TableRows {
       court_price_cents: c.courtPriceCents,
       color: c.color,
       photo: c.photo,
+      amenities: c.amenities,
+      opening_hours: c.openingHours,
       active: c.active,
     })),
   )
@@ -482,6 +484,8 @@ export function fromRows(rows: TableRows): AppData {
       courts: c.courts,
       courtPriceCents: c.court_price_cents,
       photo: c.photo,
+      amenities: c.amenities ?? [],
+      openingHours: c.opening_hours ?? {},
       active: c.active,
     })),
     closures: get('core.club_closures').map((c) => ({
