@@ -26,6 +26,9 @@ export type Club = {
   /** Court rental price per hour, used by private classes. */
   courtPriceCents: number
   photo: string
+  phone: string
+  website: string
+  mapsUrl: string
   amenities: Amenity[]
   openingHours: OpeningHours
   active: boolean

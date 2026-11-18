@@ -42,6 +42,9 @@ export function ClubFormDrawer({ club, onClose }: { club?: Club; onClose: () => 
           amenities: club.amenities,
           openingHours: club.openingHours,
           photo: club.photo,
+          phone: club.phone,
+          website: club.website,
+          mapsUrl: club.mapsUrl,
         }
       : emptyClubInput,
   )
@@ -136,6 +139,34 @@ export function ClubFormDrawer({ club, onClose }: { club?: Club; onClose: () => 
             value={values.courts}
             error={errors.courts}
             onChange={(e) => set('courts', Number(e.target.value))}
+          />
+          <TextField
+            id="club-phone"
+            type="tel"
+            label="Teléfono (opcional)"
+            placeholder="+34 600 000 000"
+            value={values.phone}
+            error={errors.phone}
+            onChange={(e) => set('phone', e.target.value)}
+          />
+          <TextField
+            id="club-website"
+            type="url"
+            label="Página web (opcional)"
+            placeholder="https://www.mi-club.es"
+            value={values.website}
+            error={errors.website}
+            onChange={(e) => set('website', e.target.value)}
+          />
+          <TextField
+            id="club-maps"
+            type="url"
+            label="Enlace de Google Maps (opcional)"
+            placeholder="https://maps.app.goo.gl/…"
+            hint="Si lo dejas vacío, la app busca por la dirección."
+            value={values.mapsUrl}
+            error={errors.mapsUrl}
+            onChange={(e) => set('mapsUrl', e.target.value)}
           />
           <Field
             label="Precio de la pista por hora (€)"

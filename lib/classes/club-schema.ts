@@ -19,6 +19,26 @@ export const clubSchema = z.object({
     .max(50, 'Demasiadas pistas'),
   courtPriceCents: z.number().int().min(0, 'El precio no puede ser negativo'),
   color: z.enum(clubColors),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^(\+?[\d ]{6,20})?$/, 'El teléfono no es válido'),
+  website: z
+    .string()
+    .trim()
+    .regex(/^(https:\/\/[^\s]+)?$/, 'La web debe empezar por https://'),
+  mapsUrl: z
+    .string()
+    .trim()
+    .regex(/^(https:\/\/[^\s]+)?$/, 'El enlace debe empezar por https://')
+    .refine(
+      (value) =>
+        value === '' ||
+        /^https:\/\/((www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/.test(
+          value,
+        ),
+      'Pega un enlace de Google Maps',
+    ),
   amenities: amenitiesSchema,
   openingHours: openingHoursSchema,
   photo: z
@@ -42,6 +62,9 @@ export const emptyClubInput: ClubInput = {
   courts: 1,
   courtPriceCents: 0,
   color: 'brand',
+  phone: '',
+  website: '',
+  mapsUrl: '',
   amenities: [],
   openingHours: {},
   photo: '',

@@ -569,3 +569,6 @@ erDiagram
 `amenities text[]` (fixed list: free_parking, showers, cafe, racket_rental, football7, tennis, pool, gym) and `opening_hours jsonb`
 (keys mon..sun, each up to 2 `{open, close}` ranges in HH:MM; a missing day or an empty list is closed). Both are returned by
 `GET /clubs` and `/clubs/{id}` as `amenities` and `openingHours`.
+
+`phone`, `website` (https only) and `maps_url` (https, optional exact Google Maps link) hold the contact links; amenities now also include
+`changing_rooms`, `lockers`, `shop` and `wifi` (`showers` means only showers). The API returns `phone`, `website`, `mapsUrl`.

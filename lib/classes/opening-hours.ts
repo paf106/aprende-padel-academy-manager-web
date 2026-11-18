@@ -2,9 +2,13 @@ import { z } from 'zod'
 
 export const amenityIds = [
   'free_parking',
+  'changing_rooms',
   'showers',
+  'lockers',
   'cafe',
+  'shop',
   'racket_rental',
+  'wifi',
   'football7',
   'tennis',
   'pool',
@@ -14,9 +18,13 @@ export type Amenity = (typeof amenityIds)[number]
 
 export const amenityLabels: Record<Amenity, string> = {
   free_parking: 'Parking gratuito',
-  showers: 'Vestuarios y duchas',
+  changing_rooms: 'Vestuarios',
+  showers: 'Duchas',
+  lockers: 'Taquillas',
   cafe: 'Cafetería / bar',
+  shop: 'Tienda',
   racket_rental: 'Alquiler de palas',
+  wifi: 'Wifi',
   football7: 'Fútbol 7',
   tennis: 'Tenis',
   pool: 'Piscina',

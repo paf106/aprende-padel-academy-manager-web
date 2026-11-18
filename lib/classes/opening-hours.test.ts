@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { clubSchema, emptyClubInput } from '@/lib/classes/club-schema'
 import {
   amenitiesSchema,
   formatRanges,
@@ -44,10 +45,32 @@ describe('opening hours', () => {
   })
   it('accepts only known amenities, once each', () => {
     expect(amenitiesSchema.parse(['gym', 'gym', 'pool'])).toEqual(['gym', 'pool'])
+    expect(amenitiesSchema.parse(['wifi', 'shop', 'lockers', 'changing_rooms'])).toHaveLength(4)
     expect(amenitiesSchema.safeParse(['sauna']).success).toBe(false)
   })
   it('writes the ranges', () => {
     expect(formatRanges(hours.mon)).toBe('09:00–14:00 y 17:00–23:00')
     expect(formatRanges([])).toBe('Cerrado')
+  })
+})
+
+describe('club contact', () => {
+  const base = { ...emptyClubInput, name: 'Pioz', address: 'Calle 1', city: 'Pioz' }
+  it('accepts empty contact data and valid links', () => {
+    expect(clubSchema.safeParse(base).success).toBe(true)
+    expect(
+      clubSchema.safeParse({
+        ...base,
+        phone: '+34 600 111 222',
+        website: 'https://club.es',
+        mapsUrl: 'https://maps.app.goo.gl/abc',
+      }).success,
+    ).toBe(true)
+  })
+  it('rejects odd phones, non https links and links that are not Google Maps', () => {
+    expect(clubSchema.safeParse({ ...base, phone: 'llama' }).success).toBe(false)
+    expect(clubSchema.safeParse({ ...base, website: 'http://club.es' }).success).toBe(false)
+    expect(clubSchema.safeParse({ ...base, website: 'javascript:alert(1)' }).success).toBe(false)
+    expect(clubSchema.safeParse({ ...base, mapsUrl: 'https://evil.example/maps' }).success).toBe(false)
   })
 })
