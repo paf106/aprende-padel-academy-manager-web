@@ -49,7 +49,7 @@ export function DeleteDialog({
     <ConfirmDialog
       open={open}
       title={`Eliminar ${person ? 'a ' : ''}${name}`}
-      description={`Esta acción no se puede deshacer.${notesWarning(lostNotes)}`}
+      description={`Esta acción no se puede deshacer.${sessionIds.length > 0 ? ` Se eliminarán también sus ${sessionIds.length} clases pendientes.` : ''}${notesWarning(lostNotes)}`}
       confirmLabel="Eliminar"
       onConfirm={onDelete}
       onClose={onClose}

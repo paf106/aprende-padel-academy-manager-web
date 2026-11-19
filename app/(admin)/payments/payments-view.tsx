@@ -60,6 +60,7 @@ export function PaymentsView({
   } | null>(null)
   const [paidOn, setPaidOn] = useState(today)
   const [undoing, setUndoing] = useState<string | null>(null)
+  const undoingRecord = demo.teacherSettlements.find((r) => r.id === undoing)
   const [month, setMonth] = useState(initialMonth)
   const [clubChoice, setClubChoice] = useState(initialClub)
   const club = demo.activeClubs.some((c) => c.id === clubChoice) ? clubChoice : ''
@@ -323,7 +324,11 @@ export function PaymentsView({
       <ConfirmDialog
         open={undoing !== null}
         title="Deshacer la liquidación"
-        description="La liquidación volverá a estar pendiente de pago."
+        description={
+          undoingRecord
+            ? `La liquidación de ${demo.teacherLabel(undoingRecord.teacherId)} (${formatMoney(undoingRecord.amountCents)}) volverá a estar pendiente de pago.`
+            : ''
+        }
         confirmLabel="Deshacer"
         onClose={() => setUndoing(null)}
         onConfirm={() => {

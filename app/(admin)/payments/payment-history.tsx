@@ -36,6 +36,8 @@ export function PaymentHistory({ accountId, month }: { accountId: string; month:
     close()
   }
   const activeIds = mine.filter((p) => active.has(p.id)).map((p) => p.id)
+  const voidingPayments = mine.filter((p) => voiding?.includes(p.id))
+  const voidingTotal = voidingPayments.reduce((sum, p) => sum + p.amountCents, 0)
 
   return (
     <div className="mt-4 grid gap-2 border-t border-border pt-3 text-sm">
@@ -75,7 +77,7 @@ export function PaymentHistory({ accountId, month }: { accountId: string; month:
       <ConfirmDialog
         open={voiding !== null}
         title={voiding && voiding.length > 1 ? 'Anular todos los pagos del mes' : 'Anular pago'}
-        description="El pago no se borra: queda en el historial como anulado y deja de contar. El mes vuelve a quedar pendiente de cobro."
+        description={`Se anulará ${voidingPayments.length > 1 ? `${voidingPayments.length} pagos por un total de` : 'el pago de'} ${formatMoney(voidingTotal)}. No se borra: queda en el historial como anulado y deja de contar, y el mes vuelve a quedar pendiente de cobro.`}
         confirmLabel="Anular"
         onClose={close}
         onConfirm={confirm}

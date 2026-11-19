@@ -14,6 +14,7 @@ import { categoryLabels } from '@/lib/core/labels'
 import { useAppData } from '@/lib/data/provider'
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V']
+const WEEKDAY_NAMES = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes']
 
 export function DashboardView({ today }: { today: string }) {
   const demo = useAppData()
@@ -21,6 +22,7 @@ export function DashboardView({ today }: { today: string }) {
   const charges = useMemo(() => buildCharges(demo, today), [demo, today])
   const settlements = useMemo(() => buildSettlements(demo, today), [demo, today])
   const sessions = useMemo(() => monthSessions(demo, today), [demo, today])
+  const todays = demo.sessions.filter((s) => s.date === today).sort((a, b) => a.start.localeCompare(b.start))
   const upcoming = demo.sessions
     .filter((s) => s.date >= today && s.status === 'pending')
     .sort((a, b) => `${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`))
@@ -91,6 +93,32 @@ export function DashboardView({ today }: { today: string }) {
           />
         </BentoCard>
 
+        <BentoCard
+          span="xl"
+          title="Hoy"
+          action={
+            <Link href="/classes" className="text-xs font-medium text-brand">
+              Pasar asistencia
+            </Link>
+          }
+        >
+          {todays.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Hoy no hay clases.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {todays.map((s) => (
+                <li key={s.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <span className="min-w-0 truncate">
+                    <span className="font-medium tabular-nums">{s.start}</span>{' '}
+                    {s.kind === 'private' ? 'Clase particular' : (groupById(s.groupId)?.name ?? 'Clase')}{' '}
+                    <span className="text-xs text-muted-foreground">· {teacherLabel(s.teacherId)}</span>
+                  </span>
+                  <ClassStatusBadge status={s.status} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </BentoCard>
         <BentoCard span="xl" title="Tareas pendientes">
           <ul className="divide-y divide-border">
             {tasks.map((task) => (
@@ -141,10 +169,14 @@ export function DashboardView({ today }: { today: string }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-xs text-muted-foreground">
-                <th className="py-1 text-left font-medium">Sede</th>
-                {WEEKDAYS.map((d) => (
-                  <th key={d} className="py-1 font-medium">
-                    {d}
+                <th scope="col" className="py-1 text-left font-medium">
+                  Sede
+                </th>
+                {WEEKDAYS.map((d, i) => (
+                  <th key={d} scope="col" className="py-1 font-medium">
+                    <abbr title={WEEKDAY_NAMES[i]} className="no-underline">
+                      {d}
+                    </abbr>
                   </th>
                 ))}
               </tr>
@@ -152,7 +184,9 @@ export function DashboardView({ today }: { today: string }) {
             <tbody>
               {slots.map(({ club, days }) => (
                 <tr key={club.id}>
-                  <td className="py-1 pr-3 text-muted-foreground">{club.name}</td>
+                  <th scope="row" className="py-1 pr-3 text-left font-normal text-muted-foreground">
+                    {club.name}
+                  </th>
                   {days.map((free, i) => (
                     <td key={i} className="p-0.5 text-center">
                       <span
@@ -166,6 +200,9 @@ export function DashboardView({ today }: { today: string }) {
               ))}
             </tbody>
           </table>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Cada número son las plazas libres de esa sede ese día: 0 es completo, de 1 a 3 quedan pocas.
+          </p>
         </BentoCard>
         <BentoCard
           span="lg"
