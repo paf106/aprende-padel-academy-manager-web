@@ -34,12 +34,19 @@ export function MultiComboboxField({
 }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [activeIndex, setActiveIndex] = useState(0)
   const root = useRef<HTMLDivElement>(null)
-  const listId = useId()
+  const trigger = useRef<HTMLButtonElement>(null)
+  const baseId = useId()
+  const listId = `${baseId}-list`
   const full = max !== undefined && value.length >= max
   const q = query.trim().toLowerCase()
   const visible = options.filter((o) => !q || o.label.toLowerCase().includes(q))
   const sections = [...new Set(visible.map((o) => o.section ?? ''))]
+  const ordered = sections.flatMap((section) => visible.filter((o) => (o.section ?? '') === section))
+  const active = Math.min(activeIndex, Math.max(ordered.length - 1, 0))
+  const optionId = (index: number) => `${baseId}-option-${index}`
+  const activeId = open && ordered.length > 0 ? optionId(active) : undefined
   const selected = value
     .map((v) => options.find((o) => o.value === v))
     .filter((o): o is ComboOption => Boolean(o))
@@ -52,6 +59,10 @@ export function MultiComboboxField({
     document.addEventListener('mousedown', close)
     return () => document.removeEventListener('mousedown', close)
   }, [open])
+
+  useEffect(() => {
+    if (open && activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' })
+  }, [open, activeId])
 
   const toggle = (option: ComboOption) => {
     if (value.includes(option.value)) onChange(value.filter((v) => v !== option.value))
@@ -68,10 +79,29 @@ export function MultiComboboxField({
         ref={root}
         className="relative"
         onKeyDown={(event) => {
-          if (event.key === 'Escape' && open) {
+          if (!open) return
+          if (event.key === 'Escape') {
             event.preventDefault()
             event.stopPropagation()
             setOpen(false)
+            trigger.current?.focus()
+          } else if (event.key === 'Tab') {
+            setOpen(false)
+          } else if (event.key === 'ArrowDown') {
+            event.preventDefault()
+            setActiveIndex((index) => Math.min(Math.min(index, ordered.length - 1) + 1, ordered.length - 1))
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault()
+            setActiveIndex((index) => Math.max(Math.min(index, ordered.length - 1) - 1, 0))
+          } else if (event.key === 'Home' && event.ctrlKey) {
+            event.preventDefault()
+            setActiveIndex(0)
+          } else if (event.key === 'End' && event.ctrlKey) {
+            event.preventDefault()
+            setActiveIndex(Math.max(ordered.length - 1, 0))
+          } else if (event.key === 'Enter') {
+            event.preventDefault()
+            if (ordered[active]) toggle(ordered[active])
           }
         }}
       >
@@ -96,13 +126,18 @@ export function MultiComboboxField({
           </ul>
         ) : null}
         <button
+          ref={trigger}
           type="button"
+          role="combobox"
           aria-label={label}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={listId}
           disabled={full && !open}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => {
+            setActiveIndex(0)
+            setOpen((v) => !v)
+          }}
           className="flex h-10 w-full max-sm:h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border border-input bg-card px-3 text-base sm:text-sm text-muted-foreground hover:border-foreground/50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {full ? 'Aforo completo' : placeholder}
@@ -122,46 +157,70 @@ export function MultiComboboxField({
               />
               <input
                 autoFocus
+                role="combobox"
+                aria-expanded="true"
+                aria-controls={listId}
+                aria-activedescendant={activeId}
+                aria-autocomplete="list"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value)
+                  setActiveIndex(0)
+                }}
                 placeholder="Buscar…"
                 aria-label="Buscar"
                 className="h-9 w-full rounded-lg bg-muted/60 pl-8 pr-2 text-base sm:text-sm"
               />
             </div>
-            <ul id={listId} role="listbox" aria-multiselectable="true" className="max-h-60 overflow-auto">
-              {visible.length === 0 ? (
-                <li className="px-3 py-2 text-sm text-muted-foreground">Sin resultados</li>
-              ) : null}
+            <ul
+              id={listId}
+              role="listbox"
+              aria-multiselectable="true"
+              aria-label={label}
+              className="max-h-60 overflow-auto"
+            >
               {sections.map((section) => (
                 <li key={section || 'all'} role="presentation">
                   {section ? (
-                    <p className="px-3 pb-1 pt-2 text-xs font-medium text-muted-foreground">{section}</p>
+                    <p
+                      aria-hidden="true"
+                      className="px-3 pb-1 pt-2 text-xs font-medium text-muted-foreground"
+                    >
+                      {section}
+                    </p>
                   ) : null}
-                  <ul role="presentation">
-                    {visible
-                      .filter((o) => (o.section ?? '') === section)
-                      .map((option) => {
+                  <ul role="group" aria-label={section || undefined}>
+                    {ordered
+                      .map((option, index) => ({ option, index }))
+                      .filter(({ option }) => (option.section ?? '') === section)
+                      .map(({ option, index }) => {
                         const isSelected = value.includes(option.value)
                         const blocked = !isSelected && (full || option.disabled)
                         return (
-                          <li key={option.value} role="option" aria-selected={isSelected}>
-                            <button
-                              type="button"
-                              disabled={blocked}
-                              onClick={() => toggle(option)}
-                              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              <span className="min-w-0 truncate">
-                                {option.label}
-                                {option.hint ? (
-                                  <span className="ml-2 text-xs text-muted-foreground">{option.hint}</span>
-                                ) : null}
-                              </span>
-                              {isSelected ? (
-                                <Check size={14} aria-hidden="true" className="shrink-0 text-brand" />
+                          <li
+                            key={option.value}
+                            id={optionId(index)}
+                            role="option"
+                            aria-selected={isSelected}
+                            aria-disabled={blocked || undefined}
+                            onMouseDown={(event) => event.preventDefault()}
+                            onMouseMove={() => setActiveIndex(index)}
+                            onClick={() => toggle(option)}
+                            className={cn(
+                              'flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm max-sm:py-3',
+                              index === active && 'bg-muted',
+                              blocked && 'cursor-not-allowed opacity-50',
+                            )}
+                          >
+                            <span className="min-w-0 truncate">
+                              {option.label}
+                              {option.hint ? (
+                                <span className="ml-2 text-xs text-muted-foreground">{option.hint}</span>
                               ) : null}
-                            </button>
+                            </span>
+                            {isSelected ? (
+                              <Check size={14} aria-hidden="true" className="shrink-0 text-brand-strong" />
+                            ) : null}
                           </li>
                         )
                       })}
@@ -169,6 +228,11 @@ export function MultiComboboxField({
                 </li>
               ))}
             </ul>
+            {visible.length === 0 ? (
+              <p role="status" className="px-3 py-2 text-sm text-muted-foreground">
+                Sin resultados
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>
