@@ -95,7 +95,7 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
     {
       label: entry.status === 'confirmed' ? 'Pasar a lista de espera' : 'Pasar a confirmados',
       onSelect: () =>
-        run(
+        void run(
           () =>
             setEntryStatusAction(
               tournament.id,
