@@ -20,6 +20,7 @@ import { formatMoney } from '@/lib/core/money'
 import type { PaymentMethod } from '@/lib/core/types'
 import type { Charge } from '@/lib/data/billing'
 import { useAppData } from '@/lib/data/provider'
+import { Notice } from '@/components/ds/notice'
 
 const statusFilters: FilterDef[] = [
   {
@@ -322,10 +323,10 @@ export function ChargesTab({
             <Label htmlFor="pay-date">Fecha</Label>
             <Input id="pay-date" type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
           </div>
-          <p className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
+          <Notice>
             Los pagos son un registro inmutable: no se pueden editar ni borrar. Si te pasas, el excedente
             queda como saldo a favor.
-          </p>
+          </Notice>
         </div>
       </Drawer>
     </>

@@ -40,6 +40,7 @@ import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { formatMoney } from '@/lib/core/money'
 import { fullName, teacherName, type Session } from '@/lib/data/types'
 import { dropInPrice } from '@/lib/payments/extras'
+import { Notice } from '@/components/ds/notice'
 
 type Attendance = AttendanceStatus
 type SessionState = Session & {
@@ -562,15 +563,15 @@ export function ClassesView({ today }: { today: string }) {
                 .map((r) => ({ value: r, label: cancellationReasonLabels[r] }))}
             />
           </div>
-          <p role="status" className="rounded-xl bg-muted p-3 text-sm font-medium">
+          <Notice className="font-medium">
             {massTargets.length === 0
               ? 'No hay clases pendientes en esa sede y día.'
               : `Se cancelarán ${massTargets.length} ${massTargets.length === 1 ? 'clase pendiente' : 'clases pendientes'} de ${activeClubs.find((c) => c.id === massClub)?.name ?? 'la sede'} el ${formatDate(massDate)}.`}
-          </p>
-          <p className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
+          </Notice>
+          <Notice>
             Según el motivo, los alumnos reciben un descuento en su cuota. Las clases canceladas no se pagan
             al profesor.
-          </p>
+          </Notice>
         </div>
       </Drawer>
       <ConfirmDialog

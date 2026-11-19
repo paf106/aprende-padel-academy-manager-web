@@ -22,6 +22,7 @@ import { fullName, teacherName, type Course } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import { priceCourseEnrollment } from '@/lib/payments/courses'
 import { WEEKDAY_OPTIONS } from '../groups/group-form-drawer'
+import { Notice } from '@/components/ds/notice'
 
 const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>) =>
   values.map((value) => ({ value, label: labels[value] }))
@@ -222,10 +223,10 @@ export function CourseFormDrawer({ course, onClose }: { course?: Course; onClose
         en que empieza el curso, con las ofertas de familia que apliquen.
       </p>
       {otherCategory.length > 0 ? (
-        <p className="rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning">
+        <Notice tone="warning">
           Este curso mezcla categorías: {otherCategory.map(fullName).join(', ')}{' '}
           {otherCategory.length === 1 ? 'es de' : 'son de'} otra categoría que el curso.
-        </p>
+        </Notice>
       ) : null}
     </FormDrawer>
   )

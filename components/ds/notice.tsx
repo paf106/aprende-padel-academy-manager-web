@@ -1,0 +1,28 @@
+import { cn } from '@/lib/core/cn'
+
+const tones = {
+  neutral: 'bg-muted text-muted-foreground',
+  warning: 'bg-warning-soft text-warning',
+  error: 'bg-danger-soft text-danger',
+  success: 'bg-success-soft text-success',
+} as const
+
+/** A short message inside a form, drawer or page: one look for every tone. Errors are announced at once. */
+export function Notice({
+  children,
+  tone = 'neutral',
+  className,
+}: {
+  children: React.ReactNode
+  tone?: keyof typeof tones
+  className?: string
+}) {
+  return (
+    <p
+      className={cn('rounded-xl px-3 py-2 text-sm', tones[tone], className)}
+      role={tone === 'error' ? 'alert' : tone === 'neutral' ? undefined : 'status'}
+    >
+      {children}
+    </p>
+  )
+}

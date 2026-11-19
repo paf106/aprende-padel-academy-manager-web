@@ -18,6 +18,7 @@ import { fullName, teacherName } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import { MAX_PRIVATE_STUDENTS, privateClassPrice } from '@/lib/payments/extras'
 import { ageOn } from '@/lib/payments/pricing'
+import { Notice } from '@/components/ds/notice'
 
 type ExistingSession = { date: string; start: string; duration: number; teacherId: string; status: string }
 type Values = Omit<SessionInput, 'duration'> & { duration: '60' | '90' }
@@ -321,12 +322,12 @@ export function SessionFormDrawer({
           {formatMoney(privatePrice.courtCents[0])} por alumno). Se suma al cobro del mes.
         </p>
       ) : null}
-      {notice ? <p className="rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning">{notice}</p> : null}
+      {notice ? <Notice tone="warning">{notice}</Notice> : null}
       {otherCategory.length > 0 ? (
-        <p className="rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning">
+        <Notice tone="warning">
           Esta clase mezcla categorías: {otherCategory.map(fullName).join(', ')}{' '}
           {otherCategory.length === 1 ? 'es de' : 'son de'} otra categoría que la clase.
-        </p>
+        </Notice>
       ) : null}
     </FormDrawer>
   )

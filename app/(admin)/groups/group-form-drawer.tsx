@@ -13,6 +13,7 @@ import { studentCategories, studentLevels } from '@/lib/core/types'
 import { validate } from '@/lib/core/validation'
 import { fullName, teacherName, type Group } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
+import { Notice } from '@/components/ds/notice'
 
 export const WEEKDAY_OPTIONS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map(
   (label, index) => ({
@@ -201,10 +202,10 @@ export function GroupFormDrawer({ group, onClose }: { group?: Group; onClose: ()
           .sort((a, b) => a.section.localeCompare(b.section))}
       />
       {otherCategory.length > 0 ? (
-        <p className="rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning">
+        <Notice tone="warning">
           Este grupo mezcla categorías: {otherCategory.map(fullName).join(', ')}{' '}
           {otherCategory.length === 1 ? 'es de' : 'son de'} otra categoría que el grupo.
-        </p>
+        </Notice>
       ) : null}
       {group ? (
         <SelectField

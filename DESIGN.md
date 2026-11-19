@@ -91,7 +91,7 @@ fill uses `danger-foreground`, never white, because the dark theme danger is lig
 
 ## Typography
 
-Onest everywhere. Body 14px, labels 13px medium, section headings 18px semibold. Numbers in tables use tabular
+Onest everywhere. Body 14px, labels 13px medium. Headings have three sizes and no others: page title 24px semibold (`PageHeader`, error and not-found screens), section and dialog headings 18px semibold, and the 14px muted label that names a card (`BentoCard`). Text inside fields is 16px on phones (so iOS does not zoom) and 14px from `sm` up. Numbers in tables use tabular
 figures and are right-aligned. Money is formatted by `formatMoney`, dates by `formatDate`, months by `formatMonth`,
 hours with a decimal comma.
 
@@ -113,7 +113,15 @@ Controls 12px, cards 20px (`rounded-card`), buttons, badges, chips and tabs are 
 ## Components
 
 - **Badge**: pill with a dot, `w-fit`, never wraps. Status wording is shared: payment (Pagado / Parcial / No pagado / Sin
-  importe), settlement (Pagada / Pendiente), class (Pendiente / Terminada / Cancelada), active (Activo / De baja).
+  importe), settlement (Pagada / Pendiente / Sin clases), class (Pendiente / Terminada / Cancelada), active (Activo / De baja),
+  tournament entry (Confirmado / En lista de espera).
+- **Notice**: one short message inside a form or page (`components/ds/notice.tsx`): neutral, warning, error or success.
+  Do not build new `rounded-xl bg-… p-3` boxes by hand.
+- **Club colours**: green, blue, turquoise, indigo, pink and slate. Red and orange mean "problem" and are only kept for
+  clubs that already had them.
+- **Dismiss and confirm**: the button that closes a dialog without doing anything says "Volver"; "Cancelar" is only used
+  for the action of cancelling something (a class, a tournament).
+- **Touch targets**: controls are at least 44px tall below `sm`.
 - **Dropdown**: sizes to its longest option; keyboard operable.
 - **DataTable**: scrolls horizontally on narrow screens, has a default empty state.
 - **Drawer** (a centered modal): details and forms. `md` (560px) for forms, `lg` (896px, two columns) for the class detail; full screen on phones; header and footer stay fixed and only the body scrolls. A "more actions" menu (`MenuButton`) goes in the header, and the footer holds the one or two decisions of the moment.

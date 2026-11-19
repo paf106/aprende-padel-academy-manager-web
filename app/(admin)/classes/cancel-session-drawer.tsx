@@ -8,6 +8,7 @@ import { Label } from '@/components/ds/input'
 import { cancellationReasonLabels } from '@/lib/core/labels'
 import { cancellationReasons, type CancellationReason } from '@/lib/core/types'
 import { useAppData } from '@/lib/data/provider'
+import { Notice } from '@/components/ds/notice'
 
 /** Asks why a class is cancelled: the reason decides whether students get a credit on their fee. */
 export function CancelSessionDrawer({
@@ -70,7 +71,7 @@ export function CancelSessionDrawer({
             <p className="mt-1 text-xs text-muted-foreground">Solo a este alumno se le descuenta la clase.</p>
           </div>
         ) : null}
-        <p className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
+        <Notice>
           {noShow
             ? 'Los alumnos pierden la clase: se les cobra igualmente. El profesor sí cobra la clase.'
             : `${
@@ -78,7 +79,7 @@ export function CancelSessionDrawer({
                   ? 'Este motivo da descuento: la clase se resta de la mensualidad de los alumnos afectados.'
                   : 'Este motivo no da descuento: la clase se cobra igualmente.'
               } La clase cancelada no se paga al profesor.`}
-        </p>
+        </Notice>
       </div>
     </Drawer>
   )
