@@ -1,3 +1,5 @@
+const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
+
 export function formatMoney(amountCents: number) {
-  return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(amountCents / 100)
+  return euros.format(amountCents / 100)
 }

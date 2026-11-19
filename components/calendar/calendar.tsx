@@ -14,6 +14,17 @@ import { shiftDate, weekDays } from '@/lib/core/calendar-nav'
 import { cn } from '@/lib/core/cn'
 
 export type CalendarTone = 'brand' | 'info' | 'danger' | 'warning' | 'neutral'
+const formatters = new Map<string, Intl.DateTimeFormat>()
+function formatter(options: Intl.DateTimeFormatOptions) {
+  const key = JSON.stringify(options)
+  let known = formatters.get(key)
+  if (!known) {
+    known = new Intl.DateTimeFormat('es-ES', options)
+    formatters.set(key, known)
+  }
+  return known
+}
+
 export type CalendarEvent = {
   id: string
   title: string
@@ -101,6 +112,11 @@ export function Calendar({
     return map
   }, [events, timeZone])
 
+  const byDayRef = useRef(byDay)
+  useEffect(() => {
+    byDayRef.current = byDay
+  })
+
   useEffect(() => {
     const node = scroller.current
     if (!node || (view !== 'day' && view !== 'week')) return
@@ -108,12 +124,12 @@ export function Calendar({
     let minutes = days.includes(today) ? localTimeInTimeZone(new Date(), timeZone) - 60 : null
     if (minutes === null) {
       const starts = days.flatMap((day) =>
-        (byDay.get(day) ?? []).map((e) => localTimeInTimeZone(e.startsAt, timeZone)),
+        (byDayRef.current.get(day) ?? []).map((e) => localTimeInTimeZone(e.startsAt, timeZone)),
       )
       minutes = starts.length ? Math.min(...starts) - 30 : 8 * 60
     }
     node.scrollTop = Math.max(0, ((minutes - START_HOUR * 60) / 60) * PX_PER_HOUR)
-  }, [view, date, today, timeZone, byDay])
+  }, [view, date, today, timeZone])
 
   return (
     <section aria-label="Calendario" className="flex min-h-0 flex-1 flex-col gap-3">
@@ -232,9 +248,7 @@ function EventBlock({
   compact?: boolean
   timeZone: string
 }) {
-  const time = new Intl.DateTimeFormat('es-ES', { timeZone, hour: '2-digit', minute: '2-digit' }).format(
-    new Date(event.startsAt),
-  )
+  const time = formatter({ timeZone, hour: '2-digit', minute: '2-digit' }).format(new Date(event.startsAt))
   return (
     <button
       type="button"
@@ -250,7 +264,7 @@ function EventBlock({
       )}
     >
       <span className="sr-only">
-        {`${new Intl.DateTimeFormat('es-ES', { timeZone, weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(event.startsAt))}, ${time}. ${event.statusLabel ? `${event.statusLabel}. ` : ''}`}
+        {`${formatter({ timeZone, weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(event.startsAt))}, ${time}. ${event.statusLabel ? `${event.statusLabel}. ` : ''}`}
       </span>
       <span className="block truncate font-semibold">
         {compact ? <span className="mr-1 tabular-nums">{time}</span> : null}
@@ -372,7 +386,13 @@ function TimeGrid({
                   } else if (!drag) {
                     const minutes = minutesAt(event)
                     const free = event.target === event.currentTarget ? freeDurationAt(busy, minutes) : 0
-                    setHover(free > 0 ? { day, minutes } : null)
+                    setHover((current) =>
+                      free <= 0
+                        ? null
+                        : current?.day === day && current.minutes === minutes
+                          ? current
+                          : { day, minutes },
+                    )
                   }
                 }}
                 onPointerUp={(event) => {

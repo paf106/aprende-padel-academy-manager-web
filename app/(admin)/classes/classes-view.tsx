@@ -2,7 +2,7 @@
 
 import { formatDate, plural } from '@/lib/core/format'
 import { CalendarX, Plus, UserCheck, X } from 'lucide-react'
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { cancellationReasonLabels, classStatusLabels } from '@/lib/core/labels'
 import { followingScope } from '@/lib/data/mutations'
 import { zonedInstant, type CalendarView } from '@/lib/core/dates'
@@ -128,31 +128,38 @@ export function ClassesView({ today }: { today: string }) {
       ),
     [sessions, club, teacher, status, category],
   )
-  const sessionTitle = (s: Session) =>
-    s.kind === 'private'
-      ? 'Clase particular'
-      : s.courseId
-        ? (courses.find((c) => c.id === s.courseId)?.name ?? 'Curso')
-        : (groupById(s.groupId)?.name ?? 'Clase libre')
-  const events: CalendarEvent[] = filtered.map((s) => {
-    const start = zonedInstant(s.date, s.start, 'Europe/Madrid')
-    const end = new Date(start.getTime() + s.duration * 60_000)
-    return {
-      id: s.id,
-      title: sessionTitle(s),
-      subtitle: `${clubById(s.clubId)?.name} · ${teacherLabel(s.teacherId)}`,
-      startsAt: start.toISOString(),
-      endsAt: end.toISOString(),
-      tone:
-        s.status === 'cancelled'
-          ? 'danger'
-          : s.status === 'completed'
-            ? 'neutral'
-            : clubTone[clubById(s.clubId)?.color ?? 'brand'],
-      muted: s.status === 'cancelled',
-      statusLabel: classStatusLabels[s.status],
-    }
-  })
+  const sessionTitle = useCallback(
+    (s: Session) =>
+      s.kind === 'private'
+        ? 'Clase particular'
+        : s.courseId
+          ? (courses.find((c) => c.id === s.courseId)?.name ?? 'Curso')
+          : (groupById(s.groupId)?.name ?? 'Clase libre'),
+    [courses, groupById],
+  )
+  const events: CalendarEvent[] = useMemo(
+    () =>
+      filtered.map((s) => {
+        const start = zonedInstant(s.date, s.start, 'Europe/Madrid')
+        const end = new Date(start.getTime() + s.duration * 60_000)
+        return {
+          id: s.id,
+          title: sessionTitle(s),
+          subtitle: `${clubById(s.clubId)?.name} · ${teacherLabel(s.teacherId)}`,
+          startsAt: start.toISOString(),
+          endsAt: end.toISOString(),
+          tone:
+            s.status === 'cancelled'
+              ? 'danger'
+              : s.status === 'completed'
+                ? 'neutral'
+                : clubTone[clubById(s.clubId)?.color ?? 'brand'],
+          muted: s.status === 'cancelled',
+          statusLabel: classStatusLabels[s.status],
+        }
+      }),
+    [filtered, sessionTitle, clubById, teacherLabel],
+  )
   const selected = sessions.find((s) => s.id === selectedId) ?? null
   const removingSession = removing ? sessions.find((s) => s.id === removing.sessionId) : undefined
   const removeFollowing =

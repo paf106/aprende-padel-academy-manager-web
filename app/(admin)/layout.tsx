@@ -2,7 +2,6 @@ import { requireAdmin } from '@/lib/auth'
 import { getEnabledModules } from '@/lib/enabled-modules'
 import { AppShell } from '@/components/app-shell'
 import { AppDataProvider } from '@/lib/data/provider'
-import type { AppData } from '@/lib/data/types'
 import { loadAppData } from '@/lib/db/load'
 
 function Notice({ title, detail }: { title: string; detail: string }) {
@@ -24,10 +23,15 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
       />
     )
   }
-  let data: AppData
-  try {
-    data = await loadAppData()
-  } catch (error) {
+  const [loaded, enabled] = await Promise.all([
+    loadAppData().then(
+      (data) => ({ data }),
+      (error: unknown) => ({ error }),
+    ),
+    getEnabledModules(),
+  ])
+  if ('error' in loaded) {
+    const { error } = loaded
     return (
       <Notice
         title="No se pudieron cargar los datos"
@@ -35,9 +39,8 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
       />
     )
   }
-  const enabled = await getEnabledModules()
   return (
-    <AppDataProvider initialData={data}>
+    <AppDataProvider initialData={loaded.data}>
       <AppShell enabled={enabled} searchItems={[]}>
         {children}
       </AppShell>
