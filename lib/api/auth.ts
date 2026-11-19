@@ -19,7 +19,36 @@ export async function authenticate(request: Request): Promise<Principal> {
   const { data, error } = await auth.getClaims(token)
   const claims = data?.claims
   if (error || !claims?.sub) throw problems.unauthenticated()
-  return principalFromClaims(claims)
+  const principal = await principalFromClaims(claims)
+  await confirmStillAllowed(principal)
+  return principal
+}
+
+const CONFIRM_MS = 60_000
+const confirmed = new Map<string, number>()
+export const resetConfirmed = () => confirmed.clear()
+
+/**
+ * A token stays valid for up to an hour, but the role lives in the user's app_metadata and can be taken away sooner.
+ * Once a minute per user, the current metadata is read again; if the role, the organization or the account changed, or
+ * the user is gone or banned, the token is refused.
+ */
+export async function confirmStillAllowed(principal: Principal) {
+  const now = Date.now()
+  const last = confirmed.get(principal.userId)
+  if (last && now - last < CONFIRM_MS) return
+  const { data, error } = await getSupabaseService().auth.admin.getUserById(principal.userId)
+  if (error || !data.user) throw problems.unauthenticated()
+  const user = data.user
+  const meta = user.app_metadata as Record<string, unknown> | undefined
+  const banned = user.banned_until && new Date(user.banned_until).getTime() > now
+  if (banned || meta?.role !== principal.role || meta?.organization_id !== principal.organizationId) {
+    confirmed.delete(principal.userId)
+    throw problems.unauthenticated()
+  }
+  confirmed.set(principal.userId, now)
+  if (confirmed.size > 5000)
+    for (const [id, at] of confirmed) if (now - at >= CONFIRM_MS) confirmed.delete(id)
 }
 
 type Claims = { sub: string; email?: unknown; app_metadata?: unknown }
