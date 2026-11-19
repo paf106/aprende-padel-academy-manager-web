@@ -13,16 +13,42 @@ export const today = () => localTodayInTimeZone('Europe/Madrid')
 /** First month with data in memory: older months would silently look empty, so the API refuses them. */
 export const oldestMonth = (now = today()) => addMonths(now.slice(0, 7), -HISTORY_MONTHS)
 
+/**
+ * Reads of the same organization within a few seconds share one load, so a mobile app that fires several GETs at once
+ * (or polls) does not read the whole organization each time. Anything that can write (POST, PUT, PATCH, DELETE) always
+ * reads fresh data, because it compares that data with its result, and every save drops the organization's entry.
+ */
+const SHARED_READ_MS = 3000
+const shared = new Map<string, { at: number; data: Promise<AppData> }>()
+
+/** Forgets the shared read of an organization (after it was saved to). */
+export const forgetSharedRead = (organizationId: string) => shared.delete(organizationId)
+
 /** The organization data and the module flags are read once per request, and only when a handler asks for them. */
-export function createContext(principal: Principal) {
+export function createContext(principal: Principal, options: { shareRead?: boolean } = {}) {
   let loaded: Promise<AppData> | null = null
   let moduleList: Promise<string[]> | null = null
   let members: Promise<{ id: string; firstName: string }[]> | null = null
 
-  const load = () =>
-    (loaded ??= loadAppData({
-      service: { client: getSupabaseService(), organizationId: principal.organizationId },
-    }))
+  const readOrganization = () =>
+    loadAppData({ service: { client: getSupabaseService(), organizationId: principal.organizationId } })
+
+  const load = () => {
+    if (loaded) return loaded
+    const { organizationId } = principal
+    if (options.shareRead) {
+      const known = shared.get(organizationId)
+      if (known && Date.now() - known.at < SHARED_READ_MS) return (loaded = known.data)
+    }
+    const fresh = readOrganization()
+    const entry = { at: Date.now(), data: fresh }
+    shared.set(organizationId, entry)
+    // A failed read must not be served to the next requests.
+    fresh.catch(() => {
+      if (shared.get(organizationId) === entry) shared.delete(organizationId)
+    })
+    return (loaded = fresh)
+  }
 
   async function data() {
     const current = await load()
@@ -86,12 +112,19 @@ export function createContext(principal: Principal) {
           }
         : step,
     )
-    const { error } = await getSupabaseService().rpc('apply_changes_as', {
-      p_org: principal.organizationId,
-      p_actor: principal.userId,
-      p_email: principal.email,
-      changes: { steps },
-    })
+    forgetSharedRead(principal.organizationId)
+    const { error } = await getSupabaseService()
+      .rpc('apply_changes_as', {
+        p_org: principal.organizationId,
+        p_actor: principal.userId,
+        p_email: principal.email,
+        changes: { steps },
+      })
+      .then((result) => {
+        // A GET that started during the save may have cached the old state.
+        forgetSharedRead(principal.organizationId)
+        return result
+      })
     if (error) {
       console.error('api save failed', { code: error.code, message: error.message })
       throw new ApiProblem(500, 'save_failed', 'No se pudieron guardar los cambios. Inténtalo de nuevo.')

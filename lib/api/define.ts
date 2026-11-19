@@ -136,7 +136,7 @@ export function defineRoute<
       }
 
       const args: Args<P, Q, B> = {
-        ctx: createContext(principal),
+        ctx: createContext(principal, { shareRead: spec.method === 'GET' }),
         request,
         requestId,
         params,
