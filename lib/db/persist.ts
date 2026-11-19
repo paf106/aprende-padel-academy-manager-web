@@ -1,9 +1,18 @@
 'use server'
 
+import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth'
 import { TABLES, tableName, type Changes, type Row } from '@/lib/db/mapping'
 import { buildSteps } from '@/lib/db/steps'
 import { getSupabaseServer } from '@/lib/supabase/server'
+
+/** The shape of what the browser sends, checked on the server because anyone can call a server action. */
+const MAX_ROWS = 5000
+const rowSchema = z.record(z.string(), z.unknown())
+const changesSchema = z.object({
+  deletes: z.record(z.string(), z.array(rowSchema).max(MAX_ROWS)),
+  upserts: z.record(z.string(), z.array(rowSchema).max(MAX_ROWS)),
+})
 
 export type PersistResult = { ok: true } | { ok: false; error: string }
 
@@ -33,8 +42,11 @@ function friendlyError(code: string | undefined) {
  * Saves the rows that changed on the client in one transaction (`public.apply_changes`). The function runs as the
  * signed-in user, so row level security decides what is allowed, and organization_id always comes from the session.
  */
-export async function persistChanges(changes: Changes): Promise<PersistResult> {
+export async function persistChanges(input: Changes): Promise<PersistResult> {
   const claims = await requireAdmin()
+  const shape = changesSchema.safeParse(input)
+  if (!shape.success) return { ok: false, error: 'Los cambios no son válidos.' }
+  const changes = shape.data as Changes
   if (!claims.app_metadata?.organization_id) {
     return { ok: false, error: 'Tu usuario no pertenece a ninguna organización.' }
   }

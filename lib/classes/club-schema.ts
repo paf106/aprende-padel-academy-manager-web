@@ -4,10 +4,21 @@ import { amenitiesSchema, openingHoursSchema } from '@/lib/classes/opening-hours
 export const clubColors = ['brand', 'info', 'warning', 'danger'] as const
 export type ClubColor = (typeof clubColors)[number]
 
+const PHOTO_PATH = '/storage/v1/object/public/club-photos/'
+const MAX_INLINE_PHOTO = 1_000_000
+
+/** An empty photo, a small image still in the form, or a file of our own storage (never another site). */
+function isClubPhoto(value: string) {
+  if (value === '') return true
+  if (value.startsWith('data:image/')) return value.length <= MAX_INLINE_PHOTO
+  const own = process.env.NEXT_PUBLIC_SUPABASE_URL
+  return own ? value.startsWith(`${own}${PHOTO_PATH}`) : value.includes(PHOTO_PATH)
+}
+
 export const clubSchema = z.object({
-  name: z.string().trim().min(1, 'Indica el nombre de la sede'),
-  address: z.string().trim().min(1, 'Indica la dirección'),
-  city: z.string().trim().min(1, 'Indica la población'),
+  name: z.string().trim().min(1, 'Indica el nombre de la sede').max(120, 'Máximo 120 caracteres'),
+  address: z.string().trim().min(1, 'Indica la dirección').max(200, 'Máximo 200 caracteres'),
+  city: z.string().trim().min(1, 'Indica la población').max(100, 'Máximo 100 caracteres'),
   postalCode: z
     .string()
     .trim()
@@ -41,15 +52,7 @@ export const clubSchema = z.object({
     ),
   amenities: amenitiesSchema,
   openingHours: openingHoursSchema,
-  photo: z
-    .string()
-    .refine(
-      (value) =>
-        value === '' ||
-        value.startsWith('data:image/') ||
-        value.includes('/storage/v1/object/public/club-photos/'),
-      'La foto no es válida',
-    ),
+  photo: z.string().refine(isClubPhoto, 'La foto no es válida'),
 })
 
 export type ClubInput = z.infer<typeof clubSchema>

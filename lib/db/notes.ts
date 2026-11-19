@@ -39,6 +39,8 @@ export async function saveSessionNote(
 ): Promise<NoteSave> {
   const who = await admin()
   if (!UUID.test(sessionId)) return { ok: false, error: 'La clase no es válida.' }
+  if (typeof body !== 'string' || (expectedUpdatedAt !== null && typeof expectedUpdatedAt !== 'string'))
+    return { ok: false, error: 'La nota no es válida.' }
   if (body.length > NOTE_MAX_LENGTH) return { ok: false, error: `Máximo ${NOTE_MAX_LENGTH} caracteres.` }
   const result = await saveNote(who, sessionId, body, expectedUpdatedAt)
   if (result.ok) return result

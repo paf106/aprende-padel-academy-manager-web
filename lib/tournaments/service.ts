@@ -415,7 +415,7 @@ export async function searchStudents(
   excludeIds: readonly string[],
   limit = 10,
 ) {
-  const like = `%${text.replace(/[%_,()]/g, ' ').trim()}%`
+  const like = `%${text.replace(/[%_,()"\.*:]/g, ' ').trim()}%`
   const { data, error } = await getSupabaseService()
     .schema('core')
     .from('students')

@@ -124,3 +124,17 @@ describe('image content check', () => {
     expect(detectImageType(bytes(0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x41, 0x56, 0x45))).toBeNull()
   })
 })
+
+describe('club photo and text limits', () => {
+  it('refuses photos from other sites and oversized inline images', () => {
+    expect(validate(clubSchema, { ...validClub, photo: 'https://evil.example/club-photos.webp' }).ok).toBe(
+      false,
+    )
+    expect(
+      validate(clubSchema, { ...validClub, photo: `data:image/webp;base64,${'A'.repeat(1_000_001)}` }).ok,
+    ).toBe(false)
+  })
+  it('limits the length of names', () => {
+    expect(validate(clubSchema, { ...validClub, name: 'x'.repeat(121) }).ok).toBe(false)
+  })
+})

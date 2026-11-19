@@ -13,8 +13,8 @@ const isoDate = z
 
 export const studentSchema = z
   .object({
-    firstName: z.string().trim().min(1, 'Indica el nombre'),
-    lastName: z.string().trim(),
+    firstName: z.string().trim().min(1, 'Indica el nombre').max(100, 'Máximo 100 caracteres'),
+    lastName: z.string().trim().max(100, 'Máximo 100 caracteres'),
     birthDate: isoDate,
     gender: z.enum(studentGenders),
     category: z.enum(studentCategories),
@@ -22,9 +22,9 @@ export const studentSchema = z
     clubId: z.string().min(1, 'Elige la sede habitual'),
     extraClubIds: z.array(z.string()),
     email: optionalEmail,
-    phone: z.string().trim(),
-    guardianName: z.string().trim(),
-    guardianPhone: z.string().trim(),
+    phone: z.string().trim().max(30, 'Máximo 30 caracteres'),
+    guardianName: z.string().trim().max(150, 'Máximo 150 caracteres'),
+    guardianPhone: z.string().trim().max(30, 'Máximo 30 caracteres'),
     /** Empty means a new individual billing account. */
     accountId: z.string(),
   })
