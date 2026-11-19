@@ -81,7 +81,7 @@ export function Drawer({
             type="button"
             aria-label="Cerrar"
             onClick={onClose}
-            className="grid size-9 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted"
+            className="grid size-9 max-sm:size-11 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted"
           >
             <X size={18} aria-hidden="true" />
           </button>

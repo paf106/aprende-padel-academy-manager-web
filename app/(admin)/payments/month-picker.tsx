@@ -49,7 +49,7 @@ export function MonthPicker({
       </Button>
       <Dropdown
         aria-label="Mes"
-        className="min-w-44"
+        className="min-w-28 sm:min-w-44"
         value={month}
         onChange={onChange}
         options={months.map((value) => ({ value, label: monthLabel(value) }))}

@@ -78,7 +78,7 @@ export function RowActionsMenu({ actions, label }: { actions: readonly RowAction
           if (open) close()
           else openMenu()
         }}
-        className="grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+        className="grid size-8 cursor-pointer place-items-center rounded-full max-sm:size-11 text-muted-foreground hover:bg-muted hover:text-foreground"
       >
         <MoreHorizontal size={16} aria-hidden="true" />
       </button>
@@ -112,7 +112,7 @@ export function RowActionsMenu({ actions, label }: { actions: readonly RowAction
                     action.onSelect()
                   }}
                   className={cn(
-                    'flex h-9 w-full cursor-pointer items-center rounded-lg px-3 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none',
+                    'flex h-9 w-full max-sm:h-11 cursor-pointer items-center rounded-lg px-3 text-left text-sm hover:bg-muted',
                     action.tone === 'danger' && 'text-danger',
                   )}
                 >

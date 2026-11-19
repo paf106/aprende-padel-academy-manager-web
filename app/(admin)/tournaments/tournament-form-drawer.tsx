@@ -226,7 +226,7 @@ export function TournamentFormDrawer({
           rows={5}
           placeholder="Formato de juego, puntuación, qué incluye la inscripción…"
           onChange={(e) => set('rules', e.target.value)}
-          className="min-h-28 w-full resize-y rounded-xl border border-input bg-card px-3 py-2.5 text-sm placeholder:text-muted-foreground hover:border-muted-foreground/40"
+          className="min-h-28 w-full resize-y rounded-xl border border-input bg-card px-3 py-2.5 text-sm placeholder:text-muted-foreground hover:border-foreground/50"
         />
       </Field>
       <Field label="Cartel (opcional)">

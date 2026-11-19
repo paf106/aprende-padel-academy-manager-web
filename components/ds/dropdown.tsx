@@ -98,7 +98,7 @@ export function Dropdown({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-input bg-card px-3 text-sm transition-colors hover:border-muted-foreground/40"
+        className="flex h-10 w-full max-sm:h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border border-input bg-card px-3 text-base sm:text-sm transition-colors hover:border-foreground/50"
       >
         <span className="grid min-w-0 flex-1 text-left">
           <span className={cn('col-start-1 row-start-1 truncate', !current && 'text-muted-foreground')}>
@@ -135,7 +135,7 @@ export function Dropdown({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Buscar…"
                 aria-label="Buscar opción"
-                className="h-9 w-full rounded-lg bg-muted/60 pl-8 pr-2 text-sm"
+                className="h-9 w-full rounded-lg bg-muted/60 pl-8 pr-2 text-base sm:text-sm"
               />
             </div>
           ) : null}
@@ -191,9 +191,9 @@ export function FilterChips({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              'h-8 cursor-pointer rounded-full border px-3.5 text-[13px] font-medium transition-colors',
+              'h-8 max-sm:h-11 cursor-pointer rounded-full border px-3.5 text-[13px] font-medium transition-colors',
               active
-                ? 'border-brand bg-brand-soft text-brand'
+                ? 'border-brand bg-brand-soft text-brand-strong'
                 : 'border-border bg-card text-muted-foreground hover:text-foreground',
             )}
           >

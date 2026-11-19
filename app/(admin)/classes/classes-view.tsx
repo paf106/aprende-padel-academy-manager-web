@@ -2,7 +2,7 @@
 
 import { formatDate } from '@/lib/core/format'
 import { CalendarX, Plus, UserCheck, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { cancellationReasonLabels, classStatusLabels } from '@/lib/core/labels'
 import { followingScope } from '@/lib/data/mutations'
 import { zonedInstant, type CalendarView } from '@/lib/core/dates'
@@ -56,6 +56,14 @@ const clubTone: Record<string, CalendarTone> = {
 }
 const defaultFilters = { club: '', teacher: '', status: '', category: '' }
 
+const phoneQuery = '(max-width: 639px)'
+const subscribePhone = (notify: () => void) => {
+  const query = window.matchMedia(phoneQuery)
+  query.addEventListener('change', notify)
+  return () => query.removeEventListener('change', notify)
+}
+const readPhone = () => window.matchMedia(phoneQuery).matches
+
 export function ClassesView({ today }: { today: string }) {
   const toast = useToast()
   const {
@@ -86,7 +94,9 @@ export function ClassesView({ today }: { today: string }) {
     [storedSessions],
   )
   const [date, setDate] = useState(today)
-  const [view, setView] = useState<CalendarView>('week')
+  const [chosenView, setView] = useState<CalendarView | null>(null)
+  const isPhone = useSyncExternalStore(subscribePhone, readPhone, () => false)
+  const view: CalendarView = chosenView ?? (isPhone ? 'day' : 'week')
   const [filterValues, setFilterValues] = useState(defaultFilters)
   const { club, teacher, status, category } = filterValues
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -140,6 +150,7 @@ export function ClassesView({ today }: { today: string }) {
             ? 'neutral'
             : clubTone[clubById(s.clubId)?.color ?? 'brand'],
       muted: s.status === 'cancelled',
+      statusLabel: classStatusLabels[s.status],
     }
   })
   const selected = sessions.find((s) => s.id === selectedId) ?? null
@@ -526,7 +537,7 @@ export function ClassesView({ today }: { today: string }) {
               type="date"
               value={massDate}
               onChange={(e) => setMassDate(e.target.value)}
-              className="h-10 w-full rounded-xl border border-input bg-card px-3 text-sm"
+              className="h-10 w-full rounded-xl border border-input bg-card px-3 text-base sm:text-sm"
             />
           </div>
           <div>

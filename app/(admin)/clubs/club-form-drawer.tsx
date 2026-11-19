@@ -233,8 +233,8 @@ function InfoTab({
                 className={cn(
                   'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm',
                   on
-                    ? 'border-brand bg-brand-soft font-medium text-brand'
-                    : 'border-border bg-card hover:border-muted-foreground/40',
+                    ? 'border-brand bg-brand-soft font-medium text-brand-strong'
+                    : 'border-border bg-card hover:border-foreground/50',
                 )}
               >
                 {on ? <Check size={14} aria-hidden="true" /> : null}
@@ -280,7 +280,7 @@ function InfoTab({
                     aria-label={`${weekdayLabels[day]}: apertura del tramo ${index + 1}`}
                     value={range.open}
                     onChange={(e) => patch(day, index, { open: e.target.value })}
-                    className="min-h-10 rounded-xl border border-input bg-card px-3 text-sm"
+                    className="min-h-10 rounded-xl border border-input bg-card px-3 text-base sm:text-sm"
                   />
                   <span aria-hidden="true">–</span>
                   <input
@@ -288,7 +288,7 @@ function InfoTab({
                     aria-label={`${weekdayLabels[day]}: cierre del tramo ${index + 1}`}
                     value={range.close}
                     onChange={(e) => patch(day, index, { close: e.target.value })}
-                    className="min-h-10 rounded-xl border border-input bg-card px-3 text-sm"
+                    className="min-h-10 rounded-xl border border-input bg-card px-3 text-base sm:text-sm"
                   />
                   {index === 1 ? (
                     <Button variant="ghost" onClick={() => setDay(day, ranges.slice(0, 1))}>

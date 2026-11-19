@@ -10,7 +10,7 @@
   --muted: #eceee8;
   --muted-foreground: #556259;
   --border: #e0e4dc;
-  --input: #8a968b;
+  --input: #7a867b;
   --divider: #d3d9cf;
   --brand: #15803d;
   --brand-strong: #166534;
@@ -96,6 +96,7 @@
   html {
     min-height: 100%;
     scroll-behavior: smooth;
+    scroll-padding-block: 5rem 6rem;
   }
   body {
     min-height: 100vh;

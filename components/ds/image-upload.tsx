@@ -49,6 +49,7 @@ export function ImageUpload({
       <input
         ref={input}
         type="file"
+        tabIndex={-1}
         accept="image/jpeg,image/png,image/webp"
         className="sr-only"
         aria-label="Subir foto"

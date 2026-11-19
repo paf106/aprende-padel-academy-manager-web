@@ -66,7 +66,7 @@ export function MenuButton({ actions, label }: { actions: readonly MenuAction[];
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((value) => !value)}
-        className="grid size-9 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted"
+        className="grid size-9 max-sm:size-11 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted"
       >
         <MoreHorizontal size={18} aria-hidden="true" />
       </button>

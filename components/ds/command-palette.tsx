@@ -77,7 +77,7 @@ export function CommandPalette({ items }: { items: readonly CommandItem[] }) {
               go(results[active])
             }
           }}
-          className="h-14 flex-1 bg-transparent text-[15px] outline-none"
+          className="h-14 flex-1 bg-transparent text-base outline-none sm:text-[15px]"
         />
         <kbd className="rounded-md border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
           Esc

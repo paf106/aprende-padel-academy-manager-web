@@ -11,10 +11,10 @@ const variants: Record<Variant, string> = {
   danger: 'bg-danger text-danger-foreground hover:opacity-90',
 }
 const sizes: Record<Size, string> = {
-  md: 'h-10 px-4 text-sm',
-  sm: 'h-8 px-3 text-[13px]',
-  icon: 'size-10',
-  'icon-sm': 'size-8',
+  md: 'h-10 px-4 text-sm max-sm:h-11',
+  sm: 'h-8 px-3 text-[13px] max-sm:h-11',
+  icon: 'size-10 max-sm:size-11',
+  'icon-sm': 'size-8 max-sm:size-11',
 }
 
 export function buttonClasses(variant: Variant = 'primary', size: Size = 'md', className?: string) {

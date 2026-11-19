@@ -40,7 +40,7 @@ export function Tabs({
             buttons?.[tabs.indexOf(next)]?.focus()
           }}
           className={cn(
-            'h-8 shrink-0 cursor-pointer rounded-full px-4 text-[13px] font-medium transition-colors',
+            'h-8 max-sm:h-11 shrink-0 cursor-pointer rounded-full px-4 text-[13px] font-medium transition-colors',
             tab.value === value
               ? 'bg-brand text-brand-foreground'
               : 'text-muted-foreground hover:text-foreground',

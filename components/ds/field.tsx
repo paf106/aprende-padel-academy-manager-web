@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Dropdown, type Option } from '@/components/ds/dropdown'
 import { Input } from '@/components/ds/input'
 import { cn } from '@/lib/core/cn'
@@ -8,6 +8,7 @@ export function Field({
   error,
   hint,
   htmlFor,
+  messageId,
   children,
   className,
 }: {
@@ -15,6 +16,8 @@ export function Field({
   error?: string
   hint?: string
   htmlFor?: string
+  /** Id given to the error or hint, so the control can point at it with aria-describedby. */
+  messageId?: string
   children: ReactNode
   className?: string
 }) {
@@ -25,11 +28,13 @@ export function Field({
       </label>
       {children}
       {error ? (
-        <p role="alert" className="mt-1 text-xs text-danger">
+        <p id={messageId} role="alert" className="mt-1 text-xs text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+        <p id={messageId} className="mt-1 text-xs text-muted-foreground">
+          {hint}
+        </p>
       ) : null}
     </div>
   )
@@ -43,9 +48,24 @@ export function TextField({
   className,
   ...props
 }: { label: string; error?: string; hint?: string } & React.ComponentProps<'input'>) {
+  const generated = useId()
+  const inputId = id ?? generated
+  const messageId = `${inputId}-message`
   return (
-    <Field label={label} error={error} hint={hint} htmlFor={id} className={className}>
-      <Input id={id} aria-invalid={Boolean(error)} {...props} />
+    <Field
+      label={label}
+      error={error}
+      hint={hint}
+      htmlFor={inputId}
+      messageId={messageId}
+      className={className}
+    >
+      <Input
+        id={inputId}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error || hint ? messageId : undefined}
+        {...props}
+      />
     </Field>
   )
 }
@@ -110,9 +130,9 @@ export function MultiSelectField({
                 onChange(selected ? value.filter((v) => v !== option.value) : [...value, option.value])
               }
               className={cn(
-                'h-8 cursor-pointer rounded-full border px-3.5 text-[13px] font-medium transition-colors',
+                'h-8 max-sm:h-11 cursor-pointer rounded-full border px-3.5 text-[13px] font-medium transition-colors',
                 selected
-                  ? 'border-brand bg-brand-soft text-brand'
+                  ? 'border-brand bg-brand-soft text-brand-strong'
                   : 'border-border bg-card text-muted-foreground hover:text-foreground',
               )}
             >

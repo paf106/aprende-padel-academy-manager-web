@@ -179,7 +179,7 @@ export function AppShell({
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 className={cn(
                   'flex min-w-16 flex-1 shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium',
-                  isActive(item.href) ? 'bg-brand-soft text-brand' : 'text-muted-foreground',
+                  isActive(item.href) ? 'bg-brand-soft text-brand-strong' : 'text-muted-foreground',
                 )}
               >
                 <Icon size={18} aria-hidden="true" />
@@ -195,7 +195,7 @@ export function AppShell({
             className={cn(
               'flex min-w-16 flex-1 shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium',
               moreOpen || mobileMore.some((item) => isActive(item.href))
-                ? 'bg-brand-soft text-brand'
+                ? 'bg-brand-soft text-brand-strong'
                 : 'text-muted-foreground',
             )}
           >
@@ -264,7 +264,9 @@ function NavLink({
       className={cn(
         'flex h-10 items-center gap-3 rounded-xl text-sm font-medium transition-colors',
         collapsed ? 'mx-auto w-10 justify-center' : 'px-3',
-        active ? 'bg-brand-soft text-brand' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+        active
+          ? 'bg-brand-soft text-brand-strong'
+          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
       )}
     >
       <Icon size={18} aria-hidden="true" className="shrink-0" />

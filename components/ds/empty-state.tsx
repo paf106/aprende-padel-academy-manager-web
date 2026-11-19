@@ -14,7 +14,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
-      <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand">
+      <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand-strong">
         <Icon size={22} aria-hidden="true" />
       </span>
       <h3 className="text-base font-semibold">{title}</h3>

@@ -114,7 +114,7 @@ export function DashboardView({ today }: { today: string }) {
           {upcoming.length === 0 ? (
             <p className="text-sm text-muted-foreground">No hay clases próximas.</p>
           ) : null}
-          <ul className="grid gap-3">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
             {upcoming.map((s) => (
               <li key={s.id} className="flex items-center justify-between gap-2 text-sm">
                 <div className="min-w-0">
@@ -150,7 +150,7 @@ export function DashboardView({ today }: { today: string }) {
                   {days.map((free, i) => (
                     <td key={i} className="p-0.5 text-center">
                       <span
-                        className={`grid h-8 place-items-center rounded-lg text-xs font-semibold tabular-nums ${free === 0 ? 'bg-muted text-muted-foreground' : free < 4 ? 'bg-brand-soft text-brand' : 'bg-brand text-brand-foreground'}`}
+                        className={`grid h-8 place-items-center rounded-lg text-xs font-semibold tabular-nums ${free === 0 ? 'bg-muted text-muted-foreground' : free < 4 ? 'bg-brand-soft text-brand-strong' : 'bg-brand text-brand-foreground'}`}
                       >
                         {free}
                       </span>
@@ -170,7 +170,7 @@ export function DashboardView({ today }: { today: string }) {
             </Link>
           }
         >
-          <ul className="grid gap-2.5">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
             {profit.slice(0, 5).map(({ group, marginCents }) => (
               <li key={group.id} className="flex items-center justify-between gap-2 text-sm">
                 <span className="truncate">

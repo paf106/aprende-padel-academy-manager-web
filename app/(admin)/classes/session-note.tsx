@@ -79,7 +79,7 @@ export function SessionNote({
         <h3 id="session-note-title" className="text-sm font-semibold">
           Notas de la clase
         </h3>
-        <span className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
+        <span className="text-xs tabular-nums text-muted-foreground">
           {text.length}/{MAX}
         </span>
       </div>
@@ -101,7 +101,7 @@ export function SessionNote({
             rows={4}
             placeholder="Qué se ha trabajado, ejercicios, comentarios…"
             onChange={(event) => setText(event.target.value)}
-            className="min-h-28 w-full resize-y rounded-xl border border-input bg-card px-3 py-2.5 text-sm placeholder:text-muted-foreground hover:border-muted-foreground/40"
+            className="min-h-28 w-full resize-y rounded-xl border border-input bg-card px-3 py-2.5 text-base sm:text-sm placeholder:text-muted-foreground hover:border-foreground/50"
           />
           {error ? (
             <div className="grid justify-items-start gap-2">

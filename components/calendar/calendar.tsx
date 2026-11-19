@@ -22,6 +22,8 @@ export type CalendarEvent = {
   endsAt: string
   tone?: CalendarTone
   muted?: boolean
+  /** Said to screen readers next to the date and time, so the state is not only a colour. */
+  statusLabel?: string
 }
 
 const toneClasses: Record<CalendarTone, string> = {
@@ -128,7 +130,7 @@ export function Calendar({
             type="button"
             aria-label="Anterior"
             onClick={() => onDateChange(shiftDate(date, view, -1))}
-            className="grid size-9 cursor-pointer place-items-center rounded-full hover:bg-muted"
+            className="grid size-9 max-sm:size-11 cursor-pointer place-items-center rounded-full hover:bg-muted"
           >
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
@@ -136,7 +138,7 @@ export function Calendar({
             type="button"
             aria-label="Siguiente"
             onClick={() => onDateChange(shiftDate(date, view, 1))}
-            className="grid size-9 cursor-pointer place-items-center rounded-full hover:bg-muted"
+            className="grid size-9 max-sm:size-11 cursor-pointer place-items-center rounded-full hover:bg-muted"
           >
             <ChevronRight size={18} aria-hidden="true" />
           </button>
@@ -156,7 +158,7 @@ export function Calendar({
               aria-pressed={view === key}
               onClick={() => onViewChange(key)}
               className={cn(
-                'h-8 cursor-pointer rounded-full px-3.5 text-[13px] font-medium transition-colors',
+                'h-8 max-sm:h-11 cursor-pointer rounded-full px-3.5 text-[13px] font-medium transition-colors',
                 view === key
                   ? 'bg-brand text-brand-foreground'
                   : 'text-muted-foreground hover:text-foreground',
@@ -242,18 +244,19 @@ function EventBlock({
       className={cn(
         'cursor-pointer overflow-hidden rounded-lg border-l-[3px] px-2 py-1 text-left text-xs leading-tight transition-shadow hover:shadow-md',
         toneClasses[event.tone ?? 'brand'],
-        event.muted && 'opacity-60 line-through decoration-1',
+        event.muted && 'line-through decoration-1',
         selected && 'ring-2 ring-foreground/70',
         className,
       )}
     >
+      <span className="sr-only">
+        {`${new Intl.DateTimeFormat('es-ES', { timeZone, weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(event.startsAt))}, ${time}. ${event.statusLabel ? `${event.statusLabel}. ` : ''}`}
+      </span>
       <span className="block truncate font-semibold">
-        {compact ? <span className="mr-1 tabular-nums opacity-80">{time}</span> : null}
+        {compact ? <span className="mr-1 tabular-nums">{time}</span> : null}
         {event.title}
       </span>
-      {!compact && event.subtitle ? (
-        <span className="block truncate opacity-80">{event.subtitle}</span>
-      ) : null}
+      {!compact && event.subtitle ? <span className="block truncate">{event.subtitle}</span> : null}
     </button>
   )
 }
@@ -411,7 +414,7 @@ function TimeGrid({
                 {hover && hover.day === day && !drag && !ghost ? (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0.5 z-[1] flex items-start rounded-lg bg-brand-soft/70 px-2 pt-0.5 text-[11px] font-medium text-brand"
+                    className="pointer-events-none absolute inset-x-0.5 z-[1] flex items-start rounded-lg bg-brand-soft/70 px-2 pt-0.5 text-[11px] font-medium text-brand-strong"
                     style={{ top: slotTop(hover.minutes), height: (PX_PER_HOUR * SLOT_MINUTES) / 60 }}
                   >
                     + {formatTime(hover.minutes)}
@@ -420,7 +423,7 @@ function TimeGrid({
                 {ghost && ghost.day === day ? (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0.5 z-[10] overflow-hidden rounded-lg border-2 border-dashed border-brand bg-brand-soft/80 px-2 py-1 text-xs font-semibold text-brand"
+                    className="pointer-events-none absolute inset-x-0.5 z-[10] overflow-hidden rounded-lg border-2 border-dashed border-brand bg-brand-soft/80 px-2 py-1 text-xs font-semibold text-brand-strong"
                     style={{ top: slotTop(ghost.start), height: (ghost.duration / 60) * PX_PER_HOUR - 2 }}
                   >
                     {draft?.title ?? 'Nueva clase'}
@@ -573,7 +576,7 @@ function YearGrid({
                     className={cn(
                       'mx-auto grid size-6 place-items-center rounded-full tabular-nums',
                       !inMonth && 'invisible',
-                      count > 0 && 'bg-brand-soft font-semibold text-brand',
+                      count > 0 && 'bg-brand-soft font-semibold text-brand-strong',
                       day === today && 'bg-brand text-brand-foreground',
                     )}
                   >

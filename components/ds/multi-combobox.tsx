@@ -80,14 +80,14 @@ export function MultiComboboxField({
             {selected.map((option) => (
               <li
                 key={option.value}
-                className="flex items-center gap-1 rounded-full bg-brand-soft py-1 pl-3 pr-1 text-xs font-medium text-brand"
+                className="flex items-center gap-1 rounded-full bg-brand-soft py-1 pl-3 pr-1 text-xs font-medium text-brand-strong"
               >
                 {option.label}
                 <button
                   type="button"
                   aria-label={`Quitar ${option.label}`}
                   onClick={() => onChange(value.filter((v) => v !== option.value))}
-                  className="grid size-5 cursor-pointer place-items-center rounded-full hover:bg-brand/20"
+                  className="relative grid size-5 cursor-pointer place-items-center rounded-full hover:bg-brand/20 before:absolute before:-inset-2 before:content-['']"
                 >
                   <X size={12} aria-hidden="true" />
                 </button>
@@ -103,7 +103,7 @@ export function MultiComboboxField({
           aria-controls={listId}
           disabled={full && !open}
           onClick={() => setOpen((v) => !v)}
-          className="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-input bg-card px-3 text-sm text-muted-foreground hover:border-muted-foreground/40 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-10 w-full max-sm:h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border border-input bg-card px-3 text-base sm:text-sm text-muted-foreground hover:border-foreground/50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {full ? 'Aforo completo' : placeholder}
           <ChevronDown
@@ -126,7 +126,7 @@ export function MultiComboboxField({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Buscar…"
                 aria-label="Buscar"
-                className="h-9 w-full rounded-lg bg-muted/60 pl-8 pr-2 text-sm"
+                className="h-9 w-full rounded-lg bg-muted/60 pl-8 pr-2 text-base sm:text-sm"
               />
             </div>
             <ul id={listId} role="listbox" aria-multiselectable="true" className="max-h-60 overflow-auto">

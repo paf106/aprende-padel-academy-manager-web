@@ -3,7 +3,7 @@ import { Search } from 'lucide-react'
 import { cn } from '@/lib/core/cn'
 
 export const fieldClasses =
-  'h-10 w-full rounded-xl border border-input bg-card px-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground hover:border-muted-foreground/40 disabled:opacity-50 aria-[invalid=true]:border-danger'
+  'h-10 max-sm:h-11 w-full rounded-xl border border-input bg-card px-3 text-base text-foreground sm:text-sm transition-colors placeholder:text-muted-foreground hover:border-foreground/50 disabled:opacity-50 aria-[invalid=true]:border-danger'
 
 export function Input({ className, ...props }: ComponentProps<'input'>) {
   return <input className={cn(fieldClasses, className)} {...props} />

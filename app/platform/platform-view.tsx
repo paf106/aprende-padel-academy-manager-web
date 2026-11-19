@@ -81,7 +81,7 @@ export function PlatformView() {
                         ),
                       )
                     }
-                    className={`h-9 cursor-pointer rounded-full border px-4 text-sm font-medium ${org.modules[module] ? 'border-brand bg-brand-soft text-brand' : 'border-border bg-card text-muted-foreground'}`}
+                    className={`h-9 cursor-pointer rounded-full border px-4 text-sm font-medium ${org.modules[module] ? 'border-brand bg-brand-soft text-brand-strong' : 'border-border bg-card text-muted-foreground'}`}
                   >
                     {moduleLabels[module]} · {formatMoney(price[module])}
                   </button>

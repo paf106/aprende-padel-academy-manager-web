@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setPaused(false)
   }, [])
   useEffect(() => {
-    if (!toast || paused) return
+    if (!toast || paused || toast.tone === 'error') return
     timer.current = setTimeout(dismiss, 8000)
     return () => {
       if (timer.current) clearTimeout(timer.current)
@@ -62,7 +62,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               aria-label="Cerrar aviso"
               onClick={dismiss}
-              className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-muted"
+              className="grid size-8 max-sm:size-11 shrink-0 place-items-center rounded-full hover:bg-muted"
             >
               <X size={16} aria-hidden="true" />
             </button>
