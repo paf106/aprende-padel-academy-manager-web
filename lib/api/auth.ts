@@ -19,6 +19,16 @@ export async function authenticate(request: Request): Promise<Principal> {
   const { data, error } = await auth.getClaims(token)
   const claims = data?.claims
   if (error || !claims?.sub) throw problems.unauthenticated()
+  return principalFromClaims(claims)
+}
+
+type Claims = { sub: string; email?: unknown; app_metadata?: unknown }
+
+/** Turns verified token claims into who is calling. Pure apart from the lookup of a legacy student login. */
+export async function principalFromClaims(
+  claims: Claims,
+  findStudent: (organizationId: string, accountId: string) => Promise<string> = soleStudent,
+): Promise<Principal> {
   const meta = claims.app_metadata as Record<string, unknown> | undefined
   const organizationId = meta?.organization_id
   if (!isUuid(organizationId)) throw problems.forbidden('Esta cuenta no pertenece a ninguna academia.')
@@ -33,7 +43,7 @@ export async function authenticate(request: Request): Promise<Principal> {
   if (meta?.role === 'student' && isUuid(meta.account_id)) {
     const studentId = isUuid(meta.student_id)
       ? meta.student_id
-      : await soleStudent(organizationId, meta.account_id)
+      : await findStudent(organizationId, meta.account_id)
     return { role: 'student', ...base, accountId: meta.account_id, studentId }
   }
   throw problems.forbidden('Esta cuenta no tiene acceso a la API.')
