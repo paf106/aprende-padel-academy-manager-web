@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import type { Database } from '@/lib/supabase/database.types'
 
 function getEnv(name: string) {
   const value = process.env[name]
@@ -10,7 +11,7 @@ function getEnv(name: string) {
 
 export const getSupabaseServer = cache(async () => {
   const cookieStore = await cookies()
-  return createServerClient(
+  return createServerClient<Database>(
     getEnv('NEXT_PUBLIC_SUPABASE_URL'),
     getEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'),
     {

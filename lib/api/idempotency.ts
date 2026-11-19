@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import type { Json } from '@/lib/supabase/database.types'
 import { getSupabaseService } from '@/lib/supabase/service'
 
 export const hashRequest = (method: string, path: string, body: string) =>
@@ -49,7 +50,7 @@ export async function beginIdempotent(
 
 export async function completeIdempotent(scope: Scope, key: string, status: number, response: unknown) {
   await table()
-    .update({ status, response })
+    .update({ status, response: response as Json })
     .eq('organization_id', scope.organizationId)
     .eq('user_id', scope.userId)
     .eq('key', key)

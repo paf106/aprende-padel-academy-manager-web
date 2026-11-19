@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit --incremental false",
-    "db:types": "supabase gen types typescript --project-id kkvjqchacnmnqntrinjm --schema public,core,classes,payments > lib/supabase/database.types.ts",
+    "db:types": "supabase gen types typescript --db-url $SUPABASE_DB_URL --schema public,core,classes,payments,tournaments > lib/supabase/database.types.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "prepare": "husky",

@@ -25,7 +25,7 @@ export async function sessionTeacher(organizationId: string, sessionId: string) 
     .eq('id', sessionId)
     .maybeSingle()
   if (error) throw error
-  return data ? (data.teacher_id as string) : null
+  return data ? data.teacher_id : null
 }
 
 export async function readNote(organizationId: string, sessionId: string): Promise<SessionNote | null> {
@@ -69,7 +69,8 @@ export async function saveNote(
     p_email: who.email,
     p_session: sessionId,
     p_body: body,
-    p_expected: expectedUpdatedAt,
+    // The generated types cannot say that an argument accepts null; the function does (null means "no note read").
+    p_expected: expectedUpdatedAt as string,
   })
   if (error) {
     if (error.code === 'P0002') return { ok: false, reason: 'not_found' }

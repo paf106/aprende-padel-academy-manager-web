@@ -76,7 +76,7 @@ export function createContext(principal: Principal, options: { shareRead?: boole
         .select('module_id')
         .eq('organization_id', principal.organizationId)
         .eq('enabled', true)
-      return (rows ?? []).map((row) => row.module_id as string)
+      return (rows ?? []).map((row) => row.module_id)
     })())
 
   const paymentsEnabled = async () => (await modules()).includes('payments')
@@ -93,7 +93,7 @@ export function createContext(principal: Principal, options: { shareRead?: boole
         .eq('id', principal.studentId)
       const found = (rows ?? []).filter((row) => row.active)
       if (found.length === 0) throw problems.forbidden('Tu cuenta no está activa.')
-      return found.map((row) => ({ id: row.id as string, firstName: row.first_name as string }))
+      return found.map((row) => ({ id: row.id, firstName: row.first_name }))
     })())
 
   /** Saves what changed between two states in one transaction, recording who did it. */

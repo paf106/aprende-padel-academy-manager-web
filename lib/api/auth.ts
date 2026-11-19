@@ -61,7 +61,7 @@ async function soleStudent(organizationId: string, accountId: string) {
     .eq('organization_id', organizationId)
     .eq('account_id', accountId)
     .eq('active', true)
-  if (data?.length === 1) return data[0].id as string
+  if (data?.length === 1) return data[0].id
   throw new ApiProblem(
     403,
     'student_not_linked',

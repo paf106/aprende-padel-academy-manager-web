@@ -59,7 +59,7 @@ export async function profileStats(
     .select('id, name')
     .eq('organization_id', principal.organizationId)
   if (clubError) throw clubError
-  const clubName = new Map((clubRows ?? []).map((c) => [c.id as string, c.name as string]))
+  const clubName = new Map((clubRows ?? []).map((c) => [c.id, c.name]))
   const clubsOf = (ids: Iterable<string>) =>
     [...new Set(ids)]
       .map((id) => ({ id, name: clubName.get(id) ?? '' }))

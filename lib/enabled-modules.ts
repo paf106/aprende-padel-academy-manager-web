@@ -16,7 +16,7 @@ export const getEnabledModules = cache(async (): Promise<ModuleId[]> => {
     console.error('getEnabledModules failed', { code: error.code, message: error.message })
     return []
   }
-  const enabled = new Set(data.map((row) => row.module_id as string))
+  const enabled = new Set(data.map((row) => row.module_id))
   return modules
     .filter((module) => module.status === 'active' && enabled.has(module.id))
     .map((module) => module.id)

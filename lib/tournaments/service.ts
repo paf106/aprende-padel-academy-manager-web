@@ -140,10 +140,10 @@ async function loadEntries(organizationId: string, eventIds: readonly string[]) 
       .in('id', ids)
     if (error) throw error
     for (const s of data ?? []) {
-      students.set(s.id as string, {
+      students.set(s.id, {
         name: `${s.first_name} ${s.last_name}`.trim(),
-        firstName: s.first_name as string,
-        accountId: s.account_id as string,
+        firstName: s.first_name,
+        accountId: s.account_id,
         phone: ((s.phone || s.guardian_phone) as string) ?? '',
       })
     }
@@ -257,7 +257,7 @@ export async function createTournament(
     console.error('create tournament failed', { code: error.code, message: error.message })
     return fail(error.code === '23514' ? 'invalid' : 'failed', 'No se pudo crear el torneo.')
   }
-  await audit(who, 'insert', 'tournaments.events', data.id as string)
+  await audit(who, 'insert', 'tournaments.events', data.id)
   return { ok: true, data: { ...toEvent(data as EventRow), entries: [] } }
 }
 
@@ -427,11 +427,11 @@ export async function searchStudents(
     .limit(limit + excludeIds.length)
   if (error) throw error
   return (data ?? [])
-    .filter((s) => !excludeIds.includes(s.id as string))
+    .filter((s) => !excludeIds.includes(s.id))
     .slice(0, limit)
     .map((s) => ({
-      id: s.id as string,
-      name: `${s.first_name}${s.last_name ? ` ${(s.last_name as string)[0]}.` : ''}`,
+      id: s.id,
+      name: `${s.first_name}${s.last_name ? ` ${s.last_name[0]}.` : ''}`,
     }))
 }
 
@@ -445,9 +445,9 @@ export async function clubInfoMap(organizationId: string) {
   if (error) throw error
   return new Map(
     (data ?? []).map((c) => [
-      c.id as string,
+      c.id,
       {
-        name: c.name as string,
+        name: c.name,
         address: (c.address as string) ?? '',
         city: (c.city as string) ?? '',
         photo: (c.photo as string) ?? '',
