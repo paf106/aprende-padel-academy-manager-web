@@ -627,6 +627,11 @@ isOneToOne: false
 "load_app_data":
 { Args: { "p_from_date": string,"p_from_month": string,"p_org": string }; Returns: Json
                            },
+"rate_limit_hit":
+{ Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: {
+              "allowed": boolean,"remaining": number,"reset_seconds": number
+            }[]
+                           },
 "save_session_note":
 { Args: { "p_actor": string,"p_body": string,"p_email": string,"p_expected": string,"p_org": string,"p_session": string }; Returns: {
               "body": string,"updated_at": string,"updated_by_email": string

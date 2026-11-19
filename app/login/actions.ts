@@ -3,6 +3,12 @@
 import { getSupabaseServer } from '@/lib/supabase/server'
 import { z } from 'zod'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
+import { clientAddress, sharedRateLimit } from '@/lib/security/shared-rate-limit'
+
+const ATTEMPTS_PER_EMAIL = 10
+const ATTEMPTS_PER_ADDRESS = 30
+const WINDOW_SECONDS = 15 * 60
 
 const loginSchema = z.object({ email: z.email(), password: z.string().min(6) })
 

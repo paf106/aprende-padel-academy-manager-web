@@ -6,6 +6,7 @@ import { createContext, type ApiContext } from '@/lib/api/context'
 import { abandonIdempotent, beginIdempotent, completeIdempotent, hashRequest } from '@/lib/api/idempotency'
 import { ApiProblem, problemResponse, problems, type FieldError } from '@/lib/api/problem'
 import { rateLimit } from '@/lib/api/rate-limit'
+import { clientAddress, sharedRateLimit } from '@/lib/security/shared-rate-limit'
 import type { ApiRole } from '@/lib/services/types'
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
@@ -111,8 +112,15 @@ export function defineRoute<
         `ip:${request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local'}`,
         ANONYMOUS_RATE_LIMIT,
       )
-      const principal = await authenticate(request).catch((error) => {
+      const principal = await authenticate(request).catch(async (error) => {
         if (!anonymous.allowed) throw tooMany(anonymous)
+        // Failed authentications are also counted across instances, which the in-memory count cannot do.
+        const shared = await sharedRateLimit(
+          `api-auth:${clientAddress(request.headers)}`,
+          ANONYMOUS_RATE_LIMIT,
+          60,
+        )
+        if (!shared.allowed) throw tooMany({ resetSeconds: shared.resetSeconds })
         throw error
       })
       const limit = rateLimit(`user:${principal.userId}`, RATE_LIMIT)
