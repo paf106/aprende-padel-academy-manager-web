@@ -3,7 +3,7 @@
 import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ds/button'
-import { Tabs } from '@/components/ds/tabs'
+import { Tabs, tabPanelProps } from '@/components/ds/tabs'
 import { cn } from '@/lib/core/cn'
 import {
   amenityIds,
@@ -77,6 +77,7 @@ export function ClubFormDrawer({ club, onClose }: { club?: Club; onClose: () => 
     >
       <Tabs
         label="Secciones de la sede"
+        panelId="club-panel"
         tabs={[
           { value: 'data', label: 'Datos' },
           { value: 'info', label: 'Instalaciones y horario' },
@@ -84,110 +85,112 @@ export function ClubFormDrawer({ club, onClose }: { club?: Club; onClose: () => 
         value={tab}
         onChange={setTab}
       />
-      {tab === 'info' ? (
-        <InfoTab values={values} errors={errors} set={set} />
-      ) : (
-        <>
-          <Field label="Foto de la sede">
-            <ImageUpload
-              value={values.photo}
-              error={errors.photo}
-              onChange={(photo) => set('photo', photo)}
-              upload={async (dataUrl) => {
-                const result = await uploadClubPhoto(dataUrl)
-                if (!result.ok) throw new Error(result.error)
-                return result.url
-              }}
-            />
-          </Field>
-          <TextField
-            id="club-name"
-            label="Nombre"
-            value={values.name}
-            error={errors.name}
-            onChange={(e) => set('name', e.target.value)}
-          />
-          <TextField
-            id="club-address"
-            label="Dirección"
-            value={values.address}
-            error={errors.address}
-            onChange={(e) => set('address', e.target.value)}
-          />
-          <div className="grid grid-cols-2 gap-3">
+      <div {...tabPanelProps('club-panel', tab)} className="grid gap-4">
+        {tab === 'info' ? (
+          <InfoTab values={values} errors={errors} set={set} />
+        ) : (
+          <>
+            <Field label="Foto de la sede">
+              <ImageUpload
+                value={values.photo}
+                error={errors.photo}
+                onChange={(photo) => set('photo', photo)}
+                upload={async (dataUrl) => {
+                  const result = await uploadClubPhoto(dataUrl)
+                  if (!result.ok) throw new Error(result.error)
+                  return result.url
+                }}
+              />
+            </Field>
             <TextField
-              id="club-city"
-              label="Población"
-              value={values.city}
-              error={errors.city}
-              onChange={(e) => set('city', e.target.value)}
+              id="club-name"
+              label="Nombre"
+              value={values.name}
+              error={errors.name}
+              onChange={(e) => set('name', e.target.value)}
             />
             <TextField
-              id="club-postal"
-              label="Código postal"
-              inputMode="numeric"
-              value={values.postalCode}
-              error={errors.postalCode}
-              onChange={(e) => set('postalCode', e.target.value)}
+              id="club-address"
+              label="Dirección"
+              value={values.address}
+              error={errors.address}
+              onChange={(e) => set('address', e.target.value)}
             />
-          </div>
-          <TextField
-            id="club-courts"
-            type="number"
-            min={1}
-            label="Número de pistas"
-            value={values.courts}
-            error={errors.courts}
-            onChange={(e) => set('courts', Number(e.target.value))}
-          />
-          <TextField
-            id="club-phone"
-            type="tel"
-            label="Teléfono (opcional)"
-            placeholder="+34 600 000 000"
-            value={values.phone}
-            error={errors.phone}
-            onChange={(e) => set('phone', e.target.value)}
-          />
-          <TextField
-            id="club-website"
-            type="url"
-            label="Página web (opcional)"
-            placeholder="https://www.mi-club.es"
-            value={values.website}
-            error={errors.website}
-            onChange={(e) => set('website', e.target.value)}
-          />
-          <TextField
-            id="club-maps"
-            type="url"
-            label="Enlace de Google Maps (opcional)"
-            placeholder="https://maps.app.goo.gl/…"
-            hint="Si lo dejas vacío, la app busca por la dirección."
-            value={values.mapsUrl}
-            error={errors.mapsUrl}
-            onChange={(e) => set('mapsUrl', e.target.value)}
-          />
-          <Field
-            label="Precio de la pista por hora (€)"
-            hint="Se suma al precio de las clases particulares."
-            error={errors.courtPriceCents}
-          >
-            <MoneyInput
-              aria-label="Precio de la pista por hora"
-              valueCents={values.courtPriceCents}
-              onCommit={(cents) => set('courtPriceCents', cents ?? 0)}
+            <div className="grid grid-cols-2 gap-3">
+              <TextField
+                id="club-city"
+                label="Población"
+                value={values.city}
+                error={errors.city}
+                onChange={(e) => set('city', e.target.value)}
+              />
+              <TextField
+                id="club-postal"
+                label="Código postal"
+                inputMode="numeric"
+                value={values.postalCode}
+                error={errors.postalCode}
+                onChange={(e) => set('postalCode', e.target.value)}
+              />
+            </div>
+            <TextField
+              id="club-courts"
+              type="number"
+              min={1}
+              label="Número de pistas"
+              value={values.courts}
+              error={errors.courts}
+              onChange={(e) => set('courts', Number(e.target.value))}
             />
-          </Field>
-          <Field label="Color en el calendario">
-            <ColorPicker
-              label="Color en el calendario"
-              value={values.color}
-              onChange={(color) => set('color', color)}
+            <TextField
+              id="club-phone"
+              type="tel"
+              label="Teléfono (opcional)"
+              placeholder="+34 600 000 000"
+              value={values.phone}
+              error={errors.phone}
+              onChange={(e) => set('phone', e.target.value)}
             />
-          </Field>
-        </>
-      )}
+            <TextField
+              id="club-website"
+              type="url"
+              label="Página web (opcional)"
+              placeholder="https://www.mi-club.es"
+              value={values.website}
+              error={errors.website}
+              onChange={(e) => set('website', e.target.value)}
+            />
+            <TextField
+              id="club-maps"
+              type="url"
+              label="Enlace de Google Maps (opcional)"
+              placeholder="https://maps.app.goo.gl/…"
+              hint="Si lo dejas vacío, la app busca por la dirección."
+              value={values.mapsUrl}
+              error={errors.mapsUrl}
+              onChange={(e) => set('mapsUrl', e.target.value)}
+            />
+            <Field
+              label="Precio de la pista por hora (€)"
+              hint="Se suma al precio de las clases particulares."
+              error={errors.courtPriceCents}
+            >
+              <MoneyInput
+                aria-label="Precio de la pista por hora"
+                valueCents={values.courtPriceCents}
+                onCommit={(cents) => set('courtPriceCents', cents ?? 0)}
+              />
+            </Field>
+            <Field label="Color en el calendario">
+              <ColorPicker
+                label="Color en el calendario"
+                value={values.color}
+                onChange={(color) => set('color', color)}
+              />
+            </Field>
+          </>
+        )}
+      </div>
     </FormDrawer>
   )
 }

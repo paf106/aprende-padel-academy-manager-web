@@ -10,7 +10,7 @@ import { Input, Label } from '@/components/ds/input'
 import { DataTable } from '@/components/ds/data-table'
 import { FilterBar, type FilterDef } from '@/components/ds/filter-bar'
 import { PageContainer, PageToolbar } from '@/components/ds/page-header'
-import { Tabs } from '@/components/ds/tabs'
+import { Tabs, tabPanelProps } from '@/components/ds/tabs'
 import { useToast } from '@/components/ds/toast'
 import { formatHours, formatDate } from '@/lib/core/format'
 import { formatMoney } from '@/lib/core/money'
@@ -145,6 +145,7 @@ export function PaymentsView({
       >
         <Tabs
           label="Sección"
+          panelId="payments-panel"
           value={tab}
           onChange={(v) => setTab(v as PaymentsTab)}
           tabs={[
@@ -156,139 +157,146 @@ export function PaymentsView({
         />
       </PageToolbar>
 
-      {tab === 'charges' ? (
-        <ChargesTab
-          month={month}
-          today={today}
-          charges={charges}
-          clubFilter={clubFilter}
-          club={club}
-          onClubChange={chooseClub}
-        />
-      ) : null}
+      <div {...tabPanelProps('payments-panel', tab)} className="flex flex-col gap-5">
+        {tab === 'charges' ? (
+          <ChargesTab
+            month={month}
+            today={today}
+            charges={charges}
+            clubFilter={clubFilter}
+            club={club}
+            onClubChange={chooseClub}
+          />
+        ) : null}
 
-      {tab === 'teachers' ? (
-        <>
-          {clubBar}
-          <Card>
-            <DataTable
-              rows={settlements}
-              rowKey={(s) => s.teacherId}
-              columns={[
-                {
-                  key: 'name',
-                  header: 'Profesor',
-                  cell: (s) => <span className="font-medium">{s.name}</span>,
-                },
-                { key: 'sessions', header: 'Clases terminadas', align: 'right', cell: (s) => s.sessions },
-                { key: 'hours', header: 'Horas', align: 'right', cell: (s) => formatHours(s.hours) },
-                {
-                  key: 'total',
-                  header: 'Total',
-                  align: 'right',
-                  cell: (s) => <span className="font-semibold">{formatMoney(s.totalCents)}</span>,
-                },
-                {
-                  key: 'status',
-                  header: 'Estado',
-                  cell: (s) => {
-                    const record = demo.teacherSettlements.find(
-                      (r) => r.teacherId === s.teacherId && r.month === month,
-                    )
-                    return (
-                      <div className="grid justify-items-start gap-0.5">
-                        <SettlementStatusBadge paid={Boolean(record)} empty={s.totalCents === 0} />
-                        {record ? (
-                          <span className="text-xs text-muted-foreground">
-                            Pagada el {formatDate(record.paidOn)} · {formatMoney(record.amountCents)}
-                            {record.createdByEmail ? ` · ${record.createdByEmail}` : ''}
-                          </span>
-                        ) : null}
-                        {record && record.amountCents !== s.totalCents ? (
-                          <span className="text-xs text-warning">
-                            Se pagaron {formatMoney(record.amountCents)}; ahora son{' '}
-                            {formatMoney(s.totalCents)}
-                          </span>
-                        ) : null}
-                      </div>
-                    )
+        {tab === 'teachers' ? (
+          <>
+            {clubBar}
+            <Card>
+              <DataTable
+                rows={settlements}
+                rowKey={(s) => s.teacherId}
+                columns={[
+                  {
+                    key: 'name',
+                    header: 'Profesor',
+                    cell: (s) => <span className="font-medium">{s.name}</span>,
                   },
-                },
-                {
-                  key: 'actions',
-                  header: '',
-                  align: 'right',
-                  cell: (s) => {
-                    const record = demo.teacherSettlements.find(
-                      (r) => r.teacherId === s.teacherId && r.month === month,
-                    )
-                    return record ? (
-                      <Button size="sm" variant="ghost" onClick={() => setUndoing(record.id)}>
-                        Deshacer
-                      </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        disabled={s.totalCents <= 0}
-                        onClick={() => {
-                          setPaidOn(today)
-                          setSettling({
-                            teacherId: s.teacherId,
-                            name: s.name,
-                            amountCents: s.totalCents,
-                            sessions: s.sessions,
-                            hours: s.hours,
-                          })
-                        }}
-                      >
-                        Marcar pagada
-                      </Button>
-                    )
+                  { key: 'sessions', header: 'Clases terminadas', align: 'right', cell: (s) => s.sessions },
+                  { key: 'hours', header: 'Horas', align: 'right', cell: (s) => formatHours(s.hours) },
+                  {
+                    key: 'total',
+                    header: 'Total',
+                    align: 'right',
+                    cell: (s) => <span className="font-semibold">{formatMoney(s.totalCents)}</span>,
                   },
-                },
-              ]}
-            />
-          </Card>
-        </>
-      ) : null}
+                  {
+                    key: 'status',
+                    header: 'Estado',
+                    cell: (s) => {
+                      const record = demo.teacherSettlements.find(
+                        (r) => r.teacherId === s.teacherId && r.month === month,
+                      )
+                      return (
+                        <div className="grid justify-items-start gap-0.5">
+                          <SettlementStatusBadge paid={Boolean(record)} empty={s.totalCents === 0} />
+                          {record ? (
+                            <span className="text-xs text-muted-foreground">
+                              Pagada el {formatDate(record.paidOn)} · {formatMoney(record.amountCents)}
+                              {record.createdByEmail ? ` · ${record.createdByEmail}` : ''}
+                            </span>
+                          ) : null}
+                          {record && record.amountCents !== s.totalCents ? (
+                            <span className="text-xs text-warning">
+                              Se pagaron {formatMoney(record.amountCents)}; ahora son{' '}
+                              {formatMoney(s.totalCents)}
+                            </span>
+                          ) : null}
+                        </div>
+                      )
+                    },
+                  },
+                  {
+                    key: 'actions',
+                    header: '',
+                    align: 'right',
+                    cell: (s) => {
+                      const record = demo.teacherSettlements.find(
+                        (r) => r.teacherId === s.teacherId && r.month === month,
+                      )
+                      return record ? (
+                        <Button size="sm" variant="ghost" onClick={() => setUndoing(record.id)}>
+                          Deshacer
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={s.totalCents <= 0}
+                          onClick={() => {
+                            setPaidOn(today)
+                            setSettling({
+                              teacherId: s.teacherId,
+                              name: s.name,
+                              amountCents: s.totalCents,
+                              sessions: s.sessions,
+                              hours: s.hours,
+                            })
+                          }}
+                        >
+                          Marcar pagada
+                        </Button>
+                      )
+                    },
+                  },
+                ]}
+              />
+            </Card>
+          </>
+        ) : null}
 
-      {tab === 'rates' ? <RatesTab month={month} /> : null}
+        {tab === 'rates' ? <RatesTab month={month} /> : null}
 
-      {tab === 'profitability' ? (
-        <>
-          {clubBar}
-          <Card>
-            <DataTable
-              rows={profitability}
-              rowKey={(p) => p.group.id}
-              columns={[
-                {
-                  key: 'group',
-                  header: 'Grupo',
-                  cell: (p) => <span className="font-medium">{p.group.name}</span>,
-                },
-                { key: 'club', header: 'Sede', cell: (p) => demo.clubLabel(p.group.clubId) },
-                { key: 'income', header: 'Cobrado', align: 'right', cell: (p) => formatMoney(p.incomeCents) },
-                { key: 'cost', header: 'Profesor', align: 'right', cell: (p) => formatMoney(p.costCents) },
-                {
-                  key: 'margin',
-                  header: 'Margen',
-                  align: 'right',
-                  cell: (p) => (
-                    <span className={p.marginCents < 0 ? 'font-semibold text-danger' : 'font-semibold'}>
-                      {formatMoney(p.marginCents)}
-                    </span>
-                  ),
-                },
-              ]}
-            />
-            <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-              Margen aproximado: cobrado menos pago al profesor. El alquiler de pista no se incluye.
-            </p>
-          </Card>
-        </>
-      ) : null}
+        {tab === 'profitability' ? (
+          <>
+            {clubBar}
+            <Card>
+              <DataTable
+                rows={profitability}
+                rowKey={(p) => p.group.id}
+                columns={[
+                  {
+                    key: 'group',
+                    header: 'Grupo',
+                    cell: (p) => <span className="font-medium">{p.group.name}</span>,
+                  },
+                  { key: 'club', header: 'Sede', cell: (p) => demo.clubLabel(p.group.clubId) },
+                  {
+                    key: 'income',
+                    header: 'Cobrado',
+                    align: 'right',
+                    cell: (p) => formatMoney(p.incomeCents),
+                  },
+                  { key: 'cost', header: 'Profesor', align: 'right', cell: (p) => formatMoney(p.costCents) },
+                  {
+                    key: 'margin',
+                    header: 'Margen',
+                    align: 'right',
+                    cell: (p) => (
+                      <span className={p.marginCents < 0 ? 'font-semibold text-danger' : 'font-semibold'}>
+                        {formatMoney(p.marginCents)}
+                      </span>
+                    ),
+                  },
+                ]}
+              />
+              <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
+                Margen aproximado: cobrado menos pago al profesor. El alquiler de pista no se incluye.
+              </p>
+            </Card>
+          </>
+        ) : null}
+      </div>
       <ConfirmDialog
         open={settling !== null}
         title="Marcar liquidación como pagada"
