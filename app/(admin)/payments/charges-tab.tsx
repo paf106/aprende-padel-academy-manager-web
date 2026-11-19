@@ -17,6 +17,7 @@ import { monthLabel } from './month-picker'
 import { OverrideFormDrawer } from './rates/overrides-section'
 import { paymentMethodLabels } from '@/lib/core/labels'
 import { formatMoney } from '@/lib/core/money'
+import { paymentInputError } from '@/lib/payments/payment-input'
 import type { PaymentMethod } from '@/lib/core/types'
 import type { Charge } from '@/lib/data/billing'
 import { useAppData } from '@/lib/data/provider'
@@ -83,6 +84,15 @@ export function ChargesTab({
     const cents = Math.round(Number(amount.replace(',', '.')) * 100)
     if (!payTarget || !Number.isFinite(cents) || cents <= 0) {
       toast('Introduce un importe válido.', 'error')
+      return
+    }
+    const invalid = paymentInputError(
+      { month, amountCents: cents, method, paidOn },
+      billing.allowedPaymentMethods,
+      today,
+    )
+    if (invalid) {
+      toast(invalid.message, 'error')
       return
     }
     const surplus = Math.max(0, payTarget.paidCents + cents - payTarget.dueCents)

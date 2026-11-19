@@ -3,6 +3,7 @@ import { mutations } from '@/lib/data/mutations'
 import type { AppData } from '@/lib/data/types'
 import type { ActionResult, Attendance, Principal } from '@/lib/services/types'
 import { teacherAccountIds } from '@/lib/services/views'
+import { paymentInputError } from '@/lib/payments/payment-input'
 
 type TeacherPrincipal = Extract<Principal, { role: 'teacher' }>
 type AdminPrincipal = Extract<Principal, { role: 'admin' }>
@@ -103,14 +104,8 @@ export function registerPayment(
   paymentsEnabled: boolean,
 ): ActionResult<AppData> {
   if (!paymentsEnabled) return fail(403, 'El módulo de pagos no está activado.')
-  if (!MONTH.test(input.month)) return fail(400, 'El mes no es válido.')
-  if (!Number.isSafeInteger(input.amountCents) || input.amountCents <= 0 || input.amountCents > 1_000_000) {
-    return fail(400, 'El importe no es válido.')
-  }
-  if (!data.billing.allowedPaymentMethods.includes(input.method))
-    return fail(400, 'Método de pago no permitido.')
-  if (!ISO_DATE.test(input.paidOn) || input.paidOn > today)
-    return fail(400, 'La fecha del pago no es válida.')
+  const invalid = paymentInputError(input, data.billing.allowedPaymentMethods, today)
+  if (invalid) return fail(invalid.status, invalid.message)
   if (!data.accounts.some((a) => a.id === input.accountId))
     return fail(404, 'No encontramos la cuenta.', 'account_not_found')
   if (
