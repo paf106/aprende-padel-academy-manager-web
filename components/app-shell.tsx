@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { getModuleRoutes, type ModuleId } from '@/lib/modules'
 import { cn } from '@/lib/core/cn'
 import { CommandPalette, type CommandItem } from '@/components/ds/command-palette'
@@ -66,6 +66,28 @@ export function AppShell({
   const [override, setOverride] = useState<boolean | null>(null)
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
   const [moreOpen, setMoreOpen] = useState(false)
+  const moreButton = useRef<HTMLButtonElement>(null)
+  const moreMenu = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!moreOpen) return
+    moreMenu.current?.querySelector<HTMLElement>('button, a')?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setMoreOpen(false)
+      moreButton.current?.focus()
+    }
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (!moreMenu.current?.contains(target) && !moreButton.current?.contains(target)) setMoreOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointer)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointer)
+    }
+  }, [moreOpen])
   const collapsed = override ?? storedCollapsed
 
   const primary = [{ href: '/', label: 'Resumen' }, ...getModuleRoutes(enabled, 'primary')]
@@ -153,7 +175,7 @@ export function AppShell({
           )}
         >
           <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:px-8">
-            <p className="hidden min-w-0 truncate text-lg font-semibold tracking-tight sm:block">
+            <p className="min-w-0 truncate text-base font-semibold tracking-tight sm:text-lg">
               {sectionTitle}
             </p>
             <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
@@ -176,6 +198,7 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => setMoreOpen(false)}
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 className={cn(
                   'flex min-w-16 flex-1 shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium',
@@ -188,6 +211,7 @@ export function AppShell({
             )
           })}
           <button
+            ref={moreButton}
             type="button"
             aria-expanded={moreOpen}
             aria-controls="more-menu"
@@ -205,7 +229,10 @@ export function AppShell({
         </nav>
         {moreOpen ? (
           <div
+            ref={moreMenu}
             id="more-menu"
+            role="group"
+            aria-label="Más secciones"
             className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-30 grid gap-1 rounded-card border border-border bg-card p-2 shadow-xl md:hidden"
           >
             <button

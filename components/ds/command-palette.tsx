@@ -2,7 +2,7 @@
 
 import { CornerDownLeft, Search } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 export type CommandItem = { id: string; label: string; hint?: string; href: string; group: string }
 
@@ -11,6 +11,9 @@ export function CommandPalette({ items }: { items: readonly CommandItem[] }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
+  const baseId = useId()
+  const listId = `${baseId}-list`
+  const optionId = (index: number) => `${baseId}-option-${index}`
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -44,6 +47,11 @@ export function CommandPalette({ items }: { items: readonly CommandItem[] }) {
     dialog.current?.close()
     router.push(item.href)
   }
+  const current = Math.min(active, Math.max(results.length - 1, 0))
+  const activeId = results.length > 0 ? optionId(current) : undefined
+  useEffect(() => {
+    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' })
+  }, [activeId])
   const groups = [...new Set(results.map((r) => r.group))]
 
   return (
@@ -59,9 +67,14 @@ export function CommandPalette({ items }: { items: readonly CommandItem[] }) {
         <Search size={18} aria-hidden="true" className="text-muted-foreground" />
         <input
           autoFocus
+          role="combobox"
+          aria-expanded="true"
+          aria-controls={listId}
+          aria-activedescendant={activeId}
+          aria-autocomplete="list"
           value={query}
           aria-label="Buscar"
-          placeholder="Buscar alumnos, grupos, páginas o acciones…"
+          placeholder="Buscar páginas o acciones…"
           onChange={(event) => {
             setQuery(event.target.value)
             setActive(0)
@@ -69,12 +82,12 @@ export function CommandPalette({ items }: { items: readonly CommandItem[] }) {
           onKeyDown={(event) => {
             if (event.key === 'ArrowDown') {
               event.preventDefault()
-              setActive((i) => Math.min(i + 1, results.length - 1))
+              setActive((i) => Math.min(Math.min(i, results.length - 1) + 1, results.length - 1))
             } else if (event.key === 'ArrowUp') {
               event.preventDefault()
-              setActive((i) => Math.max(i - 1, 0))
+              setActive((i) => Math.max(Math.min(i, results.length - 1) - 1, 0))
             } else if (event.key === 'Enter') {
-              go(results[active])
+              go(results[current])
             }
           }}
           className="h-14 flex-1 bg-transparent text-base outline-none sm:text-[15px]"
@@ -83,23 +96,34 @@ export function CommandPalette({ items }: { items: readonly CommandItem[] }) {
           Esc
         </kbd>
       </div>
-      <div className="max-h-[50vh] overflow-auto p-2">
+      <p role="status" className="sr-only">
+        {results.length === 0
+          ? 'Sin resultados'
+          : `${results.length} ${results.length === 1 ? 'resultado' : 'resultados'}`}
+      </p>
+      <div id={listId} role="listbox" aria-label="Resultados" className="max-h-[50vh] overflow-auto p-2">
         {results.length === 0 ? (
-          <p className="px-3 py-8 text-center text-sm text-muted-foreground">Sin resultados</p>
+          <p aria-hidden="true" className="px-3 py-8 text-center text-sm text-muted-foreground">
+            Sin resultados
+          </p>
         ) : null}
         {groups.map((group) => (
-          <div key={group} className="mb-1">
-            <p className="px-3 py-1.5 text-xs font-medium text-muted-foreground">{group}</p>
+          <div key={group} role="group" aria-label={group} className="mb-1">
+            <p aria-hidden="true" className="px-3 py-1.5 text-xs font-medium text-muted-foreground">
+              {group}
+            </p>
             {results
               .map((item, index) => ({ item, index }))
               .filter(({ item }) => item.group === group)
               .map(({ item, index }) => (
-                <button
+                <div
                   key={item.id}
-                  type="button"
+                  id={optionId(index)}
+                  role="option"
+                  aria-selected={index === current}
                   onMouseMove={() => setActive(index)}
                   onClick={() => go(item)}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm ${index === active ? 'bg-muted' : ''}`}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm ${index === current ? 'bg-muted' : ''}`}
                 >
                   <span className="min-w-0 truncate">
                     {item.label}
@@ -107,10 +131,10 @@ export function CommandPalette({ items }: { items: readonly CommandItem[] }) {
                       <span className="ml-2 text-xs text-muted-foreground">{item.hint}</span>
                     ) : null}
                   </span>
-                  {index === active ? (
+                  {index === current ? (
                     <CornerDownLeft size={14} aria-hidden="true" className="text-muted-foreground" />
                   ) : null}
-                </button>
+                </div>
               ))}
           </div>
         ))}
