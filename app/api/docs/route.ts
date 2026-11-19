@@ -7,8 +7,12 @@ const CSP = [
   "font-src 'self' data: https://fonts.scalar.com https://cdn.jsdelivr.net",
   "img-src 'self' data: https:",
   "connect-src 'self'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
 ].join('; ')
 
+// Pinned version plus integrity hash: bump both together after reading the release notes.
 const PAGE = `<!doctype html>
 <html lang="es">
   <head>
@@ -18,7 +22,7 @@ const PAGE = `<!doctype html>
   </head>
   <body>
     <script id="api-reference" data-url="/api/v1/openapi.json" data-configuration='{"theme":"default","hideClientButton":true,"defaultHttpClient":{"targetKey":"shell","clientKey":"curl"}}'></script>
-    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.81.0/dist/browser/standalone.js" integrity="sha384-DXupxC0wR1MllQMEexwTowkgKaBvZGJuwz+TU+7cHC09aC+q5vPMiJS2TW3GWjPN" crossorigin="anonymous"></script>
   </body>
 </html>`
 

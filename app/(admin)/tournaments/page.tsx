@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { getCurrentClaims } from '@/lib/auth'
+import { requireAdmin } from '@/lib/auth'
 import { requireModule } from '@/lib/enabled-modules'
 import { listTournaments } from '@/lib/tournaments/service'
 import { nowLocal } from '@/lib/tournaments/rules'
@@ -9,7 +9,7 @@ export const metadata = { title: 'Torneos | AprendePadel' }
 
 export default async function TournamentsPage() {
   await requireModule('tournaments')
-  const claims = await getCurrentClaims()
+  const claims = await requireAdmin()
   const organizationId = claims?.app_metadata?.organization_id
   if (typeof organizationId !== 'string') notFound()
   const tournaments = await listTournaments(organizationId)

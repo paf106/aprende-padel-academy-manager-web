@@ -43,6 +43,7 @@ async function admin(): Promise<Who | null> {
 }
 
 const denied = { ok: false, error: 'El módulo de torneos no está activado.' } as const
+const invalidValue = { ok: false, error: 'El valor no es válido.' } as const
 const invalidId = { ok: false, error: 'El identificador no es válido.' } as const
 
 const fromFailure = (failure: Failure): { ok: false; error: string; errors?: Record<string, string> } => ({
@@ -91,6 +92,8 @@ export async function setTournamentStatusAction(
   const who = await admin()
   if (!who) return denied
   if (!UUID.test(id)) return invalidId
+  if (status !== 'open' && status !== 'cancelled') return invalidValue
+  if (reason !== undefined && (typeof reason !== 'string' || reason.length > 500)) return invalidValue
   const result = await setTournamentStatus(who, id, status, reason)
   return result.ok ? { ok: true, data: null } : fromFailure(result)
 }
@@ -161,6 +164,7 @@ export async function setEntryStatusAction(
   const who = await admin()
   if (!who) return denied
   if (!UUID.test(id) || !UUID.test(entryId)) return invalidId
+  if (status !== 'confirmed' && status !== 'waitlist') return invalidValue
   const result = await setEntryStatus(who, id, entryId, status)
   return result.ok ? { ok: true, data: null } : fromFailure(result)
 }

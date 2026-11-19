@@ -17,6 +17,7 @@ import { formatMoney } from '@/lib/core/money'
 import { buildCharges, buildSettlements, chargesOfClub, groupProfitability } from '@/lib/data/billing'
 import { useAppData } from '@/lib/data/provider'
 import { ChargesTab } from './charges-tab'
+import { safeCsvCell } from '@/lib/core/csv'
 import { MonthPicker, monthLabel } from './month-picker'
 import { RatesTab } from './rates-tab'
 
@@ -26,7 +27,7 @@ const euros = (cents: number) => (cents / 100).toFixed(2).replace('.', ',')
 
 function downloadCsv(name: string, rows: (string | number)[][]) {
   const csv = rows
-    .map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(';'))
+    .map((row) => row.map((cell) => `"${safeCsvCell(cell).replaceAll('"', '""')}"`).join(';'))
     .join('\n')
   const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }))
   const link = document.createElement('a')

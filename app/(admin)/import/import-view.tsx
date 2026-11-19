@@ -15,6 +15,9 @@ import { useToast } from '@/components/ds/toast'
 import { useAppData } from '@/lib/data/provider'
 import { plural } from '@/lib/core/format'
 
+const MAX_CSV_BYTES = 1_000_000
+const MAX_CSV_ROWS = 2000
+
 export function ImportView() {
   const toast = useToast()
   const { activeClubs: clubs, students, actions } = useAppData()
@@ -63,14 +66,23 @@ export function ImportView() {
           onChange={async (event) => {
             const file = event.target.files?.[0]
             if (!file) return
-            setFileName(file.name)
-            setRows(
-              parseStudentsCsv(
-                await file.text(),
-                clubs.map((c) => c.name),
-                students,
-              ),
+            if (file.size > MAX_CSV_BYTES) {
+              toast('El archivo es demasiado grande. El máximo es 1 MB.', 'error')
+              event.target.value = ''
+              return
+            }
+            const parsed = parseStudentsCsv(
+              await file.text(),
+              clubs.map((c) => c.name),
+              students,
             )
+            if (parsed.length > MAX_CSV_ROWS) {
+              toast(`El archivo tiene más de ${MAX_CSV_ROWS} filas. Divídelo en varios.`, 'error')
+              event.target.value = ''
+              return
+            }
+            setFileName(file.name)
+            setRows(parsed)
           }}
         />
       </label>
