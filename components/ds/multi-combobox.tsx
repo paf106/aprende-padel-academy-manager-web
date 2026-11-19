@@ -68,7 +68,11 @@ export function MultiComboboxField({
         ref={root}
         className="relative"
         onKeyDown={(event) => {
-          if (event.key === 'Escape') setOpen(false)
+          if (event.key === 'Escape' && open) {
+            event.preventDefault()
+            event.stopPropagation()
+            setOpen(false)
+          }
         }}
       >
         {selected.length > 0 ? (

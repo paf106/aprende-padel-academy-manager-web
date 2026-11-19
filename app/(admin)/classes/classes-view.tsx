@@ -211,10 +211,12 @@ export function ClassesView({ today }: { today: string }) {
 
   const update = (id: string, patch: Partial<SessionState>) => actions.updateSession(id, patch)
 
+  const massTargets = sessions.filter(
+    (s) => s.clubId === massClub && s.date === massDate && s.status === 'pending',
+  )
+
   const massCancel = () => {
-    const targets = sessions.filter(
-      (s) => s.clubId === massClub && s.date === massDate && s.status === 'pending',
-    )
+    const targets = massTargets
     actions.cancelSessions(
       targets.map((target) => target.id),
       reason,
@@ -501,8 +503,8 @@ export function ClassesView({ today }: { today: string }) {
             <Button variant="secondary" onClick={() => setMassOpen(false)}>
               Volver
             </Button>
-            <Button variant="danger" onClick={massCancel}>
-              Cancelar clases
+            <Button variant="danger" onClick={massCancel} disabled={massTargets.length === 0}>
+              {massTargets.length === 1 ? 'Cancelar 1 clase' : `Cancelar ${massTargets.length} clases`}
             </Button>
           </>
         }
@@ -538,6 +540,11 @@ export function ClassesView({ today }: { today: string }) {
                 .map((r) => ({ value: r, label: cancellationReasonLabels[r] }))}
             />
           </div>
+          <p role="status" className="rounded-xl bg-muted p-3 text-sm font-medium">
+            {massTargets.length === 0
+              ? 'No hay clases pendientes en esa sede y día.'
+              : `Se cancelarán ${massTargets.length} ${massTargets.length === 1 ? 'clase pendiente' : 'clases pendientes'} de ${activeClubs.find((c) => c.id === massClub)?.name ?? 'la sede'} el ${formatDate(massDate)}.`}
+          </p>
           <p className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
             Según el motivo, los alumnos reciben un descuento en su cuota. Las clases canceladas no se pagan
             al profesor.

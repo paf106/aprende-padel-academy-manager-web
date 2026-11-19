@@ -2,6 +2,7 @@
 
 import { CalendarRange } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
 import { Badge, ActiveBadge } from '@/components/ds/badge'
@@ -52,6 +53,9 @@ export function CoursesView() {
   const [values, setValues] = useState(defaultFilters)
   const [form, setForm] = useState<{ course?: Course } | null>(null)
   const [deleting, setDeleting] = useState<Course | null>(null)
+  const [deactivating, setDeactivating] = useState<Course | null>(null)
+  const pendingOf = (c: Course | null) =>
+    c ? sessions.filter((s) => s.courseId === c.id && s.status === 'pending').length : 0
   const filters = buildFilters(activeClubs, teachers)
 
   const rows = useMemo(() => {
@@ -118,12 +122,12 @@ export function CoursesView() {
           {
             label: c.active ? 'Dar de baja' : 'Reactivar',
             onSelect: () => {
-              actions.setCourseActive(c.id, !c.active)
-              toast(
-                c.active
-                  ? 'Curso dado de baja. Se quitaron sus clases pendientes y sus cobros.'
-                  : 'Curso reactivado.',
-              )
+              if (c.active) {
+                setDeactivating(c)
+                return
+              }
+              actions.setCourseActive(c.id, true)
+              toast('Curso reactivado.')
             },
           },
           { label: 'Eliminar', tone: 'danger', onSelect: () => setDeleting(c) },
@@ -156,6 +160,19 @@ export function CoursesView() {
           }}
         />
       ) : null}
+      <ConfirmDialog
+        open={deactivating !== null}
+        title="Dar de baja el curso"
+        description={`Se dará de baja «${deactivating?.name ?? ''}»: se quitarán del calendario sus ${pendingOf(deactivating)} clases pendientes y sus cobros pendientes. Las clases ya terminadas se conservan.`}
+        confirmLabel="Dar de baja curso"
+        onClose={() => setDeactivating(null)}
+        onConfirm={() => {
+          if (!deactivating) return
+          actions.setCourseActive(deactivating.id, false)
+          setDeactivating(null)
+          toast('Curso dado de baja. Se quitaron sus clases pendientes y sus cobros.')
+        }}
+      />
     </>
   )
 }

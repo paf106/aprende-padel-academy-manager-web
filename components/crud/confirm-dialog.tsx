@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Button } from '@/components/ds/button'
+import { useRestoreFocus } from '@/lib/core/focus'
 
 export function ConfirmDialog({
   open,
@@ -25,6 +26,7 @@ export function ConfirmDialog({
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const descriptionId = useId()
+  useRestoreFocus(ref, open)
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return

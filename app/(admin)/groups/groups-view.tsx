@@ -2,6 +2,7 @@
 
 import { Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
 import { Badge, ActiveBadge } from '@/components/ds/badge'
@@ -61,6 +62,9 @@ export function GroupsView() {
   const [values, setValues] = useState(defaultFilters)
   const [form, setForm] = useState<{ group?: Group } | null>(null)
   const [deleting, setDeleting] = useState<Group | null>(null)
+  const [deactivating, setDeactivating] = useState<Group | null>(null)
+  const pendingOf = (g: Group | null) =>
+    g ? sessions.filter((s) => s.groupId === g.id && s.status === 'pending').length : 0
   const filters = buildFilters(activeClubs, teachers)
 
   const rows = useMemo(() => {
@@ -133,12 +137,12 @@ export function GroupsView() {
           {
             label: g.active ? 'Dar de baja' : 'Reactivar',
             onSelect: () => {
-              actions.setGroupActive(g.id, !g.active)
-              toast(
-                g.active
-                  ? 'Grupo finalizado. Se quitaron sus clases pendientes.'
-                  : 'Grupo reactivado. Sus clases vuelven al calendario.',
-              )
+              if (g.active) {
+                setDeactivating(g)
+                return
+              }
+              actions.setGroupActive(g.id, true)
+              toast('Grupo reactivado. Sus clases vuelven al calendario.')
             },
           },
           { label: 'Eliminar', tone: 'danger', onSelect: () => setDeleting(g) },
@@ -171,6 +175,19 @@ export function GroupsView() {
           }}
         />
       ) : null}
+      <ConfirmDialog
+        open={deactivating !== null}
+        title="Dar de baja el grupo"
+        description={`Se dará de baja «${deactivating?.name ?? ''}» y se quitarán del calendario sus ${pendingOf(deactivating)} clases pendientes. Las clases ya terminadas se conservan.`}
+        confirmLabel="Dar de baja grupo"
+        onClose={() => setDeactivating(null)}
+        onConfirm={() => {
+          if (!deactivating) return
+          actions.setGroupActive(deactivating.id, false)
+          setDeactivating(null)
+          toast('Grupo finalizado. Se quitaron sus clases pendientes.')
+        }}
+      />
     </>
   )
 }

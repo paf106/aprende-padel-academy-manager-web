@@ -3,6 +3,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/core/cn'
+import { useRestoreFocus } from '@/lib/core/focus'
 
 /**
  * Centered modal for details and forms (it keeps the name Drawer, and its API, from when it was a side panel). It is a
@@ -35,6 +36,7 @@ export function Drawer({
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const descriptionId = useId()
+  useRestoreFocus(ref, open)
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return

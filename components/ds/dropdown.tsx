@@ -62,6 +62,8 @@ export function Dropdown({
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
+          event.preventDefault()
+          event.stopPropagation()
           setOpen(false)
           trigger.current?.focus()
           return
