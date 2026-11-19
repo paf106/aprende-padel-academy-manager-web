@@ -11,7 +11,7 @@ import { persistChanges } from '@/lib/db/persist'
 type Local = { base: AppData; data: AppData }
 
 /** Keeps the latest optimistic data and saves changes one after another, so writes never overlap. */
-class Writer {
+export class Writer {
   private latest: Local
   private queue: Promise<void> = Promise.resolve()
   private pending = 0

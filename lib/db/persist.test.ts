@@ -10,7 +10,9 @@ const { persistChanges } = await import('./persist')
 const ID = '11111111-1111-4111-8111-111111111111'
 const invalid = { ok: false, error: 'Los cambios no son válidos.' }
 
-beforeEach(() => rpc.mockReset())
+beforeEach(() => {
+  rpc.mockReset()
+})
 
 describe('persistChanges', () => {
   it('refuses a payload that is not a set of row lists', async () => {

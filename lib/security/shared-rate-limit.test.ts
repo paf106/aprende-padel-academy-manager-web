@@ -4,7 +4,9 @@ const rpc = vi.fn()
 vi.mock('@/lib/supabase/service', () => ({ getSupabaseService: () => ({ rpc }) }))
 const { clientAddress, sharedRateLimit } = await import('./shared-rate-limit')
 
-afterEach(() => rpc.mockReset())
+afterEach(() => {
+  rpc.mockReset()
+})
 
 describe('sharedRateLimit', () => {
   it('asks the database to count one hit and returns its answer', async () => {
