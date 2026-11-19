@@ -232,7 +232,7 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
       {tournament.status === 'cancelled' ? (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger"
+          className="flex items-start gap-3 rounded-card bg-danger-soft px-4 py-3 text-sm text-danger"
         >
           <TriangleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
           <span>
@@ -243,7 +243,7 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
       ) : live && c.missingForMinimum > 0 ? (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning"
+          className="flex items-start gap-3 rounded-card bg-warning-soft px-4 py-3 text-sm text-warning"
         >
           <TriangleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
           <span>

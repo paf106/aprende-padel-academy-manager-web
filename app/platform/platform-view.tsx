@@ -8,6 +8,7 @@ import { Badge } from '@/components/ds/badge'
 import { Card } from '@/components/ds/card'
 import { PageContainer } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
+import { plural } from '@/lib/core/format'
 
 type Org = { id: string; name: string; clubCount: number; modules: Record<ModuleId, boolean>; paid: boolean }
 const price: Record<ModuleId, number> = {
@@ -49,7 +50,7 @@ export function PlatformView() {
               <div>
                 <h2 className="text-lg font-semibold">{org.name}</h2>
                 <p className="text-sm text-muted-foreground">
-                  {org.clubCount} sedes · {formatMoney(monthly(org))}/mes
+                  {plural(org.clubCount, 'sede', 'sedes')} · {formatMoney(monthly(org))}/mes
                 </p>
               </div>
               <button

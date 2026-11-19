@@ -53,7 +53,7 @@ export function CommandPalette({ items }: { items: readonly CommandItem[] }) {
       onClick={(event) => {
         if (event.target === dialog.current) dialog.current?.close()
       }}
-      className="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/40"
+      className="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/40"
     >
       <div className="flex items-center gap-3 border-b border-border px-4">
         <Search size={18} aria-hidden="true" className="text-muted-foreground" />

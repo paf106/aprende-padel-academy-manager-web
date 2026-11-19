@@ -43,7 +43,7 @@ export function ConfirmDialog({
       onClick={(event) => {
         if (event.target === ref.current) onClose()
       }}
-      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-6 text-foreground shadow-2xl backdrop:bg-black/40"
+      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-card border border-border bg-card p-6 text-foreground shadow-2xl backdrop:bg-black/40"
     >
       <h2 id={titleId} className="text-lg font-semibold">
         {title}
@@ -54,7 +54,7 @@ export function ConfirmDialog({
       {children}
       <div className="mt-6 flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>
-          Cancelar
+          Volver
         </Button>
         <Button variant={tone} onClick={onConfirm}>
           {confirmLabel}

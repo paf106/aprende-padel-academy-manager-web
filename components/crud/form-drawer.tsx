@@ -53,7 +53,7 @@ export function FormDrawer({
         footer={
           <>
             <Button variant="secondary" onClick={requestClose}>
-              Cancelar
+              Volver
             </Button>
             <Button type="submit" form={formId}>
               {submitLabel}

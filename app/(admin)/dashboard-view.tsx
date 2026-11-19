@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useMemo } from 'react'
 import { ArrowRight, CheckCircle2, CircleAlert } from 'lucide-react'
 import { freeSpots } from '@/lib/classes/capacity'
+import { formatMonth, plural } from '@/lib/core/format'
 import { formatMoney } from '@/lib/core/money'
 import { BentoCard, BentoGrid, Stat } from '@/components/ds/card'
 import { ClassStatusBadge } from '@/components/ds/badge'
@@ -24,6 +25,7 @@ export function DashboardView({ today }: { today: string }) {
     .filter((s) => s.date >= today && s.status === 'pending')
     .sort((a, b) => `${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`))
     .slice(0, 5)
+  const monthName = formatMonth(today.slice(0, 7))
   const due = charges.reduce((s, c) => s + c.dueCents, 0)
   const paid = charges.reduce((s, c) => s + c.paidCents, 0)
   const teacherCost = settlements.reduce((s, t) => s + t.totalCents, 0)
@@ -64,23 +66,27 @@ export function DashboardView({ today }: { today: string }) {
           <Stat
             value={students.filter((s) => s.active).length}
             label="Alumnos activos"
-            hint={`${groups.length} grupos en ${clubs.length} sedes`}
+            hint={`${plural(groups.length, 'grupo', 'grupos')} en ${plural(clubs.length, 'sede', 'sedes')}`}
           />
         </BentoCard>
         <BentoCard span="sm" compact>
           <Stat
             value={sessions.filter((s) => s.status === 'completed').length}
-            label="Clases terminadas"
+            label={`Clases terminadas en ${monthName}`}
             hint={`${sessions.filter((s) => s.status === 'cancelled').length} canceladas`}
           />
         </BentoCard>
         <BentoCard span="sm" compact>
-          <Stat value={formatMoney(paid)} label="Cobrado" hint={`de ${formatMoney(due)} previstos`} />
+          <Stat
+            value={formatMoney(paid)}
+            label={`Cobrado en ${monthName}`}
+            hint={`de ${formatMoney(due)} previstos`}
+          />
         </BentoCard>
         <BentoCard span="sm" compact>
           <Stat
             value={formatMoney(paid - teacherCost)}
-            label="Margen estimado"
+            label={`Margen estimado de ${monthName}`}
             hint={`${formatMoney(teacherCost)} en profesores`}
           />
         </BentoCard>
@@ -166,7 +172,7 @@ export function DashboardView({ today }: { today: string }) {
           title="Rentabilidad por grupo"
           action={
             <Link href="/payments?view=profitability" className="text-xs font-medium text-brand">
-              Ver detalle
+              Ver rentabilidad
             </Link>
           }
         >

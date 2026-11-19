@@ -14,3 +14,8 @@ export function formatMonth(month: string) {
     new Date(`${month}-01T00:00:00Z`),
   )
 }
+
+/** "1 alumno", "2 alumnos": the noun agrees with the count. */
+export function plural(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`
+}

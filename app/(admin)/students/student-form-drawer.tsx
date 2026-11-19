@@ -157,7 +157,7 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
         />
       </div>
       {values.category === 'child' ? (
-        <fieldset className="grid gap-3 rounded-2xl border border-border p-4">
+        <fieldset className="grid gap-3 rounded-card border border-border p-4">
           <legend className="px-1 text-sm font-semibold">Tutor legal</legend>
           <TextField
             id="guardian-name"

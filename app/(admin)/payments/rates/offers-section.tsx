@@ -136,7 +136,7 @@ function OfferFormDrawer({
           />
         </Field>
       </div>
-      <fieldset className="grid gap-3 rounded-2xl border border-border p-4">
+      <fieldset className="grid gap-3 rounded-card border border-border p-4">
         <legend className="px-1 text-sm font-semibold">Quién entra en la oferta</legend>
         {values.composition.map((slot, index) => (
           <div key={index} className="grid gap-2 rounded-xl bg-muted/50 p-3">

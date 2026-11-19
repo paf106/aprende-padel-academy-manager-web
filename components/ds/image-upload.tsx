@@ -59,7 +59,7 @@ export function ImageUpload({
         }}
       />
       {value ? (
-        <div className="overflow-hidden rounded-2xl border border-border">
+        <div className="overflow-hidden rounded-card border border-border">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={value} alt="Vista previa de la foto" className="aspect-[16/9] w-full object-cover" />
           <div className="flex justify-end gap-2 bg-card p-2">
@@ -87,7 +87,7 @@ export function ImageUpload({
             void handleFile(event.dataTransfer.files[0])
           }}
           className={cn(
-            'flex w-full cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-8 text-center transition-colors',
+            'flex w-full cursor-pointer flex-col items-center gap-2 rounded-card border-2 border-dashed px-4 py-8 text-center transition-colors',
             dragging ? 'border-brand bg-brand-soft' : 'border-input hover:border-brand',
           )}
         >

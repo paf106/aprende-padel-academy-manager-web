@@ -75,7 +75,7 @@ export function MenuButton({ actions, label }: { actions: readonly MenuAction[];
           id={menuId}
           role="menu"
           aria-label={label}
-          className="absolute right-0 top-full z-10 mt-1 w-80 max-w-[calc(100vw-3rem)] rounded-2xl border border-border bg-card p-1.5 shadow-xl"
+          className="absolute right-0 top-full z-10 mt-1 w-80 max-w-[calc(100vw-3rem)] rounded-card border border-border bg-card p-1.5 shadow-xl"
         >
           {actions.map((action) => (
             <button

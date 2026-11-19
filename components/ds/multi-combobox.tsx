@@ -113,7 +113,7 @@ export function MultiComboboxField({
           />
         </button>
         {open ? (
-          <div className="absolute z-40 mt-2 w-full overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-xl">
+          <div className="absolute z-40 mt-2 w-full overflow-hidden rounded-card border border-border bg-card p-1.5 shadow-xl">
             <div className="relative mb-1">
               <Search
                 size={14}

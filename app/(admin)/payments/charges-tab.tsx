@@ -292,7 +292,7 @@ export function ChargesTab({
             <Button variant="secondary" onClick={() => setPayFor(null)}>
               Cancelar
             </Button>
-            <Button onClick={registerPayment}>Guardar pago</Button>
+            <Button onClick={registerPayment}>Registrar pago</Button>
           </>
         }
       >

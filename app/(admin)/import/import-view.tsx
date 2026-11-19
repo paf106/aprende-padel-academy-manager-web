@@ -13,6 +13,7 @@ import { EmptyState } from '@/components/ds/empty-state'
 import { PageContainer, PageToolbar } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
 import { useAppData } from '@/lib/data/provider'
+import { plural } from '@/lib/core/format'
 
 export function ImportView() {
   const toast = useToast()
@@ -76,7 +77,7 @@ export function ImportView() {
 
       {imported > 0 && !rows ? (
         <p className="text-sm">
-          {imported} alumnos importados.{' '}
+          {plural(imported, 'alumno importado', 'alumnos importados')}.{' '}
           <Link href="/students" className="font-medium text-brand">
             Ver alumnos
           </Link>
@@ -154,10 +155,10 @@ export function ImportView() {
                 setImported(items.length)
                 setRows(null)
                 setFileName('')
-                toast(`${items.length} alumnos importados.`)
+                toast(`${plural(items.length, 'alumno importado', 'alumnos importados')}.`)
               }}
             >
-              Importar {valid.length} alumnos
+              Importar {plural(valid.length, 'alumno', 'alumnos')}
             </Button>
           </div>
         </>

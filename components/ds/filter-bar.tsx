@@ -96,7 +96,7 @@ export function FilterBar({
         {onClear && active ? (
           <Button variant="ghost" size="sm" onClick={onClear}>
             <X size={14} aria-hidden="true" />
-            Limpiar
+            Quitar filtros
           </Button>
         ) : null}
       </div>

@@ -50,8 +50,8 @@ export const genderLabels: Record<StudentGender, string> = {
 export const cancellationReasonLabels: Record<CancellationReason, string> = {
   rain: 'Lluvia',
   bad_weather: 'Mal tiempo',
-  teacher_absent: 'El monitor no asiste',
-  teacher_late: 'Retraso del monitor (20 min o más)',
+  teacher_absent: 'El profesor no asiste',
+  teacher_late: 'Retraso del profesor (20 min o más)',
   single_attendee: 'Solo asiste un alumno',
   no_show: 'No vino ningún alumno',
   other: 'Otro motivo',

@@ -206,7 +206,7 @@ export function AppShell({
         {moreOpen ? (
           <div
             id="more-menu"
-            className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-30 grid gap-1 rounded-2xl border border-border bg-card p-2 shadow-xl md:hidden"
+            className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-30 grid gap-1 rounded-card border border-border bg-card p-2 shadow-xl md:hidden"
           >
             <button
               type="button"

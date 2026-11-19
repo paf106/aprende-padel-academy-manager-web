@@ -1,6 +1,6 @@
 'use client'
 
-import { formatDate } from '@/lib/core/format'
+import { formatDate, plural } from '@/lib/core/format'
 import { CalendarX, Plus, UserCheck, X } from 'lucide-react'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { cancellationReasonLabels, classStatusLabels } from '@/lib/core/labels'
@@ -235,7 +235,7 @@ export function ClassesView({ today }: { today: string }) {
     setMassOpen(false)
     toast(
       targets.length
-        ? `${targets.length} clases canceladas. Los descuentos y la liquidación se recalculan.`
+        ? `${plural(targets.length, 'clase cancelada', 'clases canceladas')}. Los descuentos y la liquidación se recalculan.`
         : 'No hay clases pendientes en esa sede y día.',
     )
   }
@@ -440,7 +440,7 @@ export function ClassesView({ today }: { today: string }) {
                     </Button>
                   ) : null}
                 </div>
-                <ul className="divide-y divide-border rounded-2xl border border-border">
+                <ul className="divide-y divide-border rounded-card border border-border">
                   {orderedAttendees.map((id) => {
                     const student = studentById(id)
                     const value = selected.attendance[id]

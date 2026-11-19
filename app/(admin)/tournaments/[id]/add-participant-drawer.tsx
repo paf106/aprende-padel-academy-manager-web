@@ -93,7 +93,7 @@ export function AddParticipantDrawer({
     >
       <div className="grid gap-6">
         {players.map((player, index) => (
-          <fieldset key={index} className="grid gap-3 rounded-2xl border border-border p-4">
+          <fieldset key={index} className="grid gap-3 rounded-card border border-border p-4">
             <legend className="px-1 text-sm font-semibold">
               {index === 0 ? (pairs ? 'Jugador' : 'Participante') : 'Compañero'}
             </legend>

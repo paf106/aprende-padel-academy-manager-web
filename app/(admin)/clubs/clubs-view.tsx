@@ -1,6 +1,6 @@
 'use client'
 
-import { formatDate } from '@/lib/core/format'
+import { formatDate, plural } from '@/lib/core/format'
 import { CalendarOff, MapPin, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
@@ -132,8 +132,8 @@ export function ClubsView() {
               </p>
               <p className="text-xs text-muted-foreground">
                 {club.courts} {club.courts === 1 ? 'pista' : 'pistas'} ·{' '}
-                {groups.filter((g) => g.clubId === club.id && g.active).length} grupos ·{' '}
-                {students.filter((s) => s.clubId === club.id && s.active).length} alumnos
+                {plural(groups.filter((g) => g.clubId === club.id && g.active).length, 'grupo', 'grupos')} ·{' '}
+                {plural(students.filter((s) => s.clubId === club.id && s.active).length, 'alumno', 'alumnos')}
               </p>
             </div>
           </article>
@@ -201,7 +201,7 @@ export function ClubsView() {
               </div>
               <Button onClick={addClosure}>
                 <Plus size={16} aria-hidden="true" />
-                Añadir
+                Añadir cierre
               </Button>
             </div>
           </Card>
