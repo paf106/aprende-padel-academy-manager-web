@@ -572,3 +572,12 @@ erDiagram
 
 `phone`, `website` (https only) and `maps_url` (https, optional exact Google Maps link) hold the contact links; amenities now also include
 `changing_rooms`, `lockers`, `shop` and `wifi` (`showers` means only showers). The API returns `phone`, `website`, `mapsUrl`.
+
+## Loading the panel's data
+
+`public.load_app_data(p_org, p_from_date, p_from_month)` returns every table of an organization as one JSON object
+(`{"core.clubs": [...], ...}`), with the same 14-month windows and sort order as the per-table queries in
+`lib/db/mapping.ts`. It is `security invoker`: a signed-in user is filtered by RLS, the service role by `p_org`.
+`loadAppData` calls it once (about 200 ms instead of 600-1100 ms for 25 queries) and falls back to one query per
+table if the function is missing. When a table or a window is added to `TABLES`, add it to the function in a new
+migration.
