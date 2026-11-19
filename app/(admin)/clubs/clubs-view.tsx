@@ -113,7 +113,7 @@ export function ClubsView() {
                 <div
                   aria-hidden="true"
                   className={cn(
-                    'grid aspect-[16/9] w-full place-items-center text-5xl font-semibold text-white/90',
+                    'grid aspect-[16/9] w-full place-items-center text-5xl font-semibold text-white/90 dark:text-black/80',
                     clubColorClasses[club.color as ClubColor] ?? 'bg-success',
                   )}
                 >

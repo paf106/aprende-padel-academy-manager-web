@@ -13,7 +13,8 @@ import { freeDurationAt, layoutDayEvents, type BusyRange } from '@/lib/core/cale
 import { shiftDate, weekDays } from '@/lib/core/calendar-nav'
 import { cn } from '@/lib/core/cn'
 
-export type CalendarTone = 'brand' | 'info' | 'danger' | 'warning' | 'neutral'
+export type CalendarTone =
+  'brand' | 'info' | 'danger' | 'warning' | 'neutral' | 'teal' | 'indigo' | 'pink' | 'slate'
 const formatters = new Map<string, Intl.DateTimeFormat>()
 function formatter(options: Intl.DateTimeFormatOptions) {
   const key = JSON.stringify(options)
@@ -43,6 +44,10 @@ const toneClasses: Record<CalendarTone, string> = {
   danger: 'border-danger bg-danger-soft text-danger',
   warning: 'border-warning bg-warning-soft text-warning',
   neutral: 'border-muted-foreground bg-muted text-foreground',
+  teal: 'border-hue-teal bg-hue-teal-soft text-hue-teal',
+  indigo: 'border-hue-indigo bg-hue-indigo-soft text-hue-indigo',
+  pink: 'border-hue-pink bg-hue-pink-soft text-hue-pink',
+  slate: 'border-hue-slate bg-hue-slate-soft text-hue-slate',
 }
 
 const VIEW_LABELS: Record<CalendarView, string> = { day: 'Día', week: 'Semana', month: 'Mes', year: 'Año' }

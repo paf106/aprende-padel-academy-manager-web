@@ -138,3 +138,11 @@ describe('club photo and text limits', () => {
     expect(validate(clubSchema, { ...validClub, name: 'x'.repeat(121) }).ok).toBe(false)
   })
 })
+
+describe('club colours', () => {
+  it('accepts the neutral hues and keeps the old status colours for clubs that have them', () => {
+    for (const color of ['brand', 'info', 'teal', 'indigo', 'pink', 'slate', 'warning', 'danger'])
+      expect(validate(clubSchema, { ...validClub, color }).ok).toBe(true)
+    expect(validate(clubSchema, { ...validClub, color: 'purple' }).ok).toBe(false)
+  })
+})

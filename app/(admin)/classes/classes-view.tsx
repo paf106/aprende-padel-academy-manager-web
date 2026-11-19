@@ -53,6 +53,10 @@ const clubTone: Record<string, CalendarTone> = {
   info: 'info',
   warning: 'warning',
   danger: 'danger',
+  teal: 'teal',
+  indigo: 'indigo',
+  pink: 'pink',
+  slate: 'slate',
 }
 const defaultFilters = { club: '', teacher: '', status: '', category: '' }
 

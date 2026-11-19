@@ -1,8 +1,10 @@
 import { z } from 'zod'
 import { amenitiesSchema, openingHoursSchema } from '@/lib/classes/opening-hours'
 
-export const clubColors = ['brand', 'info', 'warning', 'danger'] as const
+/** Warning and danger are kept for clubs that already use them: they mean "problem" elsewhere, so they are no longer offered. */
+export const clubColors = ['brand', 'info', 'teal', 'indigo', 'pink', 'slate', 'warning', 'danger'] as const
 export type ClubColor = (typeof clubColors)[number]
+export const offeredClubColors = ['brand', 'info', 'teal', 'indigo', 'pink', 'slate'] as const
 
 const PHOTO_PATH = '/storage/v1/object/public/club-photos/'
 const MAX_INLINE_PHOTO = 1_000_000

@@ -20,6 +20,14 @@
   --info-soft: #e5edff;
   --warning: #a14a07;
   --warning-soft: #fdf0d9;
+  --hue-teal: #0f766e;
+  --hue-teal-soft: #d9f3ef;
+  --hue-indigo: #4338ca;
+  --hue-indigo-soft: #e8e8fd;
+  --hue-pink: #be185d;
+  --hue-pink-soft: #fce7f1;
+  --hue-slate: #475569;
+  --hue-slate-soft: #e8ecf1;
   --danger: #be123c;
   --danger-soft: #fde7ec;
   --danger-foreground: #ffffff;
@@ -48,6 +56,14 @@
   --danger: #ff7a95;
   --danger-soft: #3d131d;
   --danger-foreground: #2a0610;
+  --hue-teal: #5eead4;
+  --hue-teal-soft: #0f2e2a;
+  --hue-indigo: #a5b4fc;
+  --hue-indigo-soft: #1e2252;
+  --hue-pink: #f9a8d4;
+  --hue-pink-soft: #3a1427;
+  --hue-slate: #cbd5e1;
+  --hue-slate-soft: #232b36;
   --success: #3fbf6a;
   --success-soft: #14301f;
   --card-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 25%);
@@ -77,6 +93,14 @@
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-danger-foreground: var(--danger-foreground);
+  --color-hue-teal: var(--hue-teal);
+  --color-hue-teal-soft: var(--hue-teal-soft);
+  --color-hue-indigo: var(--hue-indigo);
+  --color-hue-indigo-soft: var(--hue-indigo-soft);
+  --color-hue-pink: var(--hue-pink);
+  --color-hue-pink-soft: var(--hue-pink-soft);
+  --color-hue-slate: var(--hue-slate);
+  --color-hue-slate-soft: var(--hue-slate-soft);
   --shadow-card: var(--card-shadow);
   --radius-card: 1.25rem;
 }
