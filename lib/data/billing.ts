@@ -9,6 +9,7 @@ import {
   type Group,
   type PaymentRecord,
   type Session,
+  type Student,
 } from '@/lib/data/types'
 import { accountDebt, accountStatement, type AccountStatus } from '@/lib/payments/account-billing'
 import {
@@ -27,6 +28,51 @@ const MAX_HISTORY_MONTHS = 14
 export function activePayments(payments: readonly PaymentRecord[]) {
   const voided = new Set(payments.flatMap((p) => (p.reversesId ? [p.reversesId] : [])))
   return payments.filter((p) => !p.reversesId && !voided.has(p.id))
+}
+
+const byAccountMonthCache = new WeakMap<readonly unknown[], Map<string, unknown[]>>()
+
+/** Items grouped by account and month, once per list, so each account and month does not scan the whole list again. */
+function byAccountMonth<T extends { accountId: string; month: string }>(items: readonly T[]) {
+  let index = byAccountMonthCache.get(items) as Map<string, T[]> | undefined
+  if (!index) {
+    index = new Map()
+    for (const item of items) {
+      const key = `${item.accountId}|${item.month}`
+      const list = index.get(key)
+      if (list) list.push(item)
+      else index.set(key, [item])
+    }
+    byAccountMonthCache.set(items, index)
+  }
+  return (accountId: string, month: string) => index.get(`${accountId}|${month}`) ?? []
+}
+
+const activePaymentsCache = new WeakMap<readonly PaymentRecord[], readonly PaymentRecord[]>()
+/** activePayments, kept until the list of payments changes. */
+function cachedActivePayments(payments: readonly PaymentRecord[]) {
+  let active = activePaymentsCache.get(payments)
+  if (!active) {
+    active = activePayments(payments)
+    activePaymentsCache.set(payments, active)
+  }
+  return active
+}
+
+const activeStudentsCache = new WeakMap<readonly Student[], Map<string, Student[]>>()
+function activeStudentsOf(students: readonly Student[], accountId: string) {
+  let index = activeStudentsCache.get(students)
+  if (!index) {
+    index = new Map()
+    for (const student of students) {
+      if (!student.active) continue
+      const list = index.get(student.accountId)
+      if (list) list.push(student)
+      else index.set(student.accountId, [student])
+    }
+    activeStudentsCache.set(students, index)
+  }
+  return index.get(accountId) ?? []
 }
 
 const memberName = (s: { firstName: string; lastName: string }) => `${s.firstName} ${s.lastName}`.trim()
@@ -80,30 +126,28 @@ function closedDays(closures: readonly Closure[], clubId: string) {
 export function memberMonths(state: AppData, accountId: string, month: string): MemberMonth[] {
   const closedOn = (clubId: string, date: string) => closedDays(state.closures, clubId).has(date)
   const index = classIndex(state.sessions)
-  return state.students
-    .filter((s) => s.accountId === accountId && s.active)
-    .map((student) => {
-      const mine = index.get(student.id)?.get(month) ?? []
-      let holidayClasses = 0
-      let creditedCancellations = 0
-      const classDates: string[] = []
-      for (const session of mine) {
-        if (closedOn(session.clubId, session.date)) holidayClasses += 1
-        else if (session.status === 'cancelled' && creditApplies(state, session, student.id)) {
-          creditedCancellations += 1
-        } else classDates.push(session.date)
-      }
-      return {
-        memberId: student.id,
-        name: memberName(student),
-        birthDate: student.birthDate,
-        classesPerWeek: new Set(mine.map((s) => s.groupId)).size,
-        occurrences: mine.length,
-        holidayClasses,
-        creditedCancellations,
-        classDates: classDates.sort(),
-      }
-    })
+  return activeStudentsOf(state.students, accountId).map((student) => {
+    const mine = index.get(student.id)?.get(month) ?? []
+    let holidayClasses = 0
+    let creditedCancellations = 0
+    const classDates: string[] = []
+    for (const session of mine) {
+      if (closedOn(session.clubId, session.date)) holidayClasses += 1
+      else if (session.status === 'cancelled' && creditApplies(state, session, student.id)) {
+        creditedCancellations += 1
+      } else classDates.push(session.date)
+    }
+    return {
+      memberId: student.id,
+      name: memberName(student),
+      birthDate: student.birthDate,
+      classesPerWeek: new Set(mine.map((s) => s.groupId)).size,
+      occurrences: mine.length,
+      holidayClasses,
+      creditedCancellations,
+      classDates: classDates.sort(),
+    }
+  })
 }
 
 export type MonthStatement = {
@@ -133,6 +177,8 @@ export function seasonMonths(state: AppData, currentMonth: string) {
 /** Month by month statements of an account, carrying overpayments forward. */
 export function accountHistory(state: AppData, account: Account, currentMonth: string): MonthStatement[] {
   let surplus = 0
+  const paymentsOf = byAccountMonth(cachedActivePayments(state.payments))
+  const extraChargesOf = byAccountMonth(state.extraCharges)
   return seasonMonths(state, currentMonth).map((month) => {
     const result = monthlyCharge({
       accountId: account.id,
@@ -142,10 +188,8 @@ export function accountHistory(state: AppData, account: Account, currentMonth: s
       settings: state.billing,
       overrides: state.overrides,
     })
-    const payments = activePayments(state.payments).filter(
-      (p) => p.accountId === account.id && p.month === month,
-    )
-    const extraCharges = state.extraCharges.filter((c) => c.accountId === account.id && c.month === month)
+    const payments = paymentsOf(account.id, month)
+    const extraCharges = extraChargesOf(account.id, month)
     const statement = accountStatement({
       members: result.lines.map((l) => ({ memberId: l.memberId, amountCents: l.totalCents })),
       adjustmentsCents: extraCharges.reduce((sum, c) => sum + c.amountCents, 0),
@@ -177,6 +221,7 @@ export type Charge = {
 
 export function buildCharges(state: AppData, today: string): Charge[] {
   const month = today.slice(0, 7)
+  const currentPaymentsOf = byAccountMonth(cachedActivePayments(state.payments))
   return state.accounts
     .map((account) => {
       const history = accountHistory(state, account, month)
@@ -185,9 +230,9 @@ export function buildCharges(state: AppData, today: string): Charge[] {
         history.map((h) => ({ month: h.month, dueCents: h.dueCents, paidCents: h.paidCents })),
         month,
       )
-      const lastPayment = activePayments(state.payments)
-        .filter((p) => p.accountId === account.id && p.month === month)
-        .sort((a, b) => b.paidOn.localeCompare(a.paidOn))[0]
+      const lastPayment = [...currentPaymentsOf(account.id, month)].sort((a, b) =>
+        b.paidOn.localeCompare(a.paidOn),
+      )[0]
       return {
         account,
         month,
@@ -235,9 +280,8 @@ export function sessionPay(state: AppData, session: Session) {
 /** Charges of the accounts that have a student whose usual club is `clubId`. Without a club, all of them. */
 export function chargesOfClub(state: AppData, charges: Charge[], clubId?: string) {
   if (!clubId) return charges
-  return charges.filter((c) =>
-    state.students.some((s) => s.accountId === c.account.id && s.clubId === clubId),
-  )
+  const accounts = new Set(state.students.filter((s) => s.clubId === clubId).map((s) => s.accountId))
+  return charges.filter((c) => accounts.has(c.account.id))
 }
 
 /** Settlements of the month; with a club, only the classes given there and the teachers who gave any. */
