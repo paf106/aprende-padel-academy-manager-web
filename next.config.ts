@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next'
 const config: NextConfig = {
   poweredByHeader: false,
+  reactCompiler: true,
   async headers() {
     // The Content-Security-Policy is built per request in proxy.ts, because it carries a nonce.
     const securityHeaders = [
