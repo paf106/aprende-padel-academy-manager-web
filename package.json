@@ -11,6 +11,8 @@
     "db:types": "supabase gen types typescript --db-url $SUPABASE_DB_URL --schema public,core,classes,payments,tournaments > lib/supabase/database.types.ts",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "e2e": "playwright test",
     "prepare": "husky",
     "db:migrate": "bun scripts/db-migrate.ts",
     "db:seed": "bun scripts/seed-aprendepadel.ts",
@@ -28,10 +30,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.1.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",

@@ -563,7 +563,7 @@ export function ClassesView({ today }: { today: string }) {
                 .map((r) => ({ value: r, label: cancellationReasonLabels[r] }))}
             />
           </div>
-          <Notice className="font-medium">
+          <Notice live className="font-medium">
             {massTargets.length === 0
               ? 'No hay clases pendientes en esa sede y día.'
               : `Se cancelarán ${massTargets.length} ${massTargets.length === 1 ? 'clase pendiente' : 'clases pendientes'} de ${activeClubs.find((c) => c.id === massClub)?.name ?? 'la sede'} el ${formatDate(massDate)}.`}

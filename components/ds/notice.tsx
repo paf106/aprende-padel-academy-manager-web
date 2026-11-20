@@ -12,15 +12,18 @@ export function Notice({
   children,
   tone = 'neutral',
   className,
+  live = false,
 }: {
   children: React.ReactNode
   tone?: keyof typeof tones
   className?: string
+  /** Announce changes to the message politely (a count that updates while the user changes the form). */
+  live?: boolean
 }) {
   return (
     <p
       className={cn('rounded-xl px-3 py-2 text-sm', tones[tone], className)}
-      role={tone === 'error' ? 'alert' : tone === 'neutral' ? undefined : 'status'}
+      role={tone === 'error' ? 'alert' : tone !== 'neutral' || live ? 'status' : undefined}
     >
       {children}
     </p>
