@@ -19,7 +19,13 @@ import { useAppData } from '@/lib/data/provider'
 import { ChargesTab } from './charges-tab'
 import { safeCsvCell } from '@/lib/core/csv'
 import { MonthPicker, monthLabel } from './month-picker'
-import { RatesTab } from './rates-tab'
+import dynamic from 'next/dynamic'
+import { Skeleton } from '@/components/ds/skeleton'
+
+// The rates screen is big and only one tab shows it: it is downloaded when that tab opens.
+const RatesTab = dynamic(() => import('./rates-tab').then((m) => m.RatesTab), {
+  loading: () => <Skeleton className="h-80" />,
+})
 
 export type PaymentsTab = 'charges' | 'teachers' | 'rates' | 'profitability'
 

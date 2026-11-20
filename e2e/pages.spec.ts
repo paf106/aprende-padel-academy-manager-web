@@ -8,6 +8,7 @@ const pages = [
   { path: '/courses', title: /Cursos/ },
   { path: '/students', title: /Alumnos/ },
   { path: '/payments', title: /Pagos/ },
+  { path: '/payments?view=rates', title: /Pagos/ },
   { path: '/teachers', title: /Profesores/ },
   { path: '/clubs', title: /Sedes/ },
   { path: '/import', title: /Importar/ },
