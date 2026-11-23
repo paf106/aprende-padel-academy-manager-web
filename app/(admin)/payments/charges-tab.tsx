@@ -164,7 +164,7 @@ export function ChargesTab({
         <BentoCard span="md" className="col-span-2">
           <Stat
             value={formatMoney(totals.debt)}
-            label="Deuda acumulada"
+            label="Deuda total"
             hint="Hasta este mes, con los anteriores"
           />
         </BentoCard>

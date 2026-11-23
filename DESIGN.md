@@ -121,6 +121,8 @@ Controls 12px, cards 20px (`rounded-card`), buttons, badges, chips and tabs are 
   clubs that already had them.
 - **Dismiss and confirm**: the button that closes a dialog without doing anything says "Volver"; "Cancelar" is only used
   for the action of cancelling something (a class, a tournament).
+- **Money words**: "Pendiente" is what is left of one month; "Deuda total" adds the months before it; "Cobrado" is
+  what was paid. Attendance is "Asiste" / "No asiste".
 - **Touch targets**: controls are at least 44px tall below `sm`.
 - **Dropdown**: sizes to its longest option; keyboard operable.
 - **DataTable**: scrolls horizontally on narrow screens, has a default empty state.

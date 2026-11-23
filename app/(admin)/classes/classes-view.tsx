@@ -3,7 +3,7 @@
 import { formatDate, plural } from '@/lib/core/format'
 import { CalendarX, Plus, UserCheck, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { cancellationReasonLabels, classStatusLabels } from '@/lib/core/labels'
+import { attendanceLabels, cancellationReasonLabels, classStatusLabels } from '@/lib/core/labels'
 import { followingScope } from '@/lib/data/mutations'
 import { zonedInstant, type CalendarView } from '@/lib/core/dates'
 import {
@@ -527,7 +527,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
                               }
                               className={`h-8 cursor-pointer rounded-full px-3 text-xs font-medium disabled:opacity-40 ${value === option ? (option === 'present' ? 'bg-brand text-brand-foreground' : 'bg-danger text-danger-foreground') : 'bg-muted text-muted-foreground'}`}
                             >
-                              {option === 'present' ? 'Asiste' : 'Falta'}
+                              {option === 'present' ? attendanceLabels.present : attendanceLabels.absent}
                             </button>
                           ))}
                           <button
