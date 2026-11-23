@@ -681,6 +681,8 @@ export function diffRows(prev: TableRows, next: TableRows): Changes {
   const changes: Changes = { deletes: {}, upserts: {} }
   for (const spec of TABLES) {
     const name = tableName(spec)
+    // A table whose rows were not rebuilt is the same array: nothing in it changed, so it is not read at all.
+    if (prev[name] === next[name]) continue
     const before = new Map((prev[name] ?? []).map((row) => [rowKey(spec, row), row]))
     const after = new Map((next[name] ?? []).map((row) => [rowKey(spec, row), row]))
     const upserts = [...after].filter(([key, row]) => JSON.stringify(before.get(key)) !== JSON.stringify(row))

@@ -85,3 +85,21 @@ describe('read order', () => {
     }
   })
 })
+
+describe('diffRows by reference', () => {
+  it('does not look inside a table that was not rebuilt, and still finds real changes', async () => {
+    const { makeAppData } = await import('@/lib/data/fixtures')
+    const { mutations } = await import('@/lib/data/mutations')
+    const { diffRows, toRows } = await import('@/lib/db/mapping')
+    const before = makeAppData()
+    expect(diffRows(toRows(before), toRows(before))).toEqual({ deletes: {}, upserts: {} })
+
+    const student = before.students[0]
+    const after = mutations.setStudentActive(before, student.id, !student.active)
+    const changes = diffRows(toRows(before), toRows(after))
+    expect(Object.keys(changes.upserts)).toEqual(['core.students'])
+    expect(changes.upserts['core.students']).toHaveLength(1)
+    // The big tables were reused, so they are the very same array and are skipped.
+    expect(toRows(after)['classes.sessions']).toBe(toRows(before)['classes.sessions'])
+  })
+})
