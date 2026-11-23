@@ -15,3 +15,19 @@ test.describe('toasts', () => {
     await expect(toast).toHaveCount(0)
   })
 })
+
+test.describe('undo', () => {
+  test('deactivating a student can be undone from the toast', async ({ page }) => {
+    await page.goto('/students')
+    const row = page.getByRole('row').filter({ hasText: 'Activo' }).nth(1)
+    const name = (await row.getByRole('link').first().innerText()).trim()
+    await row.getByRole('button', { name: /Acciones de alumno/ }).click()
+    await page.getByRole('menuitem', { name: 'Dar de baja' }).click()
+    const toast = page.getByRole('status').filter({ hasText: 'Alumno dado de baja' })
+    await expect(toast).toBeVisible()
+    await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0)
+    await toast.getByRole('button', { name: 'Deshacer' }).click()
+    await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(1)
+    await expect(page.getByRole('row').filter({ hasText: name })).toContainText('Activo')
+  })
+})

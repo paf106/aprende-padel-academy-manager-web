@@ -14,9 +14,10 @@ import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
 type Tone = 'success' | 'error'
-type Toast = { message: string; tone: Tone } | null
+export type ToastAction = { label: string; onClick: () => void }
+type Toast = { message: string; tone: Tone; action?: ToastAction } | null
 const ToastContext = createContext<{
-  showToast: (message: string, tone?: Tone) => void
+  showToast: (message: string, tone?: Tone, action?: ToastAction) => void
 } | null>(null)
 
 /**
@@ -39,16 +40,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToast(null)
     setPaused(false)
   }, [])
-  const showToast = useCallback((message: string, tone: Tone = 'success') => {
+  const showToast = useCallback((message: string, tone: Tone = 'success', action?: ToastAction) => {
     if (timer.current) clearTimeout(timer.current)
     timer.current = null
     setHost(openDialog())
-    setToast({ message, tone })
+    setToast({ message, tone, action })
     setPaused(false)
   }, [])
   useEffect(() => {
     if (!toast || paused || toast.tone === 'error') return
-    timer.current = setTimeout(dismiss, 8000)
+    timer.current = setTimeout(dismiss, toast.action ? 12000 : 8000)
     return () => {
       if (timer.current) clearTimeout(timer.current)
       timer.current = null
@@ -86,6 +87,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           className={`pointer-events-auto flex max-w-lg items-start gap-4 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${toast.tone === 'error' ? 'border-danger bg-card text-danger' : 'border-success bg-card text-success'}`}
         >
           <span className="min-w-0 flex-1">{toast.message}</span>
+          {toast.action ? (
+            <button
+              type="button"
+              onClick={() => {
+                toast.action?.onClick()
+                dismiss()
+              }}
+              className="h-8 max-sm:h-11 shrink-0 cursor-pointer rounded-full px-3 font-semibold underline underline-offset-2 hover:bg-muted"
+            >
+              {toast.action.label}
+            </button>
+          ) : null}
           <button
             type="button"
             aria-label="Cerrar aviso"

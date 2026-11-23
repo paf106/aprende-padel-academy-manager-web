@@ -132,8 +132,15 @@ export function StudentsView() {
           {
             label: s.active ? 'Dar de baja' : 'Reactivar',
             onSelect: () => {
-              actions.setStudentActive(s.id, !s.active)
-              toast(s.active ? 'Alumno dado de baja.' : 'Alumno reactivado.')
+              const wasActive = s.active
+              actions.setStudentActive(s.id, !wasActive)
+              toast(
+                wasActive ? 'Alumno dado de baja.' : 'Alumno reactivado.',
+                'success',
+                wasActive
+                  ? { label: 'Deshacer', onClick: () => actions.setStudentActive(s.id, true) }
+                  : undefined,
+              )
             },
           },
           { label: 'Eliminar', tone: 'danger', onSelect: () => setDeleting(s) },

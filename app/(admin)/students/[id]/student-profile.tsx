@@ -76,8 +76,15 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
             <Button
               variant="ghost"
               onClick={() => {
-                actions.setStudentActive(student.id, !student.active)
-                toast(student.active ? 'Alumno dado de baja.' : 'Alumno reactivado.')
+                const wasActive = student.active
+                actions.setStudentActive(student.id, !wasActive)
+                toast(
+                  wasActive ? 'Alumno dado de baja.' : 'Alumno reactivado.',
+                  'success',
+                  wasActive
+                    ? { label: 'Deshacer', onClick: () => actions.setStudentActive(student.id, true) }
+                    : undefined,
+                )
               }}
             >
               {student.active ? 'Dar de baja' : 'Reactivar'}

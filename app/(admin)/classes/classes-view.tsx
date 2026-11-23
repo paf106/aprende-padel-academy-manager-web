@@ -426,8 +426,12 @@ export function ClassesView({ today }: { today: string }) {
                   aria-label="Profesor que imparte"
                   value={selected.teacherId}
                   onChange={(value) => {
+                    const previous = selected.teacherId
                     update(selected.id, { teacherId: value })
-                    toast('Sustitución registrada: cobra quien imparte la clase.')
+                    toast('Sustitución registrada: cobra quien imparte la clase.', 'success', {
+                      label: 'Deshacer',
+                      onClick: () => update(selected.id, { teacherId: previous }),
+                    })
                   }}
                   options={teachers
                     .filter((t) => t.active)
@@ -441,11 +445,16 @@ export function ClassesView({ today }: { today: string }) {
                     <Button
                       size="sm"
                       variant="secondary"
-                      onClick={() =>
+                      onClick={() => {
+                        const previous = selected.attendance
                         update(selected.id, {
                           attendance: Object.fromEntries(selected.studentIds.map((id) => [id, 'present'])),
                         })
-                      }
+                        toast('Asistencia marcada para todos.', 'success', {
+                          label: 'Deshacer',
+                          onClick: () => update(selected.id, { attendance: previous }),
+                        })
+                      }}
                     >
                       <UserCheck size={14} aria-hidden="true" />
                       Todos asistieron
