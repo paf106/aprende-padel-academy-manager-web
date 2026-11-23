@@ -2,6 +2,7 @@
 
 import { Check, ChevronDown, Search } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useFieldControl } from '@/components/ds/field-context'
 import { cn } from '@/lib/core/cn'
 
 export type Option = { value: string; label: string; hint?: string }
@@ -25,6 +26,7 @@ export function Dropdown({
   className?: string
   'aria-label'?: string
 }) {
+  const control = useFieldControl()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
@@ -139,8 +141,11 @@ export function Dropdown({
     >
       <button
         ref={trigger}
+        id={control?.controlId}
         type="button"
         role="combobox"
+        aria-invalid={control?.invalid || undefined}
+        aria-describedby={control?.describedBy}
         aria-label={ariaLabel ? `${ariaLabel}: ${current?.label ?? placeholder}` : undefined}
         title={current?.label}
         aria-haspopup="listbox"

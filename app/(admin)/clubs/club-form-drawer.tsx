@@ -90,7 +90,7 @@ export function ClubFormDrawer({ club, onClose }: { club?: Club; onClose: () => 
           <InfoTab values={values} errors={errors} set={set} />
         ) : (
           <>
-            <Field label="Foto de la sede">
+            <Field label="Foto de la sede (opcional)">
               <ImageUpload
                 value={values.photo}
                 error={errors.photo}

@@ -67,7 +67,7 @@ export function TeacherFormDrawer({ teacher, onClose }: { teacher?: Teacher; onC
       <TextField
         id="email"
         type="email"
-        label="Email"
+        label="Email (opcional)"
         value={values.email}
         error={errors.email}
         onChange={(e) => set('email', e.target.value)}
@@ -75,7 +75,7 @@ export function TeacherFormDrawer({ teacher, onClose }: { teacher?: Teacher; onC
       <TextField
         id="phone"
         type="tel"
-        label="Teléfono"
+        label="Teléfono (opcional)"
         value={values.phone}
         error={errors.phone}
         onChange={(e) => set('phone', e.target.value)}

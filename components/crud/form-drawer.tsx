@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ds/button'
 import { Drawer } from '@/components/ds/drawer'
 import { ConfirmDialog } from './confirm-dialog'
@@ -23,6 +23,7 @@ export function FormDrawer({
   children: ReactNode
 }) {
   const formId = useId()
+  const formRef = useRef<HTMLFormElement>(null)
   const [dirty, setDirty] = useState(false)
   const [asking, setAsking] = useState(false)
 
@@ -34,6 +35,10 @@ export function FormDrawer({
   const submit = (event: FormEvent) => {
     event.preventDefault()
     onSubmit()
+    // Once the errors are on screen, the first field with one gets the focus so it is read out.
+    setTimeout(() => {
+      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    }, 0)
   }
   const requestClose = () => {
     if (!open) return
@@ -62,6 +67,7 @@ export function FormDrawer({
         }
       >
         <form
+          ref={formRef}
           id={formId}
           onSubmit={submit}
           onInput={markDirty}
@@ -73,6 +79,9 @@ export function FormDrawer({
           className="grid gap-4"
         >
           {children}
+          <p className="text-xs text-muted-foreground">
+            Los campos sin la marca «(opcional)» son obligatorios.
+          </p>
         </form>
       </Drawer>
       <ConfirmDialog

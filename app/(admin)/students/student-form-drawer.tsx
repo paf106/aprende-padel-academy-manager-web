@@ -134,7 +134,7 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
         options={accountOptions}
       />
       <MultiSelectField
-        label="Otras sedes donde puede asistir"
+        label="Otras sedes donde puede asistir (opcional)"
         value={values.extraClubIds}
         onChange={(v) => set('extraClubIds', v)}
         options={clubOptions.filter((option) => option.value !== values.clubId)}
@@ -143,7 +143,7 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
         <TextField
           id="email"
           type="email"
-          label="Email"
+          label="Email (opcional)"
           value={values.email}
           error={errors.email}
           onChange={(e) => set('email', e.target.value)}
@@ -151,7 +151,7 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
         <TextField
           id="phone"
           type="tel"
-          label="Teléfono"
+          label="Teléfono (opcional)"
           value={values.phone}
           onChange={(e) => set('phone', e.target.value)}
         />
@@ -169,7 +169,7 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
           <TextField
             id="guardian-phone"
             type="tel"
-            label="Teléfono del tutor"
+            label="Teléfono del tutor (opcional)"
             value={values.guardianPhone}
             onChange={(e) => set('guardianPhone', e.target.value)}
           />

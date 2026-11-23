@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { Dropdown, type Option } from '@/components/ds/dropdown'
+import { FieldControlContext } from '@/components/ds/field-context'
 import { Input } from '@/components/ds/input'
 import { cn } from '@/lib/core/cn'
 
@@ -21,18 +22,26 @@ export function Field({
   children: ReactNode
   className?: string
 }) {
+  const generated = useId()
+  const controlId = htmlFor ?? generated
+  const messageKey = messageId ?? `${controlId}-message`
+  const control = {
+    controlId,
+    invalid: Boolean(error),
+    describedBy: error || hint ? messageKey : undefined,
+  }
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-medium text-muted-foreground">
+      <label htmlFor={controlId} className="mb-1.5 block text-[13px] font-medium text-muted-foreground">
         {label}
       </label>
-      {children}
+      <FieldControlContext.Provider value={control}>{children}</FieldControlContext.Provider>
       {error ? (
-        <p id={messageId} role="alert" className="mt-1 text-xs text-danger">
+        <p id={messageKey} className="mt-1 text-xs text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={messageId} className="mt-1 text-xs text-muted-foreground">
+        <p id={messageKey} className="mt-1 text-xs text-muted-foreground">
           {hint}
         </p>
       ) : null}

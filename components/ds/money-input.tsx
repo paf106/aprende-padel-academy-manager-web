@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useFieldControl } from '@/components/ds/field-context'
 import { Input } from '@/components/ds/input'
 
 const euros = (cents: number) => (cents / 100).toFixed(2).replace('.', ',')
@@ -21,6 +22,7 @@ export function MoneyInput({
   id?: string
   placeholder?: string
 }) {
+  const control = useFieldControl()
   const [text, setText] = useState<string | null>(null)
   const shown = text ?? (valueCents === null ? '' : euros(valueCents))
 
@@ -38,8 +40,10 @@ export function MoneyInput({
 
   return (
     <Input
-      id={id}
+      id={id ?? control?.controlId}
       aria-label={ariaLabel}
+      aria-invalid={control?.invalid || undefined}
+      aria-describedby={control?.describedBy}
       inputMode="decimal"
       placeholder={placeholder}
       className={className}

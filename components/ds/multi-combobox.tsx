@@ -38,6 +38,8 @@ export function MultiComboboxField({
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const baseId = useId()
+  const controlId = `${baseId}-control`
+  const messageId = `${baseId}-message`
   const listId = `${baseId}-list`
   const full = max !== undefined && value.length >= max
   const q = query.trim().toLowerCase()
@@ -73,6 +75,8 @@ export function MultiComboboxField({
     <Field
       label={max !== undefined ? `${label} (${value.length}/${max})` : label}
       error={error}
+      htmlFor={controlId}
+      messageId={messageId}
       className={className}
     >
       <div
@@ -127,8 +131,11 @@ export function MultiComboboxField({
         ) : null}
         <button
           ref={trigger}
+          id={controlId}
           type="button"
           role="combobox"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? messageId : undefined}
           aria-label={label}
           aria-haspopup="listbox"
           aria-expanded={open}
