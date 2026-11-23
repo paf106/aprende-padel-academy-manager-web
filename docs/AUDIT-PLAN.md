@@ -1,0 +1,68 @@
+# Plan de mejoras (auditoría de noviembre de 2026)
+
+Origen: auditoría con `impeccable`, `modern-web-guidance`, `vercel-react-best-practices` y buenas prácticas de
+Supabase/Postgres, más un recorrido en navegador. Cada punto es un commit atómico y se verifica con tests
+(`bun run lint`, `bun run typecheck`, `bun run test`, y `bun run e2e` cuando toca la interfaz).
+
+Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplazado (con motivo).
+
+## Fase A. Accesibilidad que axe no detecta
+
+- [ ] A1. Los avisos (toast) se muestran por encima de los diálogos modales (popover en la capa superior)
+- [ ] A2. Al fallar un envío el foco va al primer campo con error; los errores no se anuncian todos a la vez
+- [ ] A3. Campos obligatorios marcados con `*` y nota "Obligatorio" en los formularios
+- [ ] A4. Desplegables y campos de dinero enlazan etiqueta, error y ayuda (`aria-invalid`, `aria-describedby`)
+- [ ] A5. Rejillas de formularios a una columna en pantallas estrechas (320px)
+- [ ] A6. Alto contraste (`forced-colors`): foco, selección y opción activa visibles
+- [ ] A7. Texto en rem (no en px fijos) y `text-scale`; cabecera sin altura fija
+- [ ] A8. "Saltar al contenido" con destino en todas las páginas (404, error, plataforma)
+- [ ] A9. `autocomplete`, `inputMode` y `spellCheck` correctos en formularios
+- [ ] A10. Bloqueo del scroll de fondo con un diálogo abierto
+- [ ] A11. Calendario: eventos agrupados por día y vía de teclado para crear una clase
+- [ ] A12. Sesión caducada: aviso claro en lugar de fallo silencioso; éxito solo tras confirmar el guardado
+
+## Fase B. Fallos de UX
+
+- [ ] B1. Estados vacíos de primera vez con botones de crear e importar; lista de primeros pasos en el Resumen
+- [ ] B2. El toast admite una acción "Deshacer" (baja de alumno, profesor sustituto, "Todos asistieron")
+- [ ] B3. Las filas de "Hoy" enlazan a la clase; el calendario lee `?date=&session=&view=` de la URL
+- [ ] B4. Pagos: pestaña, búsqueda y estado en la URL; calendario recuerda fecha, vista y filtros
+- [ ] B5. Cobros en móvil: botón "Cobrar" visible, importe con coma, botón que se desactiva al guardar
+- [ ] B6. Resumen de cierre de mes en Pagos y "Registrar y siguiente"
+- [ ] B7. Las tarjetas del Resumen enlazan a su origen; el margen se explica y no asusta con el mes sin cobrar
+- [ ] B8. Ficha del alumno con enlace al cobro e historial de pagos
+- [ ] B9. Terminología unificada (Asiste / No asiste, deuda)
+- [ ] B10. Login: ver contraseña; títulos y selector de mes que no se cortan en móvil; etiquetas de 12px o más
+- [ ] B11. Importación: tildes y mayúsculas tolerantes, duplicados avisados, descarga de errores
+- [ ] B12. Día sin clases en el calendario muestra un mensaje
+
+## Fase C. Rendimiento
+
+- [ ] C1. El layout del panel pinta el menú al instante (Suspense) y espera los datos después
+- [ ] C2. El guardado compara solo las tablas que cambian (por referencia)
+- [ ] C3. Tras un pago no se recarga todo el panel (se fusionan los campos que rellena el servidor)
+- [ ] C4. Búsquedas con `useDeferredValue`
+- [ ] C5. `content-visibility` en filas y tarjetas largas
+- [ ] C6. Calendario: columnas de día memoizadas y posiciones calculadas una vez
+- [ ] C7. Formularios y paleta de comandos cargados bajo demanda
+- [ ] C8. Barra lateral: colapso por CSS desde el script de arranque (sin salto al cargar)
+- [ ] C9. Imágenes con dimensiones y carga diferida; `transition-all` fuera
+- [ ] C10. Lecturas de notas sin acciones de servidor en cola
+
+## Fase D. Base de datos y seguridad
+
+- [ ] D1. `apply_changes_as`: lista cerrada de tablas, comprobar que el actor es de la organización
+- [ ] D2. `private.audit` solo para administradores; `rate_limits` UNLOGGED, con índice y RLS; limpieza fuera de la ruta crítica
+- [ ] D3. Índices `(organization_id, month)` y `tournaments.players(event_id)`
+- [ ] D4. Regex de mes válido (01-12) y límites de longitud
+- [ ] D5. `db-verify.ts` no se ejecuta contra la base real sin confirmación explícita
+- [ ] D6. `import 'server-only'` en el cliente de servicio; `config.toml` con registro y contraseñas más estrictos
+- [ ] D7. Retención de `audit_log` e `idempotency_keys` (función de limpieza)
+- [ ] D8. Migración con bloqueo consultivo; tipos de Supabase regenerados
+- [~] D9. MFA para administradores de plataforma y protección de contraseñas filtradas: se configuran en el panel de Supabase, no en el repositorio
+
+## Verificación final
+
+- [ ] V1. Lint sin errores, typecheck, tests unitarios y cobertura
+- [ ] V2. Suite E2E completa (escritorio, móvil, axe en claro y oscuro)
+- [ ] V3. Revisión en navegador a 1440, 768 y 375px
