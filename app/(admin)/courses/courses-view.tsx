@@ -1,7 +1,7 @@
 'use client'
 
 import { CalendarRange } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useDeferredValue } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
@@ -50,6 +50,8 @@ export function CoursesView() {
   const toast = useToast()
   const { courses, sessions, teachers, activeClubs, clubLabel, teacherLabel, actions } = useAppData()
   const [query, setQuery] = useState('')
+  // The box answers every keystroke at once; the list behind it may lag a moment on a long list.
+  const deferredQuery = useDeferredValue(query)
   const [values, setValues] = useState(defaultFilters)
   const [form, setForm] = useState<{ course?: Course } | null>(null)
   const [deleting, setDeleting] = useState<Course | null>(null)
@@ -59,7 +61,7 @@ export function CoursesView() {
   const filters = buildFilters(activeClubs, teachers)
 
   const rows = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = deferredQuery.trim().toLowerCase()
     return courses.filter(
       (c) =>
         (!q || c.name.toLowerCase().includes(q)) &&
@@ -67,7 +69,7 @@ export function CoursesView() {
         (!values.teacher || c.teacherId === values.teacher) &&
         (!values.state || (values.state === 'active') === c.active),
     )
-  }, [courses, query, values])
+  }, [courses, deferredQuery, values])
 
   return (
     <>

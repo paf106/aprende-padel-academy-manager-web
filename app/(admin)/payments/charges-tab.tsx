@@ -2,7 +2,7 @@
 
 import { formatDate } from '@/lib/core/format'
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { Fragment, useMemo, useRef, useState } from 'react'
+import { Fragment, useDeferredValue, useMemo, useRef, useState } from 'react'
 import { PaymentStatusBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { BentoCard, BentoGrid, Card, Stat } from '@/components/ds/card'
@@ -64,6 +64,7 @@ export function ChargesTab({
   const { billing, catalog, actions, payments } = useAppData()
   const [query, setQueryState] = useState(initialQuery)
   const [status, setStatusState] = useState(initialStatus)
+  const deferredQuery = useDeferredValue(query)
   const setQuery = (value: string) => {
     setQueryState(value)
     rememberInUrl('q', value)
@@ -82,9 +83,11 @@ export function ChargesTab({
   const rows = useMemo(
     () =>
       charges.filter(
-        (c) => c.account.name.toLowerCase().includes(query.toLowerCase()) && (!status || c.status === status),
+        (c) =>
+          c.account.name.toLowerCase().includes(deferredQuery.toLowerCase()) &&
+          (!status || c.status === status),
       ),
-    [charges, query, status],
+    [charges, deferredQuery, status],
   )
   const totals = {
     due: charges.reduce((s, c) => s + c.dueCents, 0),

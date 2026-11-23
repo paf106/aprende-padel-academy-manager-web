@@ -1,7 +1,7 @@
 'use client'
 
 import { Users } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useDeferredValue } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
@@ -59,6 +59,8 @@ export function GroupsView() {
   const toast = useToast()
   const { groups, sessions, teachers, activeClubs, clubLabel, teacherLabel, actions } = useAppData()
   const [query, setQuery] = useState('')
+  // The box answers every keystroke at once; the list behind it may lag a moment on a long list.
+  const deferredQuery = useDeferredValue(query)
   const [values, setValues] = useState(defaultFilters)
   const [form, setForm] = useState<{ group?: Group } | null>(null)
   const [deleting, setDeleting] = useState<Group | null>(null)
@@ -68,7 +70,7 @@ export function GroupsView() {
   const filters = buildFilters(activeClubs, teachers)
 
   const rows = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = deferredQuery.trim().toLowerCase()
     return groups.filter(
       (g) =>
         (!q || g.name.toLowerCase().includes(q)) &&
@@ -78,7 +80,7 @@ export function GroupsView() {
         (!values.level || g.level === values.level) &&
         (!values.state || (values.state === 'active') === g.active),
     )
-  }, [groups, query, values])
+  }, [groups, deferredQuery, values])
 
   return (
     <>

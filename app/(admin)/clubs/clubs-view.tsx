@@ -2,7 +2,7 @@
 
 import { formatDate, plural } from '@/lib/core/format'
 import { CalendarOff, MapPin, Plus } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useDeferredValue } from 'react'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
 import { Badge } from '@/components/ds/badge'
@@ -37,19 +37,21 @@ export function ClubsView() {
   const toast = useToast()
   const { clubs, groups, students, teachers, closures, activeClubs, clubLabel, actions } = useAppData()
   const [query, setQuery] = useState('')
+  // The box answers every keystroke at once; the list behind it may lag a moment on a long list.
+  const deferredQuery = useDeferredValue(query)
   const [values, setValues] = useState(defaultFilters)
   const [form, setForm] = useState<{ club?: Club } | null>(null)
   const [deleting, setDeleting] = useState<Club | null>(null)
   const [closure, setClosure] = useState({ clubId: '', from: '', to: '', reason: '' })
 
   const rows = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = deferredQuery.trim().toLowerCase()
     return clubs.filter(
       (c) =>
         (!q || `${c.name} ${c.address} ${c.city}`.toLowerCase().includes(q)) &&
         (!values.state || (values.state === 'active') === c.active),
     )
-  }, [clubs, query, values])
+  }, [clubs, deferredQuery, values])
 
   const addClosure = () => {
     if (!closure.from || !closure.to || !closure.reason.trim() || closure.to < closure.from) {

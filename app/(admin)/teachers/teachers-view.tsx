@@ -3,7 +3,7 @@
 import { UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useDeferredValue } from 'react'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
 import { Badge, ActiveBadge } from '@/components/ds/badge'
@@ -45,19 +45,21 @@ export function TeachersView({ today }: { today: string }) {
   const settlements = useMemo(() => buildSettlements(demo, today), [demo, today])
   const filters = buildFilters(activeClubs)
   const [query, setQuery] = useState('')
+  // The box answers every keystroke at once; the list behind it may lag a moment on a long list.
+  const deferredQuery = useDeferredValue(query)
   const [values, setValues] = useState(defaultFilters)
   const [form, setForm] = useState<{ teacher?: Teacher } | null>(null)
   const [deleting, setDeleting] = useState<Teacher | null>(null)
 
   const rows = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = deferredQuery.trim().toLowerCase()
     return teachers.filter(
       (t) =>
         (!q || teacherName(t).toLowerCase().includes(q)) &&
         (!values.club || t.clubIds.includes(values.club)) &&
         (!values.state || (values.state === 'active') === t.active),
     )
-  }, [teachers, query, values])
+  }, [teachers, deferredQuery, values])
 
   return (
     <>

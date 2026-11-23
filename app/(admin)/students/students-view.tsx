@@ -3,7 +3,7 @@
 import { GraduationCap } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useDeferredValue } from 'react'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { Button } from '@/components/ds/button'
 import { EntityList } from '@/components/crud/entity-list'
@@ -57,12 +57,14 @@ export function StudentsView() {
   const { students, groups, activeClubs, clubLabel, actions } = useAppData()
   const filters = buildFilters(activeClubs)
   const [query, setQuery] = useState('')
+  // The box answers every keystroke at once; the list behind it may lag a moment on a long list.
+  const deferredQuery = useDeferredValue(query)
   const [values, setValues] = useState(defaultFilters)
   const [form, setForm] = useState<{ student?: Student } | null>(null)
   const [deleting, setDeleting] = useState<Student | null>(null)
 
   const rows = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = deferredQuery.trim().toLowerCase()
     return students.filter(
       (s) =>
         (!q || fullName(s).toLowerCase().includes(q)) &&
@@ -72,7 +74,7 @@ export function StudentsView() {
         (!values.state ||
           (values.state === 'review' ? s.needsReview : (values.state === 'active') === s.active)),
     )
-  }, [students, query, values])
+  }, [students, deferredQuery, values])
 
   return (
     <>
