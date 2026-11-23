@@ -20,7 +20,7 @@ export default defineConfig({
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/admin.json' },
       dependencies: ['setup'],
-      testIgnore: [/auth\.setup\.ts/, /anonymous\.spec\.ts/],
+      testIgnore: [/auth.setup.ts/, /anonymous.spec.ts/, /phone.spec.ts/],
     },
     {
       name: 'phone',
