@@ -90,9 +90,9 @@ export function CommandPalette({ items }: { items: readonly CommandItem[] }) {
               go(results[current])
             }
           }}
-          className="h-14 flex-1 bg-transparent text-base outline-none sm:text-[15px]"
+          className="h-14 flex-1 bg-transparent text-base outline-none sm:text-[0.9375rem]"
         />
-        <kbd className="rounded-md border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
+        <kbd className="rounded-md border border-border px-1.5 py-0.5 text-[0.75rem] text-muted-foreground">
           Esc
         </kbd>
       </div>
@@ -120,6 +120,7 @@ export function CommandPalette({ items }: { items: readonly CommandItem[] }) {
                   key={item.id}
                   id={optionId(index)}
                   role="option"
+                  data-active={index === current || undefined}
                   aria-selected={index === current}
                   onMouseMove={() => setActive(index)}
                   onClick={() => go(item)}

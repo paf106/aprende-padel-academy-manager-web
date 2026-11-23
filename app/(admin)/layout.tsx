@@ -6,7 +6,11 @@ import { loadAppData } from '@/lib/db/load'
 
 function Notice({ title, detail }: { title: string; detail: string }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-2 p-6">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-2 p-6"
+    >
       <h1 className="text-lg font-semibold">{title}</h1>
       <p className="text-sm text-muted-foreground">{detail}</p>
     </main>

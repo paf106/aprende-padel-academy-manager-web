@@ -179,7 +179,7 @@ export function Calendar({
               aria-pressed={view === key}
               onClick={() => onViewChange(key)}
               className={cn(
-                'h-8 max-sm:h-11 cursor-pointer rounded-full px-3.5 text-[13px] font-medium transition-colors',
+                'h-8 max-sm:h-11 cursor-pointer rounded-full px-3.5 text-[0.8125rem] font-medium transition-colors',
                 view === key
                   ? 'bg-brand text-brand-foreground'
                   : 'text-muted-foreground hover:text-foreground',
@@ -352,7 +352,7 @@ function TimeGrid({
             {hours.map((hour) => (
               <span
                 key={hour}
-                className="absolute right-2 -translate-y-1/2 text-[11px] tabular-nums text-muted-foreground"
+                className="absolute right-2 -translate-y-1/2 text-[0.75rem] tabular-nums text-muted-foreground"
                 style={{ top: (hour - START_HOUR) * PX_PER_HOUR }}
               >
                 {hour > START_HOUR ? `${String(hour).padStart(2, '0')}:00` : ''}
@@ -439,7 +439,7 @@ function TimeGrid({
                 {hover && hover.day === day && !drag && !ghost ? (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0.5 z-[1] flex items-start rounded-lg bg-brand-soft/70 px-2 pt-0.5 text-[11px] font-medium text-brand-strong"
+                    className="pointer-events-none absolute inset-x-0.5 z-[1] flex items-start rounded-lg bg-brand-soft/70 px-2 pt-0.5 text-[0.75rem] font-medium text-brand-strong"
                     style={{ top: slotTop(hover.minutes), height: (PX_PER_HOUR * SLOT_MINUTES) / 60 }}
                   >
                     + {formatTime(hover.minutes)}
@@ -523,7 +523,7 @@ function MonthGrid({
                 aria-label={`Ver ${day}`}
                 onClick={() => onDayClick(day)}
                 className={cn(
-                  'mb-1 grid size-7 cursor-pointer place-items-center rounded-full text-[13px] hover:bg-muted',
+                  'mb-1 grid size-7 cursor-pointer place-items-center rounded-full text-[0.8125rem] hover:bg-muted',
                   day === today && 'bg-brand font-semibold text-brand-foreground hover:bg-brand',
                   !inMonth && day !== today && 'text-muted-foreground',
                 )}
@@ -545,7 +545,7 @@ function MonthGrid({
                   <button
                     type="button"
                     onClick={() => onDayClick(day)}
-                    className="cursor-pointer px-1 text-left text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                    className="cursor-pointer px-1 text-left text-[0.75rem] font-medium text-muted-foreground hover:text-foreground"
                   >
                     +{events.length - 3} más
                   </button>
@@ -586,7 +586,7 @@ function YearGrid({
             >
               {name}
             </button>
-            <div className="grid grid-cols-7 gap-y-1 text-center text-[11px]">
+            <div className="grid grid-cols-7 gap-y-1 text-center text-[0.75rem]">
               {WEEKDAYS.map((d) => (
                 <span key={d} className="text-muted-foreground">
                   {d}

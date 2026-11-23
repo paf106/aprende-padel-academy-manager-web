@@ -117,7 +117,7 @@ function OfferFormDrawer({
         error={errors.name}
         onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
       />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         {isCourse ? (
           <span />
         ) : (

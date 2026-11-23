@@ -31,7 +31,7 @@ export function SearchInput({ className, ...props }: Omit<ComponentProps<'input'
 
 export function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-medium text-muted-foreground">
+    <label htmlFor={htmlFor} className="mb-1.5 block text-[0.8125rem] font-medium text-muted-foreground">
       {children}
     </label>
   )

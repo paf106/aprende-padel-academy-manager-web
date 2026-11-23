@@ -12,7 +12,7 @@ const variants: Record<Variant, string> = {
 }
 const sizes: Record<Size, string> = {
   md: 'h-10 px-4 text-sm max-sm:h-11',
-  sm: 'h-8 px-3 text-[13px] max-sm:h-11',
+  sm: 'h-8 px-3 text-[0.8125rem] max-sm:h-11',
   icon: 'size-10 max-sm:size-11',
   'icon-sm': 'size-8 max-sm:size-11',
 }

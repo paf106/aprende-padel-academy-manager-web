@@ -130,7 +130,7 @@ export function AppShell({
               A
             </span>
             {collapsed ? null : (
-              <span translate="no" className="text-[15px] font-semibold tracking-tight">
+              <span translate="no" className="text-[0.9375rem] font-semibold tracking-tight">
                 AprendePadel
               </span>
             )}
@@ -174,7 +174,7 @@ export function AppShell({
             collapsed ? 'md:pl-[72px]' : 'md:pl-[248px]',
           )}
         >
-          <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:px-8">
+          <header className="sticky top-0 z-20 flex min-h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:px-8">
             <p className="min-w-0 truncate text-base font-semibold tracking-tight sm:text-lg">
               {sectionTitle}
             </p>
@@ -201,7 +201,7 @@ export function AppShell({
                 onClick={() => setMoreOpen(false)}
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 className={cn(
-                  'flex min-w-16 flex-1 shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium',
+                  'flex min-w-16 flex-1 shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[0.75rem] font-medium',
                   isActive(item.href) ? 'bg-brand-soft text-brand-strong' : 'text-muted-foreground',
                 )}
               >
@@ -217,7 +217,7 @@ export function AppShell({
             aria-controls="more-menu"
             onClick={() => setMoreOpen((v) => !v)}
             className={cn(
-              'flex min-w-16 flex-1 shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium',
+              'flex min-w-16 flex-1 shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[0.75rem] font-medium',
               moreOpen || mobileMore.some((item) => isActive(item.href))
                 ? 'bg-brand-soft text-brand-strong'
                 : 'text-muted-foreground',

@@ -48,7 +48,7 @@ export function TeacherFormDrawer({ teacher, onClose }: { teacher?: Teacher; onC
       onSubmit={submit}
       onClose={onClose}
     >
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <TextField
           id="first-name"
           label="Nombre"

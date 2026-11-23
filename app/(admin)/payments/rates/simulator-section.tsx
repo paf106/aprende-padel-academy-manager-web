@@ -68,7 +68,7 @@ export function SimulatorSection({ month }: { month: string }) {
             />
           </div>
           <fieldset>
-            <legend className="mb-1.5 text-[13px] font-medium text-muted-foreground">
+            <legend className="mb-1.5 text-[0.8125rem] font-medium text-muted-foreground">
               Miembros que vienen este mes
             </legend>
             {members.length === 0 ? (

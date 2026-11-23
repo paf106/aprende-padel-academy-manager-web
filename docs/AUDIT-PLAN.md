@@ -12,12 +12,12 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 - [x] A2. Al fallar un envío el foco va al primer campo con error; los errores no se anuncian todos a la vez
 - [x] A3. Campos obligatorios marcados con `*` y nota "Obligatorio" en los formularios
 - [x] A4. Desplegables y campos de dinero enlazan etiqueta, error y ayuda (`aria-invalid`, `aria-describedby`)
-- [ ] A5. Rejillas de formularios a una columna en pantallas estrechas (320px)
-- [ ] A6. Alto contraste (`forced-colors`): foco, selección y opción activa visibles
-- [ ] A7. Texto en rem (no en px fijos) y `text-scale`; cabecera sin altura fija
-- [ ] A8. "Saltar al contenido" con destino en todas las páginas (404, error, plataforma)
-- [ ] A9. `autocomplete`, `inputMode` y `spellCheck` correctos en formularios
-- [ ] A10. Bloqueo del scroll de fondo con un diálogo abierto
+- [x] A5. Rejillas de formularios a una columna en pantallas estrechas (320px)
+- [x] A6. Alto contraste (`forced-colors`): foco, selección y opción activa visibles
+- [x] A7. Texto en rem (no en px fijos) y `text-scale`; cabecera sin altura fija
+- [x] A8. "Saltar al contenido" con destino en todas las páginas (404, error, plataforma)
+- [x] A9. `autocomplete`, `inputMode` y `spellCheck` correctos en formularios
+- [x] A10. Bloqueo del scroll de fondo con un diálogo abierto
 - [ ] A11. Calendario: eventos agrupados por día y vía de teclado para crear una clase
 - [ ] A12. Sesión caducada: aviso claro en lugar de fallo silencioso; éxito solo tras confirmar el guardado
 

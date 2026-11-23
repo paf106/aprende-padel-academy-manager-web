@@ -96,7 +96,7 @@ export function TournamentFormDrawer({
       onSubmit={submit}
       onClose={onClose}
     >
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <SelectField
           label="Tipo"
           value={values.kind}
@@ -134,7 +134,7 @@ export function TournamentFormDrawer({
         error={errors.clubId}
         onChange={(clubId) => set('clubId', clubId)}
       />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3">
         <TextField
           id="tournament-date"
           type="date"
@@ -163,7 +163,7 @@ export function TournamentFormDrawer({
           />
         ) : null}
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <TextField
           id="tournament-deadline-date"
           type="date"
@@ -188,7 +188,7 @@ export function TournamentFormDrawer({
           }}
         />
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
         <Field label="Precio (€)" error={errors.priceCents} hint="Informativo: se paga en la sede.">
           <MoneyInput
             aria-label="Precio"

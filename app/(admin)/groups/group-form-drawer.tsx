@@ -107,7 +107,7 @@ export function GroupFormDrawer({ group, onClose }: { group?: Group; onClose: ()
         error={errors.name}
         onChange={(e) => patch({ name: e.target.value })}
       />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <SelectField
           label="Sede"
           value={values.clubId}
@@ -124,7 +124,7 @@ export function GroupFormDrawer({ group, onClose }: { group?: Group; onClose: ()
           options={teachersOf(values.clubId).map((t) => ({ value: t.id, label: teacherName(t) }))}
         />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <SelectField
           label="Categoría"
           value={values.category}
@@ -138,7 +138,7 @@ export function GroupFormDrawer({ group, onClose }: { group?: Group; onClose: ()
           options={toOptions(studentLevels, levelLabels)}
         />
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
         <SelectField
           label="Día"
           value={String(values.weekday)}
@@ -163,7 +163,7 @@ export function GroupFormDrawer({ group, onClose }: { group?: Group; onClose: ()
           ]}
         />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <TextField
           id="group-starts"
           type="date"

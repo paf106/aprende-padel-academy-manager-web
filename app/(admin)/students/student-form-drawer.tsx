@@ -73,7 +73,7 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
       onSubmit={submit}
       onClose={onClose}
     >
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <TextField
           id="first-name"
           label="Nombre"
@@ -89,7 +89,7 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
           onChange={(e) => set('lastName', e.target.value)}
         />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <TextField
           id="birth-date"
           type="date"
@@ -105,7 +105,7 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
           options={toOptions(studentGenders, genderLabels)}
         />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <SelectField
           label="Categoría"
           value={values.category}
@@ -139,7 +139,7 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
         onChange={(v) => set('extraClubIds', v)}
         options={clubOptions.filter((option) => option.value !== values.clubId)}
       />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <TextField
           id="email"
           type="email"

@@ -208,6 +208,7 @@ export function MultiComboboxField({
                             key={option.value}
                             id={optionId(index)}
                             role="option"
+                            data-active={index === active || undefined}
                             aria-selected={isSelected}
                             aria-disabled={blocked || undefined}
                             onMouseDown={(event) => event.preventDefault()}

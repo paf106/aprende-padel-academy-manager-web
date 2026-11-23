@@ -32,7 +32,7 @@ export function Field({
   }
   return (
     <div className={className}>
-      <label htmlFor={controlId} className="mb-1.5 block text-[13px] font-medium text-muted-foreground">
+      <label htmlFor={controlId} className="mb-1.5 block text-[0.8125rem] font-medium text-muted-foreground">
         {label}
       </label>
       <FieldControlContext.Provider value={control}>{children}</FieldControlContext.Provider>
@@ -73,6 +73,11 @@ export function TextField({
         id={inputId}
         aria-invalid={Boolean(error)}
         aria-describedby={error || hint ? messageId : undefined}
+        // The admin types other people's data: the browser must not offer their own details.
+        autoComplete="off"
+        spellCheck={props.type === 'email' || props.type === 'tel' ? false : undefined}
+        autoCapitalize={props.type === 'email' ? 'none' : undefined}
+        inputMode={props.type === 'tel' ? 'tel' : props.type === 'email' ? 'email' : undefined}
         {...props}
       />
     </Field>
@@ -139,7 +144,7 @@ export function MultiSelectField({
                 onChange(selected ? value.filter((v) => v !== option.value) : [...value, option.value])
               }
               className={cn(
-                'h-8 max-sm:h-11 cursor-pointer rounded-full border px-3.5 text-[13px] font-medium transition-colors',
+                'h-8 max-sm:h-11 cursor-pointer rounded-full border px-3.5 text-[0.8125rem] font-medium transition-colors',
                 selected
                   ? 'border-brand bg-brand-soft text-brand-strong'
                   : 'border-border bg-card text-muted-foreground hover:text-foreground',

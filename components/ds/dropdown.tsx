@@ -208,6 +208,7 @@ export function Dropdown({
                 key={option.value}
                 id={optionId(index)}
                 role="option"
+                data-active={index === active || undefined}
                 aria-selected={option.value === value}
                 onMouseDown={(event) => event.preventDefault()}
                 onMouseMove={() => setActiveIndex(index)}
@@ -262,7 +263,7 @@ export function FilterChips({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              'h-8 max-sm:h-11 cursor-pointer rounded-full border px-3.5 text-[13px] font-medium transition-colors',
+              'h-8 max-sm:h-11 cursor-pointer rounded-full border px-3.5 text-[0.8125rem] font-medium transition-colors',
               active
                 ? 'border-brand bg-brand-soft text-brand-strong'
                 : 'border-border bg-card text-muted-foreground hover:text-foreground',

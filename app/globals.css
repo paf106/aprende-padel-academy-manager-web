@@ -191,3 +191,26 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* High contrast mode drops backgrounds and shadows: selection and keyboard position need an outline of their own. */
+@media (forced-colors: active) {
+  [aria-selected='true'],
+  [aria-pressed='true'],
+  [aria-current='page'],
+  [data-active],
+  [role='option']:hover {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  [aria-invalid='true'] {
+    outline: 2px solid LinkText;
+  }
+}
+
+/* An open dialog owns the scroll: the page behind it stays put, also with touch scrolling. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  overscroll-behavior: contain;
+}

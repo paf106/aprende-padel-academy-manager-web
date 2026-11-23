@@ -72,7 +72,7 @@ function SegmentFormDrawer({ segment, onClose }: { segment?: AgeSegment; onClose
         error={errors.name}
         onChange={(e) => setName(e.target.value)}
       />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <TextField
           id="segment-min"
           type="number"

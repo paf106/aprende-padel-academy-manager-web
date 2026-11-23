@@ -41,6 +41,7 @@ export function LoginForm({ unauthorized = false }: { unauthorized?: boolean }) 
             name="email"
             type="email"
             autoComplete="username"
+            autoCapitalize="none"
             spellCheck={false}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? 'login-error' : undefined}

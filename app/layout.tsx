@@ -14,6 +14,8 @@ const onest = localFont({
 export const metadata: Metadata = {
   title: 'AprendePadel | Academy Manager',
   description: 'Gestión de clubes y clases de pádel',
+  // Chrome and Edge scale text with the system font size only when the page asks for it.
+  other: { 'text-scale': 'scale' },
 }
 export const viewport: Viewport = {
   themeColor: [

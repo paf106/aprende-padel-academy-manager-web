@@ -116,7 +116,7 @@ export function ClubFormDrawer({ club, onClose }: { club?: Club; onClose: () => 
               error={errors.address}
               onChange={(e) => set('address', e.target.value)}
             />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
               <TextField
                 id="club-city"
                 label="Población"
