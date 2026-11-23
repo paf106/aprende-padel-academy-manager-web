@@ -1,8 +1,11 @@
+import { Suspense, type ReactNode } from 'react'
 import { requireAdmin } from '@/lib/auth'
 import { getEnabledModules } from '@/lib/enabled-modules'
 import { AppShell } from '@/components/app-shell'
 import { AppDataProvider } from '@/lib/data/provider'
+import type { AppData } from '@/lib/data/types'
 import { loadAppData } from '@/lib/db/load'
+import AdminLoading from './loading'
 
 function Notice({ title, detail }: { title: string; detail: string }) {
   return (
@@ -17,6 +20,36 @@ function Notice({ title, detail }: { title: string; detail: string }) {
   )
 }
 
+type Loaded = { data: AppData } | { error: unknown }
+
+/** Waits for the organization's data and hands it to the pages; the menu and the top bar do not wait for it. */
+async function DataGate({
+  loading,
+  authorEmail,
+  children,
+}: {
+  loading: Promise<Loaded>
+  authorEmail?: string
+  children: ReactNode
+}) {
+  const loaded = await loading
+  if ('error' in loaded) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col gap-2 p-6">
+        <h1 className="text-lg font-semibold">No se pudieron cargar los datos</h1>
+        <p className="text-sm text-muted-foreground">
+          {loaded.error instanceof Error ? loaded.error.message : 'Error desconocido'}
+        </p>
+      </div>
+    )
+  }
+  return (
+    <AppDataProvider initialData={loaded.data} authorEmail={authorEmail}>
+      {children}
+    </AppDataProvider>
+  )
+}
+
 export default async function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const claims = await requireAdmin()
   if (!claims.app_metadata?.organization_id) {
@@ -27,30 +60,20 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
       />
     )
   }
-  const [loaded, enabled] = await Promise.all([
-    loadAppData().then(
-      (data) => ({ data }),
-      (error: unknown) => ({ error }),
-    ),
-    getEnabledModules(),
-  ])
-  if ('error' in loaded) {
-    const { error } = loaded
-    return (
-      <Notice
-        title="No se pudieron cargar los datos"
-        detail={error instanceof Error ? error.message : 'Error desconocido'}
-      />
-    )
-  }
+  // The data starts loading now but is not awaited here: the shell is sent as soon as the module list is known,
+  // and the pages stream in behind a skeleton when the data arrives.
+  const loading: Promise<Loaded> = loadAppData().then(
+    (data) => ({ data }),
+    (error: unknown) => ({ error }),
+  )
+  const enabled = await getEnabledModules()
   return (
-    <AppDataProvider
-      initialData={loaded.data}
-      authorEmail={typeof claims.email === 'string' ? claims.email : undefined}
-    >
-      <AppShell enabled={enabled} searchItems={[]}>
-        {children}
-      </AppShell>
-    </AppDataProvider>
+    <AppShell enabled={enabled} searchItems={[]}>
+      <Suspense fallback={<AdminLoading />}>
+        <DataGate loading={loading} authorEmail={typeof claims.email === 'string' ? claims.email : undefined}>
+          {children}
+        </DataGate>
+      </Suspense>
+    </AppShell>
   )
 }

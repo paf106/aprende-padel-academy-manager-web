@@ -38,7 +38,7 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 
 ## Fase C. Rendimiento
 
-- [ ] C1. El layout del panel pinta el menú al instante (Suspense) y espera los datos después
+- [x] C1. El layout del panel pinta el menú al instante (Suspense) y espera los datos después
 - [x] C2. El guardado compara solo las tablas que cambian (por referencia)
 - [x] C3. Tras un pago no se recarga todo el panel (se fusionan los campos que rellena el servidor)
 - [ ] C4. Búsquedas con `useDeferredValue`

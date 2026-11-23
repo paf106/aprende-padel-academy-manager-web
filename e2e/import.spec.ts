@@ -8,6 +8,7 @@ const csv = [
 test.describe('student import', () => {
   test('reads Spanish dates, reports a bad club and lets you download the errors', async ({ page }) => {
     await page.goto('/import')
+    await page.waitForLoadState('networkidle')
     await page.locator('input[type=file]').setInputFiles({
       name: 'alumnos.csv',
       mimeType: 'text/csv',
