@@ -51,4 +51,27 @@ test.describe('layout and platform behaviour', () => {
     )
     expect(tiny).toEqual([])
   })
+
+  test('a collapsed menu stays collapsed from the first paint and the toggle updates it', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem('sidebar-collapsed', '1'))
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'collapsed')
+    const width = await page
+      .locator('aside[aria-label="Navegación del panel"]')
+      .evaluate((el) => el.getBoundingClientRect().width)
+    expect(width).toBe(72)
+    // The Next.js dev badge sits over this corner in development, so the button is used from the keyboard.
+    await page.getByRole('button', { name: 'Expandir menú' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('html')).not.toHaveAttribute('data-sidebar', /.+/)
+    await expect
+      .poll(() =>
+        page
+          .locator('aside[aria-label="Navegación del panel"]')
+          .evaluate((el) => el.getBoundingClientRect().width),
+      )
+      .toBe(248)
+  })
 })

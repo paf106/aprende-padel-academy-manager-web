@@ -110,6 +110,9 @@ export function AppShell({
     const next = !collapsed
     setOverride(next)
     localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0')
+    // The widths follow this attribute (also set by the start-up script), so a stored choice shows from the first paint.
+    if (next) document.documentElement.dataset.sidebar = 'collapsed'
+    else delete document.documentElement.dataset.sidebar
   }
 
   return (
@@ -119,7 +122,7 @@ export function AppShell({
           aria-label="Navegación del panel"
           className={cn(
             'fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border bg-card px-3 py-5 transition-[width] duration-200 md:flex',
-            collapsed ? 'w-[72px]' : 'w-[248px]',
+            'w-[248px] [[data-sidebar=collapsed]_&]:w-[72px]',
           )}
         >
           <Link
@@ -175,7 +178,7 @@ export function AppShell({
         <div
           className={cn(
             'pb-24 transition-[padding] duration-200 md:pb-0',
-            collapsed ? 'md:pl-[72px]' : 'md:pl-[248px]',
+            'md:pl-[248px] [[data-sidebar=collapsed]_&]:md:pl-[72px]',
           )}
         >
           <header className="sticky top-0 z-20 flex min-h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:px-8">
