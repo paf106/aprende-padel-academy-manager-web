@@ -316,6 +316,32 @@ function TimeGrid({
     : draft
       ? { day: draft.date, start: parseTime(draft.start), duration: draft.duration }
       : null
+  // Positions of the events and the busy ranges only change with the events: moving the pointer must not redo them.
+  const columns = useMemo(
+    () =>
+      new Map(
+        days.map((day) => {
+          const events = byDay.get(day) ?? []
+          return [
+            day,
+            {
+              events,
+              placements: layoutDayEvents(
+                events.map((e) => ({ id: e.id, startsAt: e.startsAt, endsAt: e.endsAt, timeZone })),
+                { startHour: START_HOUR, endHour: END_HOUR, pixelsPerHour: PX_PER_HOUR, timeZone },
+              ),
+              busy: events.map((e): BusyRange => {
+                const start = localTimeInTimeZone(e.startsAt, timeZone)
+                const end = localTimeInTimeZone(e.endsAt, timeZone)
+                return { start, end: end > start ? end : 24 * 60 }
+              }),
+              byId: new Map(events.map((e) => [e.id, e])),
+            },
+          ] as const
+        }),
+      ),
+    [days, byDay, timeZone],
+  )
   const showNow = nowMinutes !== null && days.includes(today)
   const nowTop = nowMinutes === null ? 0 : ((nowMinutes - START_HOUR * 60) / 60) * PX_PER_HOUR
   const nowVisible = showNow && nowTop >= 0 && nowTop <= height
@@ -329,7 +355,7 @@ function TimeGrid({
         >
           <span />
           {days.map((day) => {
-            const label = new Intl.DateTimeFormat('es-ES', { weekday: 'short', timeZone: 'UTC' }).format(
+            const label = formatter({ weekday: 'short', timeZone: 'UTC' }).format(
               new Date(`${day}T00:00:00Z`),
             )
             return (
@@ -360,17 +386,8 @@ function TimeGrid({
             ))}
           </div>
           {days.map((day) => {
-            const events = byDay.get(day) ?? []
-            const placements = layoutDayEvents(
-              events.map((e) => ({ id: e.id, startsAt: e.startsAt, endsAt: e.endsAt, timeZone })),
-              { startHour: START_HOUR, endHour: END_HOUR, pixelsPerHour: PX_PER_HOUR, timeZone },
-            )
+            const { placements, busy, byId } = columns.get(day)!
             const slotTop = (minutes: number) => ((minutes - START_HOUR * 60) / 60) * PX_PER_HOUR
-            const busy: BusyRange[] = events.map((e) => {
-              const start = localTimeInTimeZone(e.startsAt, timeZone)
-              const end = localTimeInTimeZone(e.endsAt, timeZone)
-              return { start, end: end > start ? end : 24 * 60 }
-            })
             return (
               <div
                 key={day}
@@ -423,7 +440,7 @@ function TimeGrid({
                 {placements
                   .filter((p) => !p.hidden)
                   .map((placement) => {
-                    const event = events.find((e) => e.id === placement.id)
+                    const event = byId.get(placement.id)
                     if (!event) return null
                     return (
                       <EventBlock
@@ -581,11 +598,9 @@ function YearGrid({
   return (
     <div className="grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-4">
       {Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`).map((month) => {
-        const name = new Intl.DateTimeFormat('es-ES', { month: 'long', timeZone: 'UTC' }).format(
-          new Date(`${month}-01T00:00:00Z`),
-        )
+        const name = formatter({ month: 'long', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`))
         return (
-          <div key={month}>
+          <div key={month} className="[contain-intrinsic-size:auto_13rem] [content-visibility:auto]">
             <button
               type="button"
               onClick={() => onMonthClick(month)}

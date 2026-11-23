@@ -131,7 +131,10 @@ export function EntityList<T>({
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {rows.map((row) => (
-              <div key={rowKey(row)}>
+              <div
+                key={rowKey(row)}
+                className="[contain-intrinsic-size:auto_10rem] [content-visibility:auto]"
+              >
                 {renderCard(
                   row,
                   <RowActionsMenu label={`Acciones de ${singular}`} actions={rowActions(row)} />,

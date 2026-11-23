@@ -41,9 +41,9 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 - [x] C1. El layout del panel pinta el menú al instante (Suspense) y espera los datos después
 - [x] C2. El guardado compara solo las tablas que cambian (por referencia)
 - [x] C3. Tras un pago no se recarga todo el panel (se fusionan los campos que rellena el servidor)
-- [ ] C4. Búsquedas con `useDeferredValue`
-- [ ] C5. `content-visibility` en filas y tarjetas largas
-- [ ] C6. Calendario: columnas de día memoizadas y posiciones calculadas una vez
+- [x] C4. Búsquedas con `useDeferredValue`
+- [x] C5. `content-visibility` en filas y tarjetas largas
+- [x] C6. Calendario: columnas de día memoizadas y posiciones calculadas una vez
 - [ ] C7. Formularios y paleta de comandos cargados bajo demanda
 - [ ] C8. Barra lateral: colapso por CSS desde el script de arranque (sin salto al cargar)
 - [ ] C9. Imágenes con dimensiones y carga diferida; `transition-all` fuera
