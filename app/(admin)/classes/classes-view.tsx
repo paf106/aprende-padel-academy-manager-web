@@ -33,7 +33,7 @@ import { useToast } from '@/components/ds/toast'
 import type { SessionInput } from '@/lib/classes/session-schema'
 import { useAppData } from '@/lib/data/provider'
 import { SessionNote } from './session-note'
-import { countSessionNotes } from '@/lib/db/notes'
+import { fetchNoteCount } from '@/lib/db/notes-client'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { formatMoney } from '@/lib/core/money'
 import { fullName, teacherName, type Session } from '@/lib/data/types'
@@ -225,7 +225,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
       setNotesToLose(0)
       return
     }
-    void countSessionNotes(deletedIds.split(',')).then((count) => current && setNotesToLose(count))
+    void fetchNoteCount(deletedIds.split(',')).then((count) => current && setNotesToLose(count))
     return () => {
       current = false
     }

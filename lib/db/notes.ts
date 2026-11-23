@@ -1,7 +1,7 @@
 'use server'
 
 import { requireAdmin } from '@/lib/auth'
-import { countNotes, NOTE_MAX_LENGTH, readNote, saveNote, type SessionNote } from '@/lib/services/notes'
+import { NOTE_MAX_LENGTH, saveNote, type SessionNote } from '@/lib/services/notes'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -16,20 +16,8 @@ async function admin() {
   }
 }
 
-export type NoteRead = { ok: true; note: SessionNote | null } | { ok: false; error: string }
 export type NoteSave =
   { ok: true; note: SessionNote | null } | { ok: false; error: string; changed?: boolean }
-
-export async function loadSessionNote(sessionId: string): Promise<NoteRead> {
-  const who = await admin()
-  if (!UUID.test(sessionId)) return { ok: false, error: 'La clase no es válida.' }
-  try {
-    return { ok: true, note: await readNote(who.organizationId, sessionId) }
-  } catch (error) {
-    console.error('load note failed', error)
-    return { ok: false, error: 'No se pudo cargar la nota.' }
-  }
-}
 
 /** `expectedUpdatedAt` is the version that was read (null when there was no note): a note that changed is not overwritten. */
 export async function saveSessionNote(
@@ -53,16 +41,4 @@ export async function saveSessionNote(
   }
   if (result.reason === 'not_found') return { ok: false, error: 'No encontramos la clase.' }
   return { ok: false, error: 'No se pudo guardar la nota. Inténtalo de nuevo.' }
-}
-
-/** How many of these classes have a note, to warn before deleting them. */
-export async function countSessionNotes(sessionIds: string[]): Promise<number> {
-  const who = await admin()
-  const ids = sessionIds.filter((id) => UUID.test(id))
-  try {
-    return await countNotes(who.organizationId, ids)
-  } catch (error) {
-    console.error('count notes failed', error)
-    return 0
-  }
 }

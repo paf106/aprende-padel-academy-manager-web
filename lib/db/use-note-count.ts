@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { countSessionNotes } from '@/lib/db/notes'
+import { fetchNoteCount } from '@/lib/db/notes-client'
 
 /** How many of these classes have a note, to warn that deleting them would lose it. 0 while unknown. */
 export function useNoteCount(sessionIds: readonly string[]) {
@@ -10,7 +10,7 @@ export function useNoteCount(sessionIds: readonly string[]) {
   useEffect(() => {
     if (!key) return
     let current = true
-    void countSessionNotes(key.split(',')).then((count) => current && setState({ key, count }))
+    void fetchNoteCount(key.split(',')).then((count) => current && setState({ key, count }))
     return () => {
       current = false
     }

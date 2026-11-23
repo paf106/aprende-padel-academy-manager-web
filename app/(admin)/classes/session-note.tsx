@@ -5,7 +5,8 @@ import { Button } from '@/components/ds/button'
 import { FormMessage } from '@/components/ds/form-message'
 import { Skeleton } from '@/components/ds/skeleton'
 import { useToast } from '@/components/ds/toast'
-import { loadSessionNote, saveSessionNote } from '@/lib/db/notes'
+import { saveSessionNote } from '@/lib/db/notes'
+import { fetchSessionNote } from '@/lib/db/notes-client'
 
 const MAX = 1000
 
@@ -40,7 +41,7 @@ export function SessionNote({
 
   async function load() {
     setState({ status: 'loading' })
-    const result = await loadSessionNote(sessionId)
+    const result = await fetchSessionNote(sessionId)
     if (!result.ok) return setState({ status: 'error', message: result.error })
     setSaved(result.note)
     setText(result.note?.body ?? '')

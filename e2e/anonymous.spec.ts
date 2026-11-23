@@ -43,3 +43,10 @@ test.describe('login password', () => {
     await expect(password).toHaveAttribute('type', 'password')
   })
 })
+
+test.describe('panel reads', () => {
+  test('notes are not readable without a session', async ({ request }) => {
+    const response = await request.get('/api/panel/notes?count=00000000-0000-4000-8000-000000000000')
+    expect(response.status()).toBe(401)
+  })
+})
