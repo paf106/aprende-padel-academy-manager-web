@@ -8,7 +8,7 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 
 ## Fase A. Accesibilidad que axe no detecta
 
-- [ ] A1. Los avisos (toast) se muestran por encima de los diálogos modales (popover en la capa superior)
+- [x] A1. Los avisos (toast) se muestran por encima de los diálogos modales (popover en la capa superior)
 - [ ] A2. Al fallar un envío el foco va al primer campo con error; los errores no se anuncian todos a la vez
 - [ ] A3. Campos obligatorios marcados con `*` y nota "Obligatorio" en los formularios
 - [ ] A4. Desplegables y campos de dinero enlazan etiqueta, error y ayuda (`aria-invalid`, `aria-describedby`)

@@ -5,21 +5,33 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
-  useMemo,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
-type Toast = { message: string; tone: 'success' | 'error' } | null
+type Tone = 'success' | 'error'
+type Toast = { message: string; tone: Tone } | null
 const ToastContext = createContext<{
-  showToast: (message: string, tone?: 'success' | 'error') => void
+  showToast: (message: string, tone?: Tone) => void
 } | null>(null)
+
+/**
+ * A modal dialog makes everything outside it inert, so a toast that lives in the page would be hidden behind it and
+ * unreachable. While a dialog is open the toast is rendered inside the innermost one instead.
+ */
+const openDialog = () => {
+  const open = document.querySelectorAll<HTMLDialogElement>('dialog[open]')
+  return open.length > 0 ? open[open.length - 1] : null
+}
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<Toast>(null)
   const [paused, setPaused] = useState(false)
+  const [host, setHost] = useState<HTMLElement | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const dismiss = useCallback(() => {
     if (timer.current) clearTimeout(timer.current)
@@ -27,9 +39,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToast(null)
     setPaused(false)
   }, [])
-  const showToast = useCallback((message: string, tone: 'success' | 'error' = 'success') => {
+  const showToast = useCallback((message: string, tone: Tone = 'success') => {
     if (timer.current) clearTimeout(timer.current)
     timer.current = null
+    setHost(openDialog())
     setToast({ message, tone })
     setPaused(false)
   }, [])
@@ -41,6 +54,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       timer.current = null
     }
   }, [toast, paused, dismiss])
+  useEffect(() => {
+    if (!toast) return
+    // When the dialog that holds the toast closes, the toast moves to the next open dialog or back to the page.
+    const onClose = () => setHost(openDialog())
+    document.addEventListener('close', onClose, true)
+    return () => document.removeEventListener('close', onClose, true)
+  }, [toast])
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current)
@@ -48,37 +68,40 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [],
   )
   const value = useMemo(() => ({ showToast }), [showToast])
+  const region = (
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-0 bottom-20 z-[100] flex justify-center px-4 md:bottom-6"
+    >
+      {toast ? (
+        <div
+          role={toast.tone === 'error' ? 'alert' : 'status'}
+          aria-atomic="true"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false)
+          }}
+          className={`pointer-events-auto flex max-w-lg items-start gap-4 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${toast.tone === 'error' ? 'border-danger bg-card text-danger' : 'border-success bg-card text-success'}`}
+        >
+          <span className="min-w-0 flex-1">{toast.message}</span>
+          <button
+            type="button"
+            aria-label="Cerrar aviso"
+            onClick={dismiss}
+            className="grid size-8 max-sm:size-11 shrink-0 place-items-center rounded-full hover:bg-muted"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
+    </div>
+  )
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div
-        aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-20 z-[100] flex justify-center px-4 md:bottom-6"
-      >
-        {toast ? (
-          <div
-            role={toast.tone === 'error' ? 'alert' : 'status'}
-            aria-atomic="true"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onFocusCapture={() => setPaused(true)}
-            onBlurCapture={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false)
-            }}
-            className={`pointer-events-auto flex max-w-lg items-start gap-4 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${toast.tone === 'error' ? 'border-danger bg-card text-danger' : 'border-success bg-card text-success'}`}
-          >
-            <span className="min-w-0 flex-1">{toast.message}</span>
-            <button
-              type="button"
-              aria-label="Cerrar aviso"
-              onClick={dismiss}
-              className="grid size-8 max-sm:size-11 shrink-0 place-items-center rounded-full hover:bg-muted"
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          </div>
-        ) : null}
-      </div>
+      {host ? createPortal(region, host) : region}
     </ToastContext.Provider>
   )
 }
