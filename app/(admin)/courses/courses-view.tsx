@@ -73,6 +73,7 @@ export function CoursesView() {
     <>
       <EntityList
         title="Cursos"
+        total={courses.length}
         singular="curso"
         icon={CalendarRange}
         emptyDescription="Prueba a quitar algún filtro o crea un curso intensivo."

@@ -84,6 +84,7 @@ export function GroupsView() {
     <>
       <EntityList
         title="Grupos"
+        total={groups.length}
         singular="grupo"
         icon={Users}
         emptyDescription="Prueba a quitar algún filtro o buscar por otro nombre."

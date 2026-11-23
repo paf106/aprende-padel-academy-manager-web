@@ -65,6 +65,7 @@ export function ClubsView() {
     <>
       <EntityList
         title="Sedes"
+        total={clubs.length}
         singular="sede"
         icon={MapPin}
         layout="cards"

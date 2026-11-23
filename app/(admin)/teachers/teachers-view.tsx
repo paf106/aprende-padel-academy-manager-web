@@ -63,6 +63,7 @@ export function TeachersView({ today }: { today: string }) {
     <>
       <EntityList
         title="Profesores"
+        total={demo.teachers.length}
         singular="profesor"
         icon={UserRound}
         emptyDescription="Prueba a quitar algún filtro o buscar por otro nombre."

@@ -23,7 +23,7 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 
 ## Fase B. Fallos de UX
 
-- [ ] B1. Estados vacíos de primera vez con botones de crear e importar; lista de primeros pasos en el Resumen
+- [x] B1. Estados vacíos de primera vez con botones de crear e importar; lista de primeros pasos en el Resumen
 - [x] B2. El toast admite una acción "Deshacer" (baja de alumno, profesor sustituto, "Todos asistieron")
 - [ ] B3. Las filas de "Hoy" enlazan a la clase; el calendario lee `?date=&session=&view=` de la URL
 - [ ] B4. Pagos: pestaña, búsqueda y estado en la URL; calendario recuerda fecha, vista y filtros

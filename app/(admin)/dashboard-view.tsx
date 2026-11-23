@@ -18,10 +18,16 @@ const WEEKDAY_NAMES = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes']
 
 export function DashboardView({ today }: { today: string }) {
   const demo = useAppData()
-  const { clubs, groups, students, teacherLabel, groupById } = demo
+  const { clubs, groups, students, teachers, teacherLabel, groupById } = demo
   const charges = useMemo(() => buildCharges(demo, today), [demo, today])
   const settlements = useMemo(() => buildSettlements(demo, today), [demo, today])
   const sessions = useMemo(() => monthSessions(demo, today), [demo, today])
+  const firstSteps = [
+    { label: 'Crea una sede', href: '/clubs', done: clubs.length > 0 },
+    { label: 'Añade un profesor', href: '/teachers', done: teachers.length > 0 },
+    { label: 'Crea un grupo', href: '/groups', done: groups.length > 0 },
+    { label: 'Añade o importa alumnos', href: '/students', done: students.length > 0 },
+  ]
   const todays = demo.sessions.filter((s) => s.date === today).sort((a, b) => a.start.localeCompare(b.start))
   const upcoming = demo.sessions
     .filter((s) => s.date >= today && s.status === 'pending')
@@ -64,6 +70,35 @@ export function DashboardView({ today }: { today: string }) {
     <PageContainer>
       <h1 className="sr-only">Resumen</h1>
       <BentoGrid>
+        {firstSteps.some((step) => !step.done) ? (
+          <BentoCard span="xl" title="Primeros pasos">
+            <ol className="divide-y divide-border">
+              {firstSteps.map((step, index) => (
+                <li key={step.href}>
+                  <Link
+                    href={step.href}
+                    className="flex items-center justify-between gap-3 py-3 text-sm hover:text-brand"
+                  >
+                    <span className="flex items-center gap-3">
+                      {step.done ? (
+                        <CheckCircle2 size={18} aria-hidden="true" className="text-success" />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="grid size-[18px] place-items-center text-xs font-semibold"
+                        >
+                          {index + 1}
+                        </span>
+                      )}
+                      {step.label}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{step.done ? 'Hecho' : 'Pendiente'}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </BentoCard>
+        ) : null}
         <BentoCard span="sm" compact>
           <Stat
             value={students.filter((s) => s.active).length}

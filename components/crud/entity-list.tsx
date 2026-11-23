@@ -16,6 +16,8 @@ export function EntityList<T>({
   singular,
   icon,
   emptyDescription,
+  total,
+  firstRunExtra,
   search,
   filters,
   filterValues,
@@ -37,6 +39,10 @@ export function EntityList<T>({
   singular: string
   icon: LucideIcon
   emptyDescription: string
+  /** How many exist before any search or filter. When it is 0 the screen invites to create the first one. */
+  total?: number
+  /** Extra actions for the first-run empty state, next to the create button (an import link, for example). */
+  firstRunExtra?: ReactNode
   search: { value: string; onChange: (value: string) => void; placeholder: string; label: string }
   filters: readonly FilterDef[]
   filterValues: Record<string, string>
@@ -57,6 +63,29 @@ export function EntityList<T>({
   /** Extra content rendered below the list. */
   children?: ReactNode
 }) {
+  const firstRun = total === 0
+  const empty = firstRun ? (
+    <EmptyState
+      icon={icon}
+      title={`Aún no hay ${title.toLowerCase()}`}
+      description={`${feminine ? 'Crea la primera' : 'Crea el primero'} para empezar.`}
+      action={
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button onClick={onCreate}>
+            <Plus size={16} aria-hidden="true" />
+            {feminine ? 'Nueva' : 'Nuevo'} {singular}
+          </Button>
+          {firstRunExtra}
+        </div>
+      }
+    />
+  ) : (
+    <EmptyState
+      icon={icon}
+      title={`${feminine ? 'Ninguna' : 'Ningún'} ${singular} coincide`}
+      description={emptyDescription}
+    />
+  )
   const allColumns: Column<T>[] = [
     ...columns,
     {
@@ -98,13 +127,7 @@ export function EntityList<T>({
       </div>
       {layout === 'cards' && renderCard ? (
         rows.length === 0 ? (
-          <Card>
-            <EmptyState
-              icon={icon}
-              title={`${feminine ? 'Ninguna' : 'Ningún'} ${singular} coincide`}
-              description={emptyDescription}
-            />
-          </Card>
+          <Card>{empty}</Card>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {rows.map((row) => (
@@ -119,19 +142,7 @@ export function EntityList<T>({
         )
       ) : (
         <Card>
-          <DataTable
-            columns={allColumns}
-            rows={rows}
-            rowKey={rowKey}
-            onRowClick={onRowClick}
-            empty={
-              <EmptyState
-                icon={icon}
-                title={`${feminine ? 'Ninguna' : 'Ningún'} ${singular} coincide`}
-                description={emptyDescription}
-              />
-            }
-          />
+          <DataTable columns={allColumns} rows={rows} rowKey={rowKey} onRowClick={onRowClick} empty={empty} />
         </Card>
       )}
       {children}

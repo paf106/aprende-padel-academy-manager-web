@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
+import { Button } from '@/components/ds/button'
 import { EntityList } from '@/components/crud/entity-list'
 import { Badge, ActiveBadge } from '@/components/ds/badge'
 import type { FilterDef } from '@/components/ds/filter-bar'
@@ -77,6 +78,12 @@ export function StudentsView() {
     <>
       <EntityList
         title="Alumnos"
+        total={students.length}
+        firstRunExtra={
+          <Button variant="secondary" onClick={() => router.push('/import')}>
+            Importar CSV
+          </Button>
+        }
         singular="alumno"
         icon={GraduationCap}
         emptyDescription="Prueba a quitar algún filtro o buscar por otro nombre."
