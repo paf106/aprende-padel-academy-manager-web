@@ -42,3 +42,17 @@ test.describe('on a phone', () => {
     await expect(more).toBeFocused()
   })
 })
+
+test.describe('on a phone: payments', () => {
+  test('an account can be charged without opening its details, and the title is not cut', async ({
+    page,
+  }) => {
+    await page.goto('/payments')
+    await expect(page.getByRole('button', { name: /^Cobrar / }).first()).toBeVisible()
+    const cut = await page
+      .locator('header p')
+      .first()
+      .evaluate((el) => el.scrollWidth > el.clientWidth)
+    expect(cut).toBe(false)
+  })
+})

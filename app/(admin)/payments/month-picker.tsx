@@ -10,6 +10,10 @@ import { useAppData } from '@/lib/data/provider'
 
 export const monthLabel = formatMonth
 
+const shortMonth = new Intl.DateTimeFormat('es-ES', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+/** "nov 2026": the picker is squeezed into the top bar on a phone, the full name is used in the page. */
+export const monthShortLabel = (month: string) => shortMonth.format(new Date(`${month}-01T00:00:00Z`))
+
 /** Months from the first class of the academy to the end of the season, so any month can be charged in advance or settled later. */
 export function useMonthOptions(currentMonth: string) {
   const { sessions, groups, seasonEnd } = useAppData()
@@ -52,7 +56,7 @@ export function MonthPicker({
         className="min-w-28 sm:min-w-44"
         value={month}
         onChange={onChange}
-        options={months.map((value) => ({ value, label: monthLabel(value) }))}
+        options={months.map((value) => ({ value, label: monthShortLabel(value) }))}
       />
       <Button
         size="icon-sm"

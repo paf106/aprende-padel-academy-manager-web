@@ -2,7 +2,7 @@
 
 import { formatDate } from '@/lib/core/format'
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useMemo, useRef, useState } from 'react'
 import { PaymentStatusBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { BentoCard, BentoGrid, Card, Stat } from '@/components/ds/card'
@@ -16,7 +16,7 @@ import { PaymentHistory } from './payment-history'
 import { monthLabel } from './month-picker'
 import { OverrideFormDrawer } from './rates/overrides-section'
 import { paymentMethodLabels } from '@/lib/core/labels'
-import { formatMoney } from '@/lib/core/money'
+import { centsToInput, formatMoney, inputToCents } from '@/lib/core/money'
 import { rememberInUrl } from '@/lib/core/url-state'
 import { paymentInputError } from '@/lib/payments/payment-input'
 import type { PaymentMethod } from '@/lib/core/types'
@@ -61,7 +61,7 @@ export function ChargesTab({
   initialStatus?: string
 }) {
   const toast = useToast()
-  const { billing, catalog, actions } = useAppData()
+  const { billing, catalog, actions, payments } = useAppData()
   const [query, setQueryState] = useState(initialQuery)
   const [status, setStatusState] = useState(initialStatus)
   const setQuery = (value: string) => {
@@ -92,10 +92,33 @@ export function ChargesTab({
     debt: charges.reduce((s, c) => s + c.debtCents, 0),
   }
   const payTarget = charges.find((c) => c.account.id === payFor)
+  const registering = useRef(false)
+  const startPayment = (charge: Charge) => {
+    setPayFor(charge.account.id)
+    setAmount(centsToInput(charge.balanceCents))
+    setMethod(billing.allowedPaymentMethods[0] ?? 'cash')
+  }
+  // The next account with something left to collect, in the order of the list, for "Registrar y siguiente".
+  const nextCharge = payTarget
+    ? rows
+        .slice(rows.findIndex((c) => c.account.id === payTarget.account.id) + 1)
+        .find((c) => c.balanceCents > 0)
+    : undefined
+  const sameDayPayment = payTarget
+    ? payments.find(
+        (p) =>
+          p.accountId === payTarget.account.id &&
+          p.month === month &&
+          p.paidOn === paidOn &&
+          !p.reversesId &&
+          p.amountCents === inputToCents(amount),
+      )
+    : undefined
 
-  const registerPayment = () => {
-    const cents = Math.round(Number(amount.replace(',', '.')) * 100)
-    if (!payTarget || !Number.isFinite(cents) || cents <= 0) {
+  const registerPayment = (andNext = false) => {
+    if (registering.current) return
+    const cents = inputToCents(amount)
+    if (!payTarget || cents === null || cents <= 0) {
       toast('Introduce un importe válido.', 'error')
       return
     }
@@ -109,9 +132,15 @@ export function ChargesTab({
       return
     }
     const surplus = Math.max(0, payTarget.paidCents + cents - payTarget.dueCents)
+    // A second tap on a phone must not enter the same payment twice: the ledger cannot be edited, only voided.
+    registering.current = true
+    setTimeout(() => {
+      registering.current = false
+    }, 800)
     actions.addPayment({ accountId: payTarget.account.id, month, amountCents: cents, method, paidOn })
-    setPayFor(null)
-    setAmount('')
+    if (andNext && nextCharge) startPayment(nextCharge)
+    else setPayFor(null)
+    if (!(andNext && nextCharge)) setAmount('')
     toast(
       surplus > 0
         ? `Pago registrado. ${formatMoney(surplus)} quedan como saldo a favor para el mes siguiente.`
@@ -199,6 +228,16 @@ export function ChargesTab({
                             {charge.members.length > 1 ? `${charge.members.length} miembros` : ''}
                           </span>
                         </button>
+                        {charge.balanceCents > 0 ? (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="mt-2 md:hidden"
+                            onClick={() => startPayment(charge)}
+                          >
+                            Cobrar {formatMoney(charge.balanceCents)}
+                          </Button>
+                        ) : null}
                       </td>
                       <td className="hidden px-4 py-3 text-right tabular-nums md:table-cell">
                         {formatMoney(charge.dueCents)}
@@ -230,15 +269,7 @@ export function ChargesTab({
                             Fijar precio
                           </Button>
                           {charge.balanceCents > 0 ? (
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => {
-                                setPayFor(charge.account.id)
-                                setAmount((charge.balanceCents / 100).toFixed(2))
-                                setMethod(billing.allowedPaymentMethods[0] ?? 'cash')
-                              }}
-                            >
+                            <Button size="sm" variant="secondary" onClick={() => startPayment(charge)}>
                               Registrar pago
                             </Button>
                           ) : null}
@@ -269,15 +300,7 @@ export function ChargesTab({
                                 Fijar precio
                               </Button>
                               {charge.balanceCents > 0 ? (
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  onClick={() => {
-                                    setPayFor(charge.account.id)
-                                    setAmount((charge.balanceCents / 100).toFixed(2))
-                                    setMethod(billing.allowedPaymentMethods[0] ?? 'cash')
-                                  }}
-                                >
+                                <Button size="sm" variant="secondary" onClick={() => startPayment(charge)}>
                                   Registrar pago
                                 </Button>
                               ) : null}
@@ -314,9 +337,14 @@ export function ChargesTab({
         footer={
           <>
             <Button variant="secondary" onClick={() => setPayFor(null)}>
-              Cancelar
+              Volver
             </Button>
-            <Button onClick={registerPayment}>Registrar pago</Button>
+            {nextCharge ? (
+              <Button variant="secondary" onClick={() => registerPayment(true)}>
+                Registrar y siguiente
+              </Button>
+            ) : null}
+            <Button onClick={() => registerPayment()}>Registrar pago</Button>
           </>
         }
       >
@@ -346,6 +374,12 @@ export function ChargesTab({
             <Label htmlFor="pay-date">Fecha</Label>
             <Input id="pay-date" type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
           </div>
+          {sameDayPayment ? (
+            <Notice tone="warning">
+              Ya hay un pago de {formatMoney(sameDayPayment.amountCents)} de esta cuenta con la misma fecha.
+              Si es otro, sigue; si no, cancela para no duplicarlo.
+            </Notice>
+          ) : null}
           <Notice>
             Los pagos son un registro inmutable: no se pueden editar ni borrar. Si te pasas, el excedente
             queda como saldo a favor.

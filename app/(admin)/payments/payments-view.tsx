@@ -12,8 +12,8 @@ import { FilterBar, type FilterDef } from '@/components/ds/filter-bar'
 import { PageContainer, PageToolbar } from '@/components/ds/page-header'
 import { Tabs, tabPanelProps } from '@/components/ds/tabs'
 import { useToast } from '@/components/ds/toast'
-import { formatHours, formatDate } from '@/lib/core/format'
-import { formatMoney } from '@/lib/core/money'
+import { formatHours, formatDate, plural } from '@/lib/core/format'
+import { centsToInput, formatMoney } from '@/lib/core/money'
 import { buildCharges, buildSettlements, chargesOfClub, groupProfitability } from '@/lib/data/billing'
 import { useAppData } from '@/lib/data/provider'
 import { ChargesTab } from './charges-tab'
@@ -29,8 +29,6 @@ const RatesTab = dynamic(() => import('./rates-tab').then((m) => m.RatesTab), {
 })
 
 export type PaymentsTab = 'charges' | 'teachers' | 'rates' | 'profitability'
-
-const euros = (cents: number) => (cents / 100).toFixed(2).replace('.', ',')
 
 function downloadCsv(name: string, rows: (string | number)[][]) {
   const csv = rows
@@ -86,6 +84,16 @@ export function PaymentsView({
     [demo, monthStart, allCharges, club],
   )
 
+  const chooseTab = (next: PaymentsTab) => {
+    setTab(next)
+    rememberInUrl('view', next === 'charges' ? '' : next)
+  }
+  const unpaidAccounts = charges.filter((c) => c.balanceCents > 0).length
+  const pendingSettlements = settlements.filter(
+    (s) =>
+      s.totalCents > 0 &&
+      !demo.teacherSettlements.some((r) => r.teacherId === s.teacherId && r.month === month),
+  ).length
   const chooseMonth = (next: string) => {
     setMonth(next)
     rememberInUrl('month', next)
@@ -116,16 +124,16 @@ export function PaymentsView({
     if (tab === 'teachers') {
       downloadCsv(`liquidaciones-${month}.csv`, [
         ['Profesor', 'Clases', 'Horas', 'Total'],
-        ...settlements.map((s) => [s.name, s.sessions, formatHours(s.hours), euros(s.totalCents)]),
+        ...settlements.map((s) => [s.name, s.sessions, formatHours(s.hours), centsToInput(s.totalCents)]),
       ])
     } else {
       downloadCsv(`cobros-${month}.csv`, [
         ['Cuenta', 'A cobrar', 'Pagado', 'Pendiente', 'Estado'],
         ...charges.map((c) => [
           c.account.name,
-          euros(c.dueCents),
-          euros(c.paidCents),
-          euros(c.balanceCents),
+          centsToInput(c.dueCents),
+          centsToInput(c.paidCents),
+          centsToInput(c.balanceCents),
           paymentLabel[c.status],
         ]),
       ])
@@ -140,7 +148,12 @@ export function PaymentsView({
           <>
             <MonthPicker month={month} currentMonth={today.slice(0, 7)} onChange={chooseMonth} />
             {tab === 'charges' || tab === 'teachers' ? (
-              <Button variant="secondary" onClick={exportCsv} aria-label="Exportar CSV">
+              <Button
+                variant="secondary"
+                onClick={exportCsv}
+                aria-label="Exportar CSV"
+                className="max-sm:hidden"
+              >
                 <Download size={16} aria-hidden="true" />
                 <span className="hidden sm:inline">Exportar CSV</span>
               </Button>
@@ -152,10 +165,7 @@ export function PaymentsView({
           label="Sección"
           panelId="payments-panel"
           value={tab}
-          onChange={(v) => {
-            setTab(v as PaymentsTab)
-            rememberInUrl('view', v === 'charges' ? '' : v)
-          }}
+          onChange={(v) => chooseTab(v as PaymentsTab)}
           tabs={[
             { value: 'charges', label: 'Cobros' },
             { value: 'teachers', label: 'Liquidaciones' },
@@ -165,6 +175,30 @@ export function PaymentsView({
         />
       </PageToolbar>
 
+      {tab === 'charges' || tab === 'teachers' ? (
+        <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">Cierre de {monthLabel(month)}:</span>
+          <button
+            type="button"
+            onClick={() => chooseTab('charges')}
+            className="cursor-pointer underline-offset-2 hover:underline"
+          >
+            {unpaidAccounts === 0
+              ? 'todos los cobros al día'
+              : plural(unpaidAccounts, 'cuenta por cobrar', 'cuentas por cobrar')}
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => chooseTab('teachers')}
+            className="cursor-pointer underline-offset-2 hover:underline"
+          >
+            {pendingSettlements === 0
+              ? 'liquidaciones al día'
+              : plural(pendingSettlements, 'liquidación por pagar', 'liquidaciones por pagar')}
+          </button>
+        </p>
+      ) : null}
       <div {...tabPanelProps('payments-panel', tab)} className="flex flex-col gap-5">
         {tab === 'charges' ? (
           <ChargesTab

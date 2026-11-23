@@ -27,8 +27,8 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 - [x] B2. El toast admite una acción "Deshacer" (baja de alumno, profesor sustituto, "Todos asistieron")
 - [x] B3. Las filas de "Hoy" enlazan a la clase; el calendario lee `?date=&session=&view=` de la URL
 - [x] B4. Pagos: pestaña, búsqueda y estado en la URL; calendario recuerda fecha, vista y filtros
-- [ ] B5. Cobros en móvil: botón "Cobrar" visible, importe con coma, botón que se desactiva al guardar
-- [ ] B6. Resumen de cierre de mes en Pagos y "Registrar y siguiente"
+- [x] B5. Cobros en móvil: botón "Cobrar" visible, importe con coma, botón que se desactiva al guardar
+- [x] B6. Resumen de cierre de mes en Pagos y "Registrar y siguiente"
 - [ ] B7. Las tarjetas del Resumen enlazan a su origen; el margen se explica y no asusta con el mes sin cobrar
 - [ ] B8. Ficha del alumno con enlace al cobro e historial de pagos
 - [ ] B9. Terminología unificada (Asiste / No asiste, deuda)
