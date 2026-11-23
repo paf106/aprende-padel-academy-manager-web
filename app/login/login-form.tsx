@@ -1,6 +1,7 @@
 'use client'
 
-import { useActionState, useEffect, useRef } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 import { login } from '@/app/login/actions'
 import { Button } from '@/components/ds/button'
 import { Card } from '@/components/ds/card'
@@ -10,6 +11,7 @@ import { Input, Label } from '@/components/ds/input'
 export function LoginForm({ unauthorized = false }: { unauthorized?: boolean }) {
   const [error, action, pending] = useActionState(login, null)
   const emailRef = useRef<HTMLInputElement>(null)
+  const [showPassword, setShowPassword] = useState(false)
   useEffect(() => {
     if (error) emailRef.current?.focus()
   }, [error])
@@ -50,15 +52,27 @@ export function LoginForm({ unauthorized = false }: { unauthorized?: boolean }) 
         </div>
         <div>
           <Label htmlFor="password">Contraseña</Label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? 'login-error' : undefined}
-            required
-          />
+          <div className="relative">
+            <Input
+              id="password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? 'login-error' : undefined}
+              className="pr-12"
+              required
+            />
+            <button
+              type="button"
+              aria-pressed={showPassword}
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              onClick={() => setShowPassword((value) => !value)}
+              className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted"
+            >
+              {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+            </button>
+          </div>
         </div>
         {error ? (
           <div id="login-error">

@@ -10,7 +10,7 @@ setup('sign in as an admin', async ({ page }) => {
   )
   await page.goto('/login')
   await page.getByLabel('Email').fill(email!)
-  await page.getByLabel('Contraseña').fill(password!)
+  await page.getByLabel('Contraseña', { exact: true }).fill(password!)
   await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Resumen' })).toBeAttached()
   await page.context().storageState({ path: 'e2e/.auth/admin.json' })
