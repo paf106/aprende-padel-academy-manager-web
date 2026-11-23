@@ -15,7 +15,10 @@ import { buildSettlements } from '@/lib/data/billing'
 import { teacherName, type Club, type Teacher } from '@/lib/data/types'
 import { teacherUsage } from '@/lib/data/mutations'
 import { useAppData } from '@/lib/data/provider'
-import { TeacherFormDrawer } from './teacher-form-drawer'
+import dynamic from 'next/dynamic'
+
+// Opened on a click: its code is downloaded then, not with every visit to the page.
+const TeacherFormDrawer = dynamic(() => import('./teacher-form-drawer').then((m) => m.TeacherFormDrawer))
 
 const defaultFilters = { club: '', state: 'active' }
 

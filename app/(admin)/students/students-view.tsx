@@ -16,7 +16,10 @@ import { studentCategories, studentLevels } from '@/lib/core/types'
 import { fullName, type Club, type Student } from '@/lib/data/types'
 import { studentUsage } from '@/lib/data/mutations'
 import { useAppData } from '@/lib/data/provider'
-import { StudentFormDrawer } from './student-form-drawer'
+import dynamic from 'next/dynamic'
+
+// Opened on a click: its code is downloaded then, not with every visit to the page.
+const StudentFormDrawer = dynamic(() => import('./student-form-drawer').then((m) => m.StudentFormDrawer))
 
 const defaultFilters = { club: '', level: '', category: '', state: 'active' }
 

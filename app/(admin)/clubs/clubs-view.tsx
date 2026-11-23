@@ -18,7 +18,10 @@ import type { ClubColor } from '@/lib/classes/club-schema'
 import { cn } from '@/lib/core/cn'
 import type { Club } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
-import { ClubFormDrawer } from './club-form-drawer'
+import dynamic from 'next/dynamic'
+
+// Opened on a click: its code is downloaded then, not with every visit to the page.
+const ClubFormDrawer = dynamic(() => import('./club-form-drawer').then((m) => m.ClubFormDrawer))
 
 const defaultFilters = { state: 'active' }
 const filters: FilterDef[] = [

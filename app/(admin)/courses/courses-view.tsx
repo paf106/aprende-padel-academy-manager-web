@@ -13,8 +13,11 @@ import { courseDeletionBlockers } from '@/lib/classes/course-schema'
 import { categoryLabels } from '@/lib/core/labels'
 import { teacherName, type Club, type Course, type Teacher } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
-import { WEEKDAY_OPTIONS } from '../groups/group-form-drawer'
-import { CourseFormDrawer } from './course-form-drawer'
+import { WEEKDAY_OPTIONS } from '@/lib/classes/weekdays'
+import dynamic from 'next/dynamic'
+
+// Opened on a click: its code is downloaded then, not with every visit to the page.
+const CourseFormDrawer = dynamic(() => import('./course-form-drawer').then((m) => m.CourseFormDrawer))
 
 const defaultFilters = { club: '', teacher: '', state: 'active' }
 

@@ -18,7 +18,10 @@ import { buildCharges } from '@/lib/data/billing'
 import { fullName } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import { ageOn } from '@/lib/payments/pricing'
-import { StudentFormDrawer } from '../student-form-drawer'
+import dynamic from 'next/dynamic'
+
+// Opened on a click: its code is downloaded then, not with every visit to the page.
+const StudentFormDrawer = dynamic(() => import('../student-form-drawer').then((m) => m.StudentFormDrawer))
 
 const DAYS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 

@@ -21,7 +21,7 @@ import { validate } from '@/lib/core/validation'
 import { fullName, teacherName, type Course } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import { priceCourseEnrollment } from '@/lib/payments/courses'
-import { WEEKDAY_OPTIONS } from '../groups/group-form-drawer'
+import { WEEKDAY_OPTIONS } from '@/lib/classes/weekdays'
 import { Notice } from '@/components/ds/notice'
 
 const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>) =>

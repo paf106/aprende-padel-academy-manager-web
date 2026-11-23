@@ -15,7 +15,10 @@ import { formatMoney } from '@/lib/core/money'
 import { buildSettlements } from '@/lib/data/billing'
 import { teacherName } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
-import { TeacherFormDrawer } from '../teacher-form-drawer'
+import dynamic from 'next/dynamic'
+
+// Opened on a click: its code is downloaded then, not with every visit to the page.
+const TeacherFormDrawer = dynamic(() => import('../teacher-form-drawer').then((m) => m.TeacherFormDrawer))
 
 const DAYS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 

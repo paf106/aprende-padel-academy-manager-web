@@ -32,8 +32,6 @@ import { PageContainer, PageToolbar } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
 import type { SessionInput } from '@/lib/classes/session-schema'
 import { useAppData } from '@/lib/data/provider'
-import { CancelSessionDrawer } from './cancel-session-drawer'
-import { SessionFormDrawer } from './session-form-drawer'
 import { SessionNote } from './session-note'
 import { countSessionNotes } from '@/lib/db/notes'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
@@ -41,6 +39,13 @@ import { formatMoney } from '@/lib/core/money'
 import { fullName, teacherName, type Session } from '@/lib/data/types'
 import { dropInPrice } from '@/lib/payments/extras'
 import { Notice } from '@/components/ds/notice'
+import dynamic from 'next/dynamic'
+
+// Opened on a click: its code is downloaded then, not with every visit to the page.
+const CancelSessionDrawer = dynamic(() =>
+  import('./cancel-session-drawer').then((m) => m.CancelSessionDrawer),
+)
+const SessionFormDrawer = dynamic(() => import('./session-form-drawer').then((m) => m.SessionFormDrawer))
 
 type Attendance = AttendanceStatus
 type SessionState = Session & {

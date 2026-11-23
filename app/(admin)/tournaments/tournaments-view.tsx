@@ -20,7 +20,12 @@ import {
   tournamentKinds,
   type TournamentWithEntries,
 } from '@/lib/tournaments/types'
-import { TournamentFormDrawer } from './tournament-form-drawer'
+import dynamic from 'next/dynamic'
+
+// Opened on a click: its code is downloaded then, not with every visit to the page.
+const TournamentFormDrawer = dynamic(() =>
+  import('./tournament-form-drawer').then((m) => m.TournamentFormDrawer),
+)
 
 type Clock = { date: string; time: string }
 

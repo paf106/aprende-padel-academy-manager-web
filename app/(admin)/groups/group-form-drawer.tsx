@@ -14,13 +14,8 @@ import { validate } from '@/lib/core/validation'
 import { fullName, teacherName, type Group } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import { Notice } from '@/components/ds/notice'
+import { WEEKDAY_OPTIONS } from '@/lib/classes/weekdays'
 
-export const WEEKDAY_OPTIONS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map(
-  (label, index) => ({
-    value: String(index + 1),
-    label,
-  }),
-)
 const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>) =>
   values.map((value) => ({ value, label: labels[value] }))
 

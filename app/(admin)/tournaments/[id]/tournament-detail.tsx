@@ -32,9 +32,16 @@ import {
   type TournamentWithEntries,
 } from '@/lib/tournaments/types'
 import { formatDate } from '@/lib/core/format'
-import { AddParticipantDrawer } from './add-participant-drawer'
-import { TournamentFormDrawer } from '../tournament-form-drawer'
 import { dateRange, tournamentState } from '../tournaments-view'
+import dynamic from 'next/dynamic'
+
+// Opened on a click: its code is downloaded then, not with every visit to the page.
+const AddParticipantDrawer = dynamic(() =>
+  import('./add-participant-drawer').then((m) => m.AddParticipantDrawer),
+)
+const TournamentFormDrawer = dynamic(() =>
+  import('../tournament-form-drawer').then((m) => m.TournamentFormDrawer),
+)
 
 type Clock = { date: string; time: string }
 type Removal = { kind: 'entry' | 'player'; id: string; title: string }

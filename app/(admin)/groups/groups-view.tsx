@@ -15,7 +15,11 @@ import { studentCategories, studentLevels } from '@/lib/core/types'
 import type { Club, Group, Teacher } from '@/lib/data/types'
 import { teacherName } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
-import { GroupFormDrawer, WEEKDAY_OPTIONS } from './group-form-drawer'
+import { WEEKDAY_OPTIONS } from '@/lib/classes/weekdays'
+import dynamic from 'next/dynamic'
+
+// Opened on a click: its code is downloaded then, not with every visit to the page.
+const GroupFormDrawer = dynamic(() => import('./group-form-drawer').then((m) => m.GroupFormDrawer))
 
 const defaultFilters = { club: '', teacher: '', category: '', level: '', state: 'active' }
 

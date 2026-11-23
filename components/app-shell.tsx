@@ -23,7 +23,8 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { getModuleRoutes, type ModuleId } from '@/lib/modules'
 import { cn } from '@/lib/core/cn'
-import { CommandPalette, type CommandItem } from '@/components/ds/command-palette'
+import dynamic from 'next/dynamic'
+import type { CommandItem } from '@/components/ds/command-palette'
 import { ThemeToggle } from '@/components/ds/theme-toggle'
 import { TopbarSlotContext } from '@/components/ds/topbar-actions'
 import { LogoutButton } from '@/components/logout-button'
@@ -41,6 +42,9 @@ const icons: Record<string, LucideIcon> = {
   '/import': FileUp,
   '/settings': Settings,
 }
+
+// Opened with Ctrl+K or from the phone menu: loaded in the background after the page is usable.
+const CommandPalette = dynamic(() => import('@/components/ds/command-palette').then((m) => m.CommandPalette))
 
 const COLLAPSE_KEY = 'sidebar-collapsed'
 const subscribeStorage = (cb: () => void) => {

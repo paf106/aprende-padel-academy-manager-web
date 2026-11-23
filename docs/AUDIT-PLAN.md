@@ -44,7 +44,7 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 - [x] C4. Búsquedas con `useDeferredValue`
 - [x] C5. `content-visibility` en filas y tarjetas largas
 - [x] C6. Calendario: columnas de día memoizadas y posiciones calculadas una vez
-- [ ] C7. Formularios y paleta de comandos cargados bajo demanda
+- [x] C7. Formularios y paleta de comandos cargados bajo demanda
 - [ ] C8. Barra lateral: colapso por CSS desde el script de arranque (sin salto al cargar)
 - [ ] C9. Imágenes con dimensiones y carga diferida; `transition-all` fuera
 - [ ] C10. Lecturas de notas sin acciones de servidor en cola
