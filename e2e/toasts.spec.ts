@@ -31,3 +31,20 @@ test.describe('undo', () => {
     await expect(page.getByRole('row').filter({ hasText: name })).toContainText('Activo')
   })
 })
+
+test.describe('session', () => {
+  test('an expired session says so and offers to sign in again', async ({ page, context }) => {
+    await page.goto('/students')
+    const row = page.getByRole('row').filter({ hasText: 'Activo' }).nth(1)
+    await row.getByRole('button', { name: /Acciones de alumno/ }).click()
+    await context.clearCookies()
+    await page.getByRole('menuitem', { name: 'Dar de baja' }).click()
+    const toast = page
+      .getByRole('alert')
+      .filter({ has: page.getByRole('button', { name: 'Entrar de nuevo' }) })
+    await expect(toast).toContainText(/sesión|conexión/)
+    await expect(toast.getByRole('button', { name: 'Entrar de nuevo' })).toBeVisible()
+    await toast.getByRole('button', { name: 'Entrar de nuevo' }).click()
+    await expect(page).toHaveURL(/\/login/)
+  })
+})

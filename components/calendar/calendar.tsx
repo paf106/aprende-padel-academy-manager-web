@@ -374,6 +374,13 @@ function TimeGrid({
             return (
               <div
                 key={day}
+                role="group"
+                aria-label={formatter({
+                  timeZone: 'UTC',
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                }).format(new Date(`${day}T00:00:00Z`))}
                 className={cn('relative border-l border-border', onSlotSelect && 'cursor-cell')}
                 onPointerDown={(event) => {
                   if (!onSlotSelect || event.button !== 0 || event.target !== event.currentTarget) return

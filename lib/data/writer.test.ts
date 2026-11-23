@@ -65,7 +65,7 @@ describe('Writer', () => {
     const student = base.students[0]
     writer.apply(base, (s) => mutations.setStudentActive(s, student.id, !student.active), h)
     await flush()
-    expect(h.onError).toHaveBeenCalledWith('No se pudo guardar: boom')
+    expect(h.onError).toHaveBeenCalledWith('No se pudo guardar: boom', undefined)
     expect(h.onIdle).toHaveBeenCalledTimes(1)
   })
 
@@ -79,5 +79,18 @@ describe('Writer', () => {
     await flush()
     expect(h.onError).toHaveBeenCalledWith(expect.stringContaining('conexión'))
     expect(h.onIdle).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Writer with an expired session', () => {
+  it('tells the screen the session ended', async () => {
+    persistChanges.mockResolvedValue({ ok: false, error: 'Tu sesión ha caducado.', expired: true })
+    const base = makeAppData()
+    const writer = new Writer(base)
+    const h = hooks()
+    const student = base.students[0]
+    writer.apply(base, (s) => mutations.setStudentActive(s, student.id, !student.active), h)
+    await flush()
+    expect(h.onError).toHaveBeenCalledWith('No se pudo guardar: Tu sesión ha caducado.', true)
   })
 })

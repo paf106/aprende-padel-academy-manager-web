@@ -18,8 +18,8 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 - [x] A8. "Saltar al contenido" con destino en todas las páginas (404, error, plataforma)
 - [x] A9. `autocomplete`, `inputMode` y `spellCheck` correctos en formularios
 - [x] A10. Bloqueo del scroll de fondo con un diálogo abierto
-- [ ] A11. Calendario: eventos agrupados por día y vía de teclado para crear una clase
-- [ ] A12. Sesión caducada: aviso claro en lugar de fallo silencioso; éxito solo tras confirmar el guardado
+- [x] A11. Calendario: eventos agrupados por día y vía de teclado para crear una clase
+- [x] A12. Sesión caducada: aviso claro en lugar de fallo silencioso; éxito solo tras confirmar el guardado
 
 ## Fase B. Fallos de UX
 

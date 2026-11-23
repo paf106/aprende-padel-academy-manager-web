@@ -25,7 +25,7 @@ export class Writer {
   apply(
     initialData: AppData,
     change: (current: AppData) => AppData,
-    hooks: { onError: (message: string) => void; onIdle: () => void },
+    hooks: { onError: (message: string, expired?: boolean) => void; onIdle: () => void },
   ): Local | null {
     const current = this.latest.base === initialData ? this.latest.data : initialData
     const next = change(current)
@@ -39,7 +39,7 @@ export class Writer {
         const result = await persistChanges(changes)
         if (!result.ok) {
           this.needsRefresh = true
-          hooks.onError(`No se pudo guardar: ${result.error}`)
+          hooks.onError(`No se pudo guardar: ${result.error}`, result.expired)
         } else if (changes.upserts['payments.payments']) {
           // Payments carry who entered them, which only the database knows.
           this.needsRefresh = true
@@ -69,7 +69,12 @@ function useAppDataValue(initialData: AppData) {
 
   const actions = useMemo(() => {
     const hooks = {
-      onError: (message: string) => toast(message, 'error'),
+      onError: (message: string, expired?: boolean) =>
+        toast(
+          message,
+          'error',
+          expired ? { label: 'Entrar de nuevo', onClick: () => window.location.assign('/login') } : undefined,
+        ),
       onIdle: () => router.refresh(),
     }
     return Object.fromEntries(

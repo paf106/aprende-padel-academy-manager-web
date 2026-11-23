@@ -65,7 +65,12 @@ export async function proxy(request: NextRequest) {
   if (isLogin) {
     return claims && !error && allowed ? NextResponse.redirect(new URL('/', request.url)) : response
   }
-  if (error || !claims) return redirectToLogin(request, response)
+  if (error || !claims) {
+    // A server action fired after the session ended must answer "session expired" to the screen that is waiting for it
+    // (every action checks the admin itself), not redirect the whole page and throw away what was just typed.
+    if (request.headers.has('next-action')) return response
+    return redirectToLogin(request, response)
+  }
   if (!allowed) {
     await supabase.auth.signOut()
     return redirectToLogin(request, response, 'unauthorized', true)

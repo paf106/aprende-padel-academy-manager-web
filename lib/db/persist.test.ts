@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const rpc = vi.fn()
-vi.mock('@/lib/auth', () => ({
-  requireAdmin: async () => ({ app_metadata: { role: 'admin', organization_id: 'org' } }),
-}))
+let claims: { app_metadata: Record<string, unknown> } | null = null
+vi.mock('@/lib/auth', () => ({ getCurrentClaims: async () => claims }))
 vi.mock('@/lib/supabase/server', () => ({ getSupabaseServer: async () => ({ rpc }) }))
 const { persistChanges } = await import('./persist')
 
@@ -12,9 +11,19 @@ const invalid = { ok: false, error: 'Los cambios no son válidos.' }
 
 beforeEach(() => {
   rpc.mockReset()
+  claims = { app_metadata: { role: 'admin', organization_id: 'org' } }
 })
 
 describe('persistChanges', () => {
+  it('says the session ended instead of redirecting, so the screen keeps what was typed', async () => {
+    claims = null
+    const result = await persistChanges({ deletes: {}, upserts: { 'core.clubs': [{ id: ID }] } })
+    expect(result).toMatchObject({ ok: false, expired: true })
+    claims = { app_metadata: { role: 'teacher', organization_id: 'org' } }
+    expect(await persistChanges({ deletes: {}, upserts: {} })).toMatchObject({ expired: true })
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
   it('refuses a payload that is not a set of row lists', async () => {
     expect(await persistChanges('x' as never)).toEqual(invalid)
     expect(await persistChanges({ deletes: {}, upserts: { 'core.clubs': 'no' } } as never)).toEqual(invalid)

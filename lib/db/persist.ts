@@ -1,7 +1,7 @@
 'use server'
 
 import { z } from 'zod'
-import { requireAdmin } from '@/lib/auth'
+import { getCurrentClaims } from '@/lib/auth'
 import { TABLES, tableName, type Changes, type Row } from '@/lib/db/mapping'
 import { buildSteps } from '@/lib/db/steps'
 import { getSupabaseServer } from '@/lib/supabase/server'
@@ -14,7 +14,8 @@ const changesSchema = z.object({
   upserts: z.record(z.string(), z.array(rowSchema).max(MAX_ROWS)),
 })
 
-export type PersistResult = { ok: true } | { ok: false; error: string }
+/** `expired`: the session ended; the browser keeps what the person typed and offers to sign in again. */
+export type PersistResult = { ok: true } | { ok: false; error: string; expired?: true }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -43,7 +44,10 @@ function friendlyError(code: string | undefined) {
  * signed-in user, so row level security decides what is allowed, and organization_id always comes from the session.
  */
 export async function persistChanges(input: Changes): Promise<PersistResult> {
-  const claims = await requireAdmin()
+  const claims = await getCurrentClaims()
+  if (claims?.app_metadata?.role !== 'admin') {
+    return { ok: false, error: 'Tu sesión ha caducado.', expired: true }
+  }
   const shape = changesSchema.safeParse(input)
   if (!shape.success) return { ok: false, error: 'Los cambios no son válidos.' }
   const changes = shape.data as Changes
