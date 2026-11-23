@@ -18,6 +18,7 @@ import { buildCharges, buildSettlements, chargesOfClub, groupProfitability } fro
 import { useAppData } from '@/lib/data/provider'
 import { ChargesTab } from './charges-tab'
 import { safeCsvCell } from '@/lib/core/csv'
+import { rememberInUrl } from '@/lib/core/url-state'
 import { MonthPicker, monthLabel } from './month-picker'
 import dynamic from 'next/dynamic'
 import { Skeleton } from '@/components/ds/skeleton'
@@ -48,11 +49,15 @@ export function PaymentsView({
   initialMonth,
   initialClub,
   initialTab,
+  initialQuery,
+  initialStatus,
 }: {
   today: string
   initialMonth: string
   initialClub: string
   initialTab: PaymentsTab
+  initialQuery: string
+  initialStatus: string
 }) {
   const toast = useToast()
   const demo = useAppData()
@@ -81,12 +86,6 @@ export function PaymentsView({
     [demo, monthStart, allCharges, club],
   )
 
-  const rememberInUrl = (key: string, value: string) => {
-    const url = new URL(window.location.href)
-    if (value) url.searchParams.set(key, value)
-    else url.searchParams.delete(key)
-    window.history.replaceState(null, '', url)
-  }
   const chooseMonth = (next: string) => {
     setMonth(next)
     rememberInUrl('month', next)
@@ -153,7 +152,10 @@ export function PaymentsView({
           label="Sección"
           panelId="payments-panel"
           value={tab}
-          onChange={(v) => setTab(v as PaymentsTab)}
+          onChange={(v) => {
+            setTab(v as PaymentsTab)
+            rememberInUrl('view', v === 'charges' ? '' : v)
+          }}
           tabs={[
             { value: 'charges', label: 'Cobros' },
             { value: 'teachers', label: 'Liquidaciones' },
@@ -172,6 +174,8 @@ export function PaymentsView({
             clubFilter={clubFilter}
             club={club}
             onClubChange={chooseClub}
+            initialQuery={initialQuery}
+            initialStatus={initialStatus}
           />
         ) : null}
 

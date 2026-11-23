@@ -25,8 +25,8 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 
 - [x] B1. Estados vacíos de primera vez con botones de crear e importar; lista de primeros pasos en el Resumen
 - [x] B2. El toast admite una acción "Deshacer" (baja de alumno, profesor sustituto, "Todos asistieron")
-- [ ] B3. Las filas de "Hoy" enlazan a la clase; el calendario lee `?date=&session=&view=` de la URL
-- [ ] B4. Pagos: pestaña, búsqueda y estado en la URL; calendario recuerda fecha, vista y filtros
+- [x] B3. Las filas de "Hoy" enlazan a la clase; el calendario lee `?date=&session=&view=` de la URL
+- [x] B4. Pagos: pestaña, búsqueda y estado en la URL; calendario recuerda fecha, vista y filtros
 - [ ] B5. Cobros en móvil: botón "Cobrar" visible, importe con coma, botón que se desactiva al guardar
 - [ ] B6. Resumen de cierre de mes en Pagos y "Registrar y siguiente"
 - [ ] B7. Las tarjetas del Resumen enlazan a su origen; el margen se explica y no asusta con el mes sin cobrar
@@ -34,7 +34,7 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 - [ ] B9. Terminología unificada (Asiste / No asiste, deuda)
 - [ ] B10. Login: ver contraseña; títulos y selector de mes que no se cortan en móvil; etiquetas de 12px o más
 - [ ] B11. Importación: tildes y mayúsculas tolerantes, duplicados avisados, descarga de errores
-- [ ] B12. Día sin clases en el calendario muestra un mensaje
+- [x] B12. Día sin clases en el calendario muestra un mensaje
 
 ## Fase C. Rendimiento
 

@@ -17,6 +17,7 @@ import { monthLabel } from './month-picker'
 import { OverrideFormDrawer } from './rates/overrides-section'
 import { paymentMethodLabels } from '@/lib/core/labels'
 import { formatMoney } from '@/lib/core/money'
+import { rememberInUrl } from '@/lib/core/url-state'
 import { paymentInputError } from '@/lib/payments/payment-input'
 import type { PaymentMethod } from '@/lib/core/types'
 import type { Charge } from '@/lib/data/billing'
@@ -47,6 +48,8 @@ export function ChargesTab({
   clubFilter,
   club,
   onClubChange,
+  initialQuery = '',
+  initialStatus = '',
 }: {
   month: string
   today: string
@@ -54,11 +57,21 @@ export function ChargesTab({
   clubFilter: FilterDef
   club: string
   onClubChange: (clubId: string) => void
+  initialQuery?: string
+  initialStatus?: string
 }) {
   const toast = useToast()
   const { billing, catalog, actions } = useAppData()
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState('')
+  const [query, setQueryState] = useState(initialQuery)
+  const [status, setStatusState] = useState(initialStatus)
+  const setQuery = (value: string) => {
+    setQueryState(value)
+    rememberInUrl('q', value)
+  }
+  const setStatus = (value: string) => {
+    setStatusState(value)
+    rememberInUrl('status', value)
+  }
   const [open, setOpen] = useState<string | null>(null)
   const [payFor, setPayFor] = useState<string | null>(null)
   const [amount, setAmount] = useState('')

@@ -132,7 +132,7 @@ export function DashboardView({ today }: { today: string }) {
           span="xl"
           title="Hoy"
           action={
-            <Link href="/classes" className="text-xs font-medium text-brand">
+            <Link href={`/classes?view=day`} className="text-xs font-medium text-brand">
               Pasar asistencia
             </Link>
           }
@@ -142,13 +142,18 @@ export function DashboardView({ today }: { today: string }) {
           ) : (
             <ul className="divide-y divide-border">
               {todays.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <span className="min-w-0 truncate">
-                    <span className="font-medium tabular-nums">{s.start}</span>{' '}
-                    {s.kind === 'private' ? 'Clase particular' : (groupById(s.groupId)?.name ?? 'Clase')}{' '}
-                    <span className="text-xs text-muted-foreground">· {teacherLabel(s.teacherId)}</span>
-                  </span>
-                  <ClassStatusBadge status={s.status} />
+                <li key={s.id}>
+                  <Link
+                    href={`/classes?view=day&date=${s.date}&session=${s.id}`}
+                    className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-brand"
+                  >
+                    <span className="min-w-0 truncate">
+                      <span className="font-medium tabular-nums">{s.start}</span>{' '}
+                      {s.kind === 'private' ? 'Clase particular' : (groupById(s.groupId)?.name ?? 'Clase')}{' '}
+                      <span className="text-xs text-muted-foreground">· {teacherLabel(s.teacherId)}</span>
+                    </span>
+                    <ClassStatusBadge status={s.status} />
+                  </Link>
                 </li>
               ))}
             </ul>

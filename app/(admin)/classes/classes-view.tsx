@@ -69,7 +69,17 @@ const subscribePhone = (notify: () => void) => {
 }
 const readPhone = () => window.matchMedia(phoneQuery).matches
 
-export function ClassesView({ today }: { today: string }) {
+export type ClassesInitial = {
+  date?: string
+  view?: CalendarView
+  session?: string
+  club: string
+  teacher: string
+  status: string
+  category: string
+}
+
+export function ClassesView({ today, initial }: { today: string; initial?: ClassesInitial }) {
   const toast = useToast()
   const {
     teachers,
@@ -98,13 +108,18 @@ export function ClassesView({ today }: { today: string }) {
       })),
     [storedSessions],
   )
-  const [date, setDate] = useState(today)
-  const [chosenView, setView] = useState<CalendarView | null>(null)
+  const [date, setDate] = useState(initial?.date ?? today)
+  const [chosenView, setView] = useState<CalendarView | null>(initial?.view ?? null)
   const isPhone = useSyncExternalStore(subscribePhone, readPhone, () => false)
   const view: CalendarView = chosenView ?? (isPhone ? 'day' : 'week')
-  const [filterValues, setFilterValues] = useState(defaultFilters)
+  const [filterValues, setFilterValues] = useState({
+    club: initial?.club ?? '',
+    teacher: initial?.teacher ?? '',
+    status: initial?.status ?? '',
+    category: initial?.category ?? '',
+  })
   const { club, teacher, status, category } = filterValues
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(initial?.session ?? null)
   const [massOpen, setMassOpen] = useState(false)
   const [noteDirty, setNoteDirty] = useState(false)
   const [askDiscard, setAskDiscard] = useState(false)
@@ -121,6 +136,21 @@ export function ClassesView({ today }: { today: string }) {
   const [massDate, setMassDate] = useState(today)
   const [newSlot, setNewSlot] = useState<{ date: string; start: string; duration: 60 | 90 } | null>(null)
   const [draft, setDraft] = useState<CalendarDraft | null>(null)
+
+  // Date, view, filters and the open class live in the address, so a reload or a shared link brings you back here.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const set = (key: string, value: string | null) =>
+      value ? url.searchParams.set(key, value) : url.searchParams.delete(key)
+    set('date', date === today ? null : date)
+    set('view', chosenView)
+    set('club', club)
+    set('teacher', teacher)
+    set('status', status)
+    set('category', category)
+    set('session', selectedId)
+    window.history.replaceState(null, '', url)
+  }, [date, today, chosenView, club, teacher, status, category, selectedId])
 
   const filtered = useMemo(
     () =>
@@ -323,6 +353,12 @@ export function ClassesView({ today }: { today: string }) {
           onClear={() => setFilterValues(defaultFilters)}
         />
       </PageToolbar>
+      {view === 'day' && !events.some((e) => e.startsAt.startsWith(date)) ? (
+        <Notice live>
+          No hay clases el {formatDate(date)}
+          {club || teacher || status || category ? ' con estos filtros' : ''}.
+        </Notice>
+      ) : null}
       <Calendar
         events={events}
         date={date}
