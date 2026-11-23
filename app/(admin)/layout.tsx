@@ -44,7 +44,10 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
     )
   }
   return (
-    <AppDataProvider initialData={loaded.data}>
+    <AppDataProvider
+      initialData={loaded.data}
+      authorEmail={typeof claims.email === 'string' ? claims.email : undefined}
+    >
       <AppShell enabled={enabled} searchItems={[]}>
         {children}
       </AppShell>

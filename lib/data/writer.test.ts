@@ -94,3 +94,27 @@ describe('Writer with an expired session', () => {
     expect(h.onError).toHaveBeenCalledWith('No se pudo guardar: Tu sesión ha caducado.', true)
   })
 })
+
+describe('Writer after a payment', () => {
+  it('does not ask for a reload when the save worked', async () => {
+    persistChanges.mockResolvedValue({ ok: true })
+    const base = makeAppData()
+    const writer = new Writer(base, 'admin@academia.es')
+    const h = hooks()
+    const local = writer.apply(
+      base,
+      (s) =>
+        mutations.addPayment(s, {
+          accountId: s.accounts[0].id,
+          month: '2026-11',
+          amountCents: 1000,
+          method: 'cash',
+          paidOn: '2026-11-10',
+        }),
+      h,
+    )
+    await flush()
+    expect(h.onIdle).not.toHaveBeenCalled()
+    expect(local?.data.payments.at(-1)?.createdByEmail).toBe('admin@academia.es')
+  })
+})

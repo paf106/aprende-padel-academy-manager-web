@@ -5,6 +5,7 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from 're
 import { useToast } from '@/components/ds/toast'
 import { mutations, type Actions } from '@/lib/data/mutations'
 import { fullName, teacherName, type AppData } from '@/lib/data/types'
+import { stampAuthor } from '@/lib/data/author'
 import { diffRows, hasChanges, toRows } from '@/lib/db/mapping'
 import { persistChanges } from '@/lib/db/persist'
 
@@ -18,7 +19,10 @@ export class Writer {
   /** The screen already shows what was saved, so the page is only reloaded after an error or for server-filled fields. */
   private needsRefresh = false
 
-  constructor(initialData: AppData) {
+  constructor(
+    initialData: AppData,
+    private readonly authorEmail?: string,
+  ) {
     this.latest = { base: initialData, data: initialData }
   }
 
@@ -28,7 +32,7 @@ export class Writer {
     hooks: { onError: (message: string, expired?: boolean) => void; onIdle: () => void },
   ): Local | null {
     const current = this.latest.base === initialData ? this.latest.data : initialData
-    const next = change(current)
+    const next = stampAuthor(current, change(current), this.authorEmail)
     if (next === current) return null
     this.latest = { base: initialData, data: next }
     this.pending += 1
@@ -40,9 +44,6 @@ export class Writer {
         if (!result.ok) {
           this.needsRefresh = true
           hooks.onError(`No se pudo guardar: ${result.error}`, result.expired)
-        } else if (changes.upserts['payments.payments']) {
-          // Payments carry who entered them, which only the database knows.
-          this.needsRefresh = true
         }
       } catch {
         this.needsRefresh = true
@@ -59,11 +60,11 @@ export class Writer {
   }
 }
 
-function useAppDataValue(initialData: AppData) {
+function useAppDataValue(initialData: AppData, authorEmail?: string) {
   const router = useRouter()
   const toast = useToast()
   const [local, setLocal] = useState<Local | null>(null)
-  const [writer] = useState(() => new Writer(initialData))
+  const [writer] = useState(() => new Writer(initialData, authorEmail))
 
   const data = local && local.base === initialData ? local.data : initialData
 
@@ -121,8 +122,17 @@ function useAppDataValue(initialData: AppData) {
 type AppDataValue = ReturnType<typeof useAppDataValue>
 const AppDataContext = createContext<AppDataValue | null>(null)
 
-export function AppDataProvider({ initialData, children }: { initialData: AppData; children: ReactNode }) {
-  const value = useAppDataValue(initialData)
+export function AppDataProvider({
+  initialData,
+  authorEmail,
+  children,
+}: {
+  initialData: AppData
+  /** The signed-in admin: new payments and settlements show it without reloading the page. */
+  authorEmail?: string
+  children: ReactNode
+}) {
+  const value = useAppDataValue(initialData, authorEmail)
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>
 }
 
