@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '@/lib/core/cn'
 
@@ -41,7 +42,7 @@ export function BentoCard({
   return (
     <Card
       className={cn(
-        'flex flex-col gap-3',
+        'relative flex flex-col gap-3',
         compact ? 'col-span-1 p-4 sm:p-5' : 'col-span-2 p-5',
         spans[span],
         className,
@@ -58,11 +59,31 @@ export function BentoCard({
   )
 }
 
-export function Stat({ value, label, hint }: { value: ReactNode; label: string; hint?: ReactNode }) {
+/** With `href`, the whole card (its BentoCard) is the link, so a number leads to the list that explains it. */
+export function Stat({
+  value,
+  label,
+  hint,
+  href,
+}: {
+  value: ReactNode
+  label: string
+  hint?: ReactNode
+  href?: string
+}) {
   return (
     <div className="flex flex-col gap-1">
       <span className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{value}</span>
-      <span className="text-sm text-muted-foreground">{label}</span>
+      {href ? (
+        <Link
+          href={href}
+          className="text-sm text-muted-foreground after:absolute after:inset-0 after:rounded-card hover:text-foreground hover:underline"
+        >
+          {label}
+        </Link>
+      ) : (
+        <span className="text-sm text-muted-foreground">{label}</span>
+      )}
       {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
     </div>
   )

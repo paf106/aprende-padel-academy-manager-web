@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { Badge, PaymentStatusBadge, ActiveBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { BentoCard, BentoGrid, Stat } from '@/components/ds/card'
+import { PaymentHistory } from '@/app/(admin)/payments/payment-history'
 import { EmptyState } from '@/components/ds/empty-state'
 import { TextField } from '@/components/ds/field'
 import { EntityHeader, PageContainer } from '@/components/ds/page-header'
@@ -163,6 +164,7 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
             <Stat
               value={formatMoney(charge.balanceCents)}
               label="Pendiente este mes"
+              href={`/payments?q=${encodeURIComponent(account?.name ?? '')}`}
               hint={
                 charge.debtCents > charge.balanceCents
                   ? `Deuda total ${formatMoney(charge.debtCents)}`
@@ -172,6 +174,7 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
           ) : (
             <p className="text-sm text-muted-foreground">Aún no tiene cobros este mes.</p>
           )}
+          {account && charge ? <PaymentHistory accountId={account.id} month={today.slice(0, 7)} /> : null}
         </BentoCard>
         <BentoCard span="md" title="Tutor legal">
           {student.category === 'child' ? (

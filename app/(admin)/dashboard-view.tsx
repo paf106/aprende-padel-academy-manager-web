@@ -103,6 +103,7 @@ export function DashboardView({ today }: { today: string }) {
           <Stat
             value={students.filter((s) => s.active).length}
             label="Alumnos activos"
+            href="/students"
             hint={`${plural(groups.length, 'grupo', 'grupos')} en ${plural(clubs.length, 'sede', 'sedes')}`}
           />
         </BentoCard>
@@ -110,6 +111,7 @@ export function DashboardView({ today }: { today: string }) {
           <Stat
             value={sessions.filter((s) => s.status === 'completed').length}
             label={`Clases terminadas en ${monthName}`}
+            href="/classes?view=month"
             hint={`${sessions.filter((s) => s.status === 'cancelled').length} canceladas`}
           />
         </BentoCard>
@@ -117,6 +119,7 @@ export function DashboardView({ today }: { today: string }) {
           <Stat
             value={formatMoney(paid)}
             label={`Cobrado en ${monthName}`}
+            href="/payments"
             hint={`de ${formatMoney(due)} previstos`}
           />
         </BentoCard>
@@ -124,7 +127,12 @@ export function DashboardView({ today }: { today: string }) {
           <Stat
             value={formatMoney(paid - teacherCost)}
             label={`Margen estimado de ${monthName}`}
-            hint={`${formatMoney(teacherCost)} en profesores`}
+            href="/payments?view=profitability"
+            hint={
+              paid === 0 && teacherCost > 0
+                ? 'Cobrado menos profesores. Aún no hay cobros este mes.'
+                : `Cobrado menos ${formatMoney(teacherCost)} de profesores`
+            }
           />
         </BentoCard>
 
