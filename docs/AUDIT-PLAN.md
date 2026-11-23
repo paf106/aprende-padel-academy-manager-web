@@ -33,7 +33,7 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 - [x] B8. Ficha del alumno con enlace al cobro e historial de pagos
 - [x] B9. Terminología unificada (Asiste / No asiste, deuda)
 - [x] B10. Login: ver contraseña; títulos y selector de mes que no se cortan en móvil; etiquetas de 12px o más
-- [ ] B11. Importación: tildes y mayúsculas tolerantes, duplicados avisados, descarga de errores
+- [x] B11. Importación: tildes y mayúsculas tolerantes, duplicados avisados, descarga de errores
 - [x] B12. Día sin clases en el calendario muestra un mensaje
 
 ## Fase C. Rendimiento

@@ -17,7 +17,7 @@ import { centsToInput, formatMoney } from '@/lib/core/money'
 import { buildCharges, buildSettlements, chargesOfClub, groupProfitability } from '@/lib/data/billing'
 import { useAppData } from '@/lib/data/provider'
 import { ChargesTab } from './charges-tab'
-import { safeCsvCell } from '@/lib/core/csv'
+import { downloadCsv } from '@/lib/core/csv'
 import { rememberInUrl } from '@/lib/core/url-state'
 import { MonthPicker, monthLabel } from './month-picker'
 import dynamic from 'next/dynamic'
@@ -29,18 +29,6 @@ const RatesTab = dynamic(() => import('./rates-tab').then((m) => m.RatesTab), {
 })
 
 export type PaymentsTab = 'charges' | 'teachers' | 'rates' | 'profitability'
-
-function downloadCsv(name: string, rows: (string | number)[][]) {
-  const csv = rows
-    .map((row) => row.map((cell) => `"${safeCsvCell(cell).replaceAll('"', '""')}"`).join(';'))
-    .join('\n')
-  const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  link.click()
-  URL.revokeObjectURL(url)
-}
 
 export function PaymentsView({
   today,

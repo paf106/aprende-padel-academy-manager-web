@@ -13,6 +13,7 @@ import { EmptyState } from '@/components/ds/empty-state'
 import { PageContainer, PageToolbar } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
 import { useAppData } from '@/lib/data/provider'
+import { downloadCsv } from '@/lib/core/csv'
 import { plural } from '@/lib/core/format'
 
 const MAX_CSV_BYTES = 1_000_000
@@ -107,6 +108,22 @@ export function ImportView() {
             </BentoCard>
             <BentoCard span="md">
               <Stat value={invalid.length} label="Con errores" hint="No se importarán" />
+              {invalid.length > 0 ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="mt-3 w-fit"
+                  onClick={() =>
+                    downloadCsv('errores-importacion.csv', [
+                      ['Fila', 'Motivo'],
+                      ...invalid.map((r) => [r.row, r.errors.join(' · ')]),
+                    ])
+                  }
+                >
+                  <Download size={14} aria-hidden="true" />
+                  Descargar errores
+                </Button>
+              ) : null}
             </BentoCard>
           </BentoGrid>
           <Card>

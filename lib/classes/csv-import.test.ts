@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { parseStudentsCsv, PENDING_GUARDIAN, studentCsvTemplate } from '@/lib/classes/csv-import'
+import {
+  parseStudentsCsv,
+  PENDING_GUARDIAN,
+  splitCsvLine,
+  studentCsvTemplate,
+  toIsoDate,
+} from '@/lib/classes/csv-import'
 
 const clubs = ['Pioz', 'Corpa']
 const header = 'nombre;apellidos;nacimiento;genero;categoria;nivel;sede;telefono;email;tutor;telefono_tutor'
@@ -23,7 +29,7 @@ describe('student CSV import', () => {
     const [row] = parseStudentsCsv(csv, clubs)
     expect(row.row).toBe(2)
     expect(row.data).toBeUndefined()
-    expect(row.errors.length).toBeGreaterThanOrEqual(4)
+    expect(row.errors.length).toBeGreaterThanOrEqual(3)
     expect(row.errors).toContain('Sede desconocida: Lugo')
   })
 
@@ -75,5 +81,34 @@ describe('student CSV import', () => {
     expect(rows[0].errors).toEqual([])
     expect(rows[1].errors).toEqual(['Ya existe un alumno con ese nombre y fecha de nacimiento'])
     expect(rows[2].errors).toEqual(['Ya existe un alumno con ese nombre y fecha de nacimiento'])
+  })
+})
+
+describe('CSV details', () => {
+  it('accepts Spanish dates', () => {
+    expect(toIsoDate('12/05/1990')).toBe('1990-05-12')
+    expect(toIsoDate('2-5-2016')).toBe('2016-05-02')
+    expect(toIsoDate('1990-05-12')).toBe('1990-05-12')
+    const csv = `${header}
+Ana;García;12/05/1990;F;adulto;medio;Pioz;;;;`
+    expect(parseStudentsCsv(csv, clubs)[0].data?.birthDate).toBe('1990-05-12')
+  })
+
+  it('keeps delimiters inside quotes', () => {
+    expect(splitCsvLine('"García, Ana",Pioz,"dice ""hola"""', ',')).toEqual([
+      'García, Ana',
+      'Pioz',
+      'dice "hola"',
+    ])
+    expect(splitCsvLine('a;b;;c', ';')).toEqual(['a', 'b', '', 'c'])
+  })
+
+  it('matches headers, club names and categories without accents or capitals', () => {
+    const accented = ['Nombre;Nacimiento;Categoría;Nivel;Sede', 'Ana;1990-05-12;Niño;Iniciación;PIOZ'].join(
+      String.fromCharCode(10),
+    )
+    const [row] = parseStudentsCsv(accented, clubs)
+    expect(row.errors).toEqual([])
+    expect(row.data).toMatchObject({ club: 'Pioz', category: 'child', level: 'starter', needsReview: true })
   })
 })

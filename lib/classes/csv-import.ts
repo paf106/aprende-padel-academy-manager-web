@@ -61,6 +61,35 @@ const levels: Record<string, StudentLevel> = {
   avanzado: 'advanced',
   competicion: 'competition',
 }
+/** Splits one CSV line, keeping delimiters that sit inside quotes ("García, Ana") and unescaping doubled quotes. */
+export function splitCsvLine(line: string, delimiter: string): string[] {
+  const cells: string[] = []
+  let cell = ''
+  let quoted = false
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i]
+    if (quoted) {
+      if (char === '"' && line[i + 1] === '"') {
+        cell += '"'
+        i++
+      } else if (char === '"') quoted = false
+      else cell += char
+    } else if (char === '"') quoted = true
+    else if (char === delimiter) {
+      cells.push(cell)
+      cell = ''
+    } else cell += char
+  }
+  cells.push(cell)
+  return cells
+}
+
+/** Birth dates arrive as 12/05/1990 or 12-5-1990 as often as 1990-05-12: the first two are turned into ISO. */
+export function toIsoDate(text: string): string {
+  const match = text.trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/)
+  return match ? `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}` : text.trim()
+}
+
 const stripAccents = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '')
 const normalize = (value: string) => stripAccents(value.trim().toLowerCase())
 const identity = (s: ExistingStudent) => `${normalize(s.firstName)}|${normalize(s.lastName)}|${s.birthDate}`
@@ -76,14 +105,14 @@ export function parseStudentsCsv(
     .filter((line) => line.trim() !== '')
   if (lines.length === 0) return []
   const delimiter = lines[0].includes(';') ? ';' : ','
-  const header = lines[0].split(delimiter).map((h) => normalize(h))
+  const header = splitCsvLine(lines[0], delimiter).map((h) => normalize(h))
   const missing = studentCsvRequired.filter((h) => !header.includes(h))
   if (missing.length) return [{ row: 1, errors: [`Faltan columnas: ${missing.join(', ')}`] }]
   const clubs = new Map(knownClubs.map((c) => [normalize(c), c]))
   const seen = new Set(existing.map(identity))
 
   return lines.slice(1).map((line, index) => {
-    const cells = line.split(delimiter).map((c) => c.trim())
+    const cells = splitCsvLine(line, delimiter).map((c) => c.trim())
     const get = (key: (typeof studentCsvHeader)[number]) => cells[header.indexOf(key)] ?? ''
     const errors: string[] = []
     const row = index + 2
@@ -103,7 +132,7 @@ export function parseStudentsCsv(
       ...emptyStudentInput,
       firstName: get('nombre'),
       lastName: get('apellidos'),
-      birthDate: get('nacimiento'),
+      birthDate: toIsoDate(get('nacimiento')),
       gender: gender ?? 'unspecified',
       category: category ?? 'adult',
       level: level ?? 'starter',
