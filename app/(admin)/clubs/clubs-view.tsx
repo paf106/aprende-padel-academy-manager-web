@@ -113,6 +113,10 @@ export function ClubsView() {
                 <img
                   src={club.photo}
                   alt={`Foto de ${club.name}`}
+                  width={1280}
+                  height={720}
+                  loading="lazy"
+                  decoding="async"
                   className="aspect-[16/9] w-full object-cover"
                 />
               ) : (

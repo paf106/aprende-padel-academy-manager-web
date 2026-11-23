@@ -273,6 +273,8 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
               <img
                 src={tournament.poster}
                 alt={`Cartel de ${tournament.title}`}
+                loading="lazy"
+                decoding="async"
                 className="w-full object-cover"
               />
             </Card>
