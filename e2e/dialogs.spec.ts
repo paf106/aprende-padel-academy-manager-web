@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 test.describe('dialogs and form drawers', () => {
   test('Escape closes an open dropdown first and only then the form', async ({ page }) => {
     await page.goto('/classes')
+    await page.waitForLoadState('networkidle')
     await page.getByRole('button', { name: 'Nueva clase' }).first().click()
     const dialog = page.getByRole('dialog', { name: /Nueva clase/ })
     await expect(dialog).toBeVisible()
@@ -20,6 +21,7 @@ test.describe('dialogs and form drawers', () => {
 
   test('a dropdown can be used with the keyboard alone', async ({ page }) => {
     await page.goto('/classes')
+    await page.waitForLoadState('networkidle')
     await page.getByRole('combobox', { name: /^Sede:/ }).focus()
     await page.keyboard.press('ArrowDown')
     await expect(page.getByRole('listbox')).toBeVisible()
@@ -32,6 +34,7 @@ test.describe('dialogs and form drawers', () => {
 
   test('closing a drawer gives the focus back to the button that opened it', async ({ page }) => {
     await page.goto('/classes')
+    await page.waitForLoadState('networkidle')
     const opener = page.getByRole('button', { name: 'Nueva clase' }).first()
     await opener.focus()
     await page.keyboard.press('Enter')
@@ -44,6 +47,7 @@ test.describe('dialogs and form drawers', () => {
 
   test('a form with changes asks before it is discarded', async ({ page }) => {
     await page.goto('/students')
+    await page.waitForLoadState('networkidle')
     await page.getByRole('button', { name: 'Nuevo alumno' }).first().click()
     const form = page.getByRole('dialog', { name: /Nuevo alumno/ })
     await form.getByLabel('Nombre').fill('Prueba')
@@ -63,6 +67,7 @@ test.describe('dialogs and form drawers', () => {
 
   test('a form without changes closes at once', async ({ page }) => {
     await page.goto('/students')
+    await page.waitForLoadState('networkidle')
     await page.getByRole('button', { name: 'Nuevo alumno' }).first().click()
     const form = page.getByRole('dialog', { name: /Nuevo alumno/ })
     await form.getByRole('button', { name: 'Volver' }).click()
@@ -71,6 +76,7 @@ test.describe('dialogs and form drawers', () => {
 
   test('cancelling a day says how many classes it affects', async ({ page }) => {
     await page.goto('/classes')
+    await page.waitForLoadState('networkidle')
     await page.getByRole('button', { name: 'Cancelar un día' }).click()
     const dialog = page.getByRole('dialog', { name: 'Cancelar un día' })
     await expect(dialog.getByRole('status')).toContainText(/clases? pendientes?|No hay clases pendientes/)

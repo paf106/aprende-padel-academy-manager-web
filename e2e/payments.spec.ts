@@ -5,6 +5,7 @@ test.describe('payments', () => {
     page,
   }) => {
     await page.goto('/payments')
+    await page.waitForLoadState('networkidle')
     await page.getByRole('button', { name: 'Registrar pago' }).first().click()
     const dialog = page.getByRole('dialog', { name: 'Registrar pago' })
     await expect(dialog.getByLabel('Importe (€)')).toHaveValue(/^\d+,\d{2}$/)
@@ -15,6 +16,7 @@ test.describe('payments', () => {
 
   test('shows how the month close is going and jumps to the settlements', async ({ page }) => {
     await page.goto('/payments')
+    await page.waitForLoadState('networkidle')
     const strip = page.getByText(/^Cierre de /)
     await expect(strip).toBeVisible()
     await page

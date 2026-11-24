@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 test.describe('form errors', () => {
   test('a failed submit moves the focus to the first field with an error', async ({ page }) => {
     await page.goto('/students')
+    await page.waitForLoadState('networkidle')
     await page.getByRole('button', { name: 'Nuevo alumno' }).first().click()
     const form = page.getByRole('dialog', { name: /Nuevo alumno/ })
     await form.getByRole('button', { name: 'Crear alumno' }).click()
@@ -17,6 +18,7 @@ test.describe('form errors', () => {
 
   test('a dropdown with an error is linked to its message and to its label', async ({ page }) => {
     await page.goto('/students')
+    await page.waitForLoadState('networkidle')
     await page.getByRole('button', { name: 'Nuevo alumno' }).first().click()
     const form = page.getByRole('dialog', { name: /Nuevo alumno/ })
     await form.getByLabel('Nombre', { exact: true }).fill('Prueba')
@@ -30,6 +32,7 @@ test.describe('form errors', () => {
 
   test('optional fields say so and the form explains it', async ({ page }) => {
     await page.goto('/students')
+    await page.waitForLoadState('networkidle')
     await page.getByRole('button', { name: 'Nuevo alumno' }).first().click()
     const form = page.getByRole('dialog', { name: /Nuevo alumno/ })
     await expect(form.getByText('Email (opcional)')).toBeVisible()
