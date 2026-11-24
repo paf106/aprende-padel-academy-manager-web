@@ -137,7 +137,7 @@ export function DashboardView({ today }: { today: string }) {
         </BentoCard>
 
         <BentoCard
-          span="xl"
+          span="full"
           title="Hoy"
           action={
             <Link href={`/classes?view=day`} className="text-xs font-medium text-brand">

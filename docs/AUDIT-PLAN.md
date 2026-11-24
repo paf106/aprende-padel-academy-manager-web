@@ -63,6 +63,6 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 
 ## Verificación final
 
-- [ ] V1. Lint sin errores, typecheck, tests unitarios y cobertura
-- [ ] V2. Suite E2E completa (escritorio, móvil, axe en claro y oscuro)
-- [ ] V3. Revisión en navegador a 1440, 768 y 375px
+- [x] V1. Lint sin errores, typecheck, tests unitarios y cobertura
+- [x] V2. Suite E2E completa (escritorio, móvil, axe en claro y oscuro)
+- [x] V3. Revisión en navegador a 1440, 768 y 375px
