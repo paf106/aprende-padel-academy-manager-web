@@ -51,14 +51,14 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 
 ## Fase D. Base de datos y seguridad
 
-- [ ] D1. `apply_changes_as`: lista cerrada de tablas, comprobar que el actor es de la organización
-- [ ] D2. `private.audit` solo para administradores; `rate_limits` UNLOGGED, con índice y RLS; limpieza fuera de la ruta crítica
-- [ ] D3. Índices `(organization_id, month)` y `tournaments.players(event_id)`
-- [ ] D4. Regex de mes válido (01-12) y límites de longitud
-- [ ] D5. `db-verify.ts` no se ejecuta contra la base real sin confirmación explícita
-- [ ] D6. `import 'server-only'` en el cliente de servicio; `config.toml` con registro y contraseñas más estrictos
-- [ ] D7. Retención de `audit_log` e `idempotency_keys` (función de limpieza)
-- [ ] D8. Migración con bloqueo consultivo; tipos de Supabase regenerados
+- [x] D1. `apply_changes_as`: lista cerrada de tablas, comprobar que el actor es de la organización
+- [x] D2. `private.audit` solo para administradores; `rate_limits` UNLOGGED, con índice y RLS; limpieza fuera de la ruta crítica
+- [x] D3. Índices `(organization_id, month)` y `tournaments.players(event_id)`
+- [x] D4. Regex de mes válido (01-12) y límites de longitud
+- [x] D5. `db-verify.ts` no se ejecuta contra la base real sin confirmación explícita
+- [x] D6. `import 'server-only'` en el cliente de servicio; `config.toml` con registro y contraseñas más estrictos
+- [x] D7. Retención de `audit_log` e `idempotency_keys` (función de limpieza)
+- [x] D8. Migración con bloqueo consultivo; tipos de Supabase regenerados
 - [~] D9. MFA para administradores de plataforma y protección de contraseñas filtradas: se configuran en el panel de Supabase, no en el repositorio
 
 ## Verificación final
