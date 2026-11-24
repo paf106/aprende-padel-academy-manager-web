@@ -48,20 +48,6 @@ The admin panel reads and writes the Supabase database. The layout loads the org
 applied optimistically; the changed rows are saved by a server action (`lib/db/persist.ts`). See
 [docs/DATABASE.md](docs/DATABASE.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## End-to-end tests
-
-`e2e/` has Playwright tests (keyboard use of dropdowns and dialogs, focus, phone layout, axe accessibility on every
-page in the light and dark themes). They sign in as an admin, so point them at a test organization:
-
-```bash
-bunx playwright install chromium
-E2E_EMAIL=admin@example.com E2E_PASSWORD=... bun run e2e   # starts bun dev if nothing is listening on :3000
-```
-
-`E2E_BASE_URL` runs them against another deployment and `E2E_CHROME` uses an installed Chrome. In CI the `e2e` job
-only runs when the repository variable `E2E_ENABLED` is `true`. `bun run test:coverage` enforces a coverage floor on
-`lib/`; raise it as tests are added.
-
 ## Security checks
 
 - `bun audit` before every release. Known and deferred: one moderate `minimatch` advisory in the ESLint chain (only used

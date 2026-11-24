@@ -64,5 +64,5 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 ## Verificación final
 
 - [x] V1. Lint sin errores, typecheck, tests unitarios y cobertura
-- [x] V2. Suite E2E completa (escritorio, móvil, axe en claro y oscuro)
+- [~] V2. Suite E2E completa (escritorio, móvil, axe en claro y oscuro): se pasó y después se eliminó la suite E2E, porque escribía en la base de datos real
 - [x] V3. Revisión en navegador a 1440, 768 y 375px
