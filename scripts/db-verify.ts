@@ -1,6 +1,19 @@
 import { createClient } from '@supabase/supabase-js'
 import postgres from 'postgres'
 
+// This script commits a tournament and deletes audit rows of its own user, and it expects the demo academy's counts.
+// It runs against a local or throwaway database; against any other one it needs an explicit, spoken-out permission.
+const target = process.env.SUPABASE_DB_URL ?? ''
+if (!target) throw new Error('Missing SUPABASE_DB_URL')
+const host = new URL(target).hostname
+const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]'
+if (!isLocal && process.env.DB_VERIFY_I_KNOW_THIS_WRITES !== host) {
+  throw new Error(
+    `db:verify writes to ${host}. Point SUPABASE_DB_URL at a local database, or set ` +
+      'DB_VERIFY_I_KNOW_THIS_WRITES to that host to run it on purpose.',
+  )
+}
+
 const ORG_ID = '00000000-0000-0000-0000-000000000001'
 const sql = postgres(process.env.SUPABASE_DB_URL!, { max: 1, prepare: false, onnotice: () => undefined })
 

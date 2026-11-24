@@ -16,6 +16,9 @@ await sql`create table if not exists public.app_migrations (name text primary ke
 await sql`alter table public.app_migrations enable row level security`
 await sql`revoke all on public.app_migrations from anon, authenticated`
 
+// Two runs at once (two deploys, two terminals) would apply the same file twice: the second waits for the first.
+await sql`select pg_advisory_lock(hashtext('app_migrations'))`
+
 const applied = new Set((await sql`select name from public.app_migrations`).map((row) => row.name as string))
 let count = 0
 for (const file of files) {
@@ -27,5 +30,6 @@ for (const file of files) {
   })
   count += 1
 }
+await sql`select pg_advisory_unlock(hashtext('app_migrations'))`
 console.log(count === 0 ? 'database is up to date' : `applied ${count} migration(s)`)
 await sql.end()
