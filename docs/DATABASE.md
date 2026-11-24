@@ -581,3 +581,18 @@ erDiagram
 `loadAppData` calls it once (about 200 ms instead of 600-1100 ms for 25 queries) and falls back to one query per
 table if the function is missing. When a table or a window is added to `TABLES`, add it to the function in a new
 migration.
+
+## Hardening notes
+
+- `apply_changes_as` (service role) writes only the tables of `lib/db/mapping.ts`, only appends payments, refuses rows
+  with different columns and checks that the actor is a user of the organization. `apply_changes` (the panel) also
+  refuses rows with different columns. If a table is added to `TABLES`, add it to the `allowed` list of
+  `apply_changes_as` in a new migration.
+- `private.audit` only accepts administrators of the current organization. `core.audit_log` has no write policy: only
+  `apply_changes` and `apply_changes_as` write it.
+- `private.purge_old_records()` removes audit rows older than 13 months, idempotency keys older than 3 days and old
+  rate limit counters. It is scheduled with `pg_cron` when the extension is enabled; otherwise run it from a scheduled
+  job (`select private.purge_old_records()` with the service role).
+- Settings that live in the hosted project and not in this repository: leaked-password protection, MFA required for
+  platform administrators (`aal2`), point-in-time recovery, log drains and the real `site_url`.
+- `bun run db:verify` refuses to run against a remote database unless `DB_VERIFY_I_KNOW_THIS_WRITES` is set to its host.
