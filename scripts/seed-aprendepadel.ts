@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { createClient } from '@supabase/supabase-js'
 import postgres from 'postgres'
 import { localTodayInTimeZone } from '../lib/core/dates'
@@ -11,6 +13,19 @@ import { defaultTeacherRates } from '../lib/payments/teacher-pay'
 
 const ORG_ID = '00000000-0000-0000-0000-000000000001'
 const reset = process.argv.includes('--reset')
+// --reset deletes the organization with everything in it (students, classes, payments): it has to be confirmed.
+if (reset && !process.argv.includes('--confirm-delete-organization')) {
+  throw new Error(
+    '--reset deletes the whole organization. Add --confirm-delete-organization if that is what you want.',
+  )
+}
+// Admins of other organizations are never moved unless they are named: --adopt-admins=one@mail.com,two@mail.com
+const adoptAdmins = new Set(
+  (process.argv.find((arg) => arg.startsWith('--adopt-admins='))?.split('=')[1] ?? '')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
+)
 
 const dbUrl = process.env.SUPABASE_DB_URL
 const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -29,42 +44,31 @@ if (existing.n > 0 && !reset) {
 
 type Gender = 'female' | 'male'
 type Level = 'starter' | 'beginner' | 'intermediate'
-// Students of the Pioz school, as listed by the school. Birth dates are not known yet.
-const piozStudents: Array<{
+type SeedStudent = {
   first: string
   last?: string
   child: boolean
   gender: Gender
   phone?: string
   level: Level
-}> = [
-  { first: 'Hector Q', last: 'Quintanar', child: true, gender: 'male', level: 'starter' },
-  { first: 'Denisa', child: false, gender: 'female', phone: '664153212', level: 'beginner' },
-  { first: 'Manu', last: 'Benijo', child: false, gender: 'male', phone: '650362833', level: 'beginner' },
-  { first: 'Juan Jose', child: false, gender: 'male', phone: '623342720', level: 'beginner' },
-  { first: 'Jesús', last: 'Tovar', child: false, gender: 'male', phone: '633291999', level: 'beginner' },
-  { first: 'Hugo', child: true, gender: 'male', level: 'starter' },
-  { first: 'Paula', child: true, gender: 'female', level: 'starter' },
-  { first: 'Marcos', child: true, gender: 'male', level: 'starter' },
-  { first: 'Hector (Mayor)', child: true, gender: 'male', level: 'starter' },
-  { first: 'Carlos', child: true, gender: 'male', level: 'starter' },
-  { first: 'Valentina', child: false, gender: 'female', level: 'starter' },
-  { first: 'Vega', child: false, gender: 'female', level: 'starter' },
-  {
-    first: 'Nuria',
-    last: 'Blanco Sabroso',
-    child: false,
-    gender: 'female',
-    phone: '658030537',
-    level: 'starter',
-  },
-  { first: 'Cristina', child: false, gender: 'female', phone: '628682826', level: 'beginner' },
-  { first: 'Sheila', child: false, gender: 'female', phone: '619675402', level: 'beginner' },
-  { first: 'Daniel', child: false, gender: 'male', phone: '665318223', level: 'beginner' },
-  { first: 'Jose', child: false, gender: 'male', phone: '609636739', level: 'intermediate' },
-  { first: 'Olimpia', child: false, gender: 'female', phone: '686839433', level: 'beginner' },
-  { first: 'Sandra', child: false, gender: 'female', phone: '652207012', level: 'beginner' },
-]
+}
+
+// The real list of students (names and phones, children included) is personal data: it is not in the repository. Put it
+// in scripts/data/pioz-students.json (ignored by git) as an array of { first, last?, child, gender, phone?, level }.
+// Without that file the seed uses made-up students, enough to try the app.
+const studentsFile = join(process.cwd(), 'scripts', 'data', 'pioz-students.json')
+const sampleStudents: SeedStudent[] = Array.from({ length: 19 }, (_, i) => ({
+  first: `Alumno ${String(i + 1).padStart(2, '0')}`,
+  child: i % 3 === 0,
+  gender: i % 2 === 0 ? 'female' : 'male',
+  level: i % 3 === 0 ? 'starter' : i % 5 === 0 ? 'intermediate' : 'beginner',
+}))
+const piozStudents: SeedStudent[] = existsSync(studentsFile)
+  ? (JSON.parse(readFileSync(studentsFile, 'utf8')) as SeedStudent[])
+  : sampleStudents
+console.log(
+  existsSync(studentsFile) ? 'Using scripts/data/pioz-students.json' : 'Using made-up sample students',
+)
 const DEFAULT_CHILD_BIRTH = '2016-01-01'
 const DEFAULT_ADULT_BIRTH = '1990-01-01'
 
@@ -153,19 +157,24 @@ await sql.begin(async (tx) => {
 })
 await sql.end()
 
-// Auth: the sample teacher accounts of v1 are removed and admins point to this organization.
+// Auth: the sample teacher accounts of v1 are removed, and the admins named with --adopt-admins point to this organization.
 const admin = createClient(apiUrl, secret, { auth: { autoRefreshToken: false, persistSession: false } })
-const { data: users, error } = await admin.auth.admin.listUsers({ perPage: 200 })
-if (error) throw error
-for (const user of users.users) {
-  const meta = user.app_metadata as { role?: string; organization_id?: string }
-  if (meta.role === 'teacher' && user.email?.endsWith('@aprendepadel.com')) {
-    await admin.auth.admin.deleteUser(user.id)
-    console.log(`removed sample teacher account ${user.email}`)
-  } else if (meta.role === 'admin' && meta.organization_id !== ORG_ID) {
-    await admin.auth.admin.updateUserById(user.id, { app_metadata: { ...meta, organization_id: ORG_ID } })
-    console.log(`admin ${user.email} now belongs to the new organization`)
+for (let page = 1; ; page++) {
+  const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 })
+  if (error) throw error
+  for (const user of data.users) {
+    const meta = user.app_metadata as { role?: string; organization_id?: string }
+    const email = user.email?.toLowerCase() ?? ''
+    const ofThisOrganization = !meta.organization_id || meta.organization_id === ORG_ID
+    if (meta.role === 'teacher' && email.endsWith('@aprendepadel.com') && ofThisOrganization) {
+      await admin.auth.admin.deleteUser(user.id)
+      console.log(`removed sample teacher account ${email}`)
+    } else if (meta.role === 'admin' && meta.organization_id !== ORG_ID && adoptAdmins.has(email)) {
+      await admin.auth.admin.updateUserById(user.id, { app_metadata: { ...meta, organization_id: ORG_ID } })
+      console.log(`admin ${email} now belongs to the new organization`)
+    }
   }
+  if (data.users.length < 200) break
 }
 console.log(
   `Seeded ${clubDefs.length} clubs, ${teacherDefs.length} teachers and ${piozStudents.length} students.`,

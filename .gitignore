@@ -44,3 +44,6 @@ supabase/.env.db.local
 *.tsbuildinfo
 next-env.d.ts
 
+
+# personal data for the seed script
+/scripts/data/
