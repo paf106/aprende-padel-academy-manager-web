@@ -6,16 +6,18 @@ import { getMe, getMyStats, patchMe } from '@/lib/api/v1/me'
 import { deleteNote, getNote, putNote } from '@/lib/api/v1/notes'
 import {
   createEntryRoute,
-  createTournamentRoute,
   deleteEntryRoute,
   deletePlayerRoute,
+  listEntriesRoute,
+  patchEntryRoute,
+  searchStudentsRoute,
+} from '@/lib/api/v1/tournament-entries'
+import {
+  createTournamentRoute,
   deleteTournamentRoute,
   getTournamentRoute,
-  listEntriesRoute,
   listTournamentsRoute,
-  patchEntryRoute,
   patchTournamentRoute,
-  searchStudentsRoute,
 } from '@/lib/api/v1/tournaments'
 import { listCharges, getAccountCharge } from '@/lib/api/v1/charges'
 import { listPaymentGroups } from '@/lib/api/v1/payment-groups'
