@@ -13,8 +13,11 @@ lib/
   classes/      Classes module logic: capacity, CSV student import
   payments/     Payments module logic: proration, teacher pay, billing accounts
   supabase/     Browser and server clients
-  data/         App data types, pure reducers, billing views and the client data provider
+  data/         App data types, billing views, ledger rules and the client data provider;
+                mutations/ holds the pure reducers split by aggregate (people, groups, sessions, courses, ledger)
   db/           Row mapping, server loading and saving (server actions), club photo upload
+  ui/           Helpers that need React or the browser (focus, address bar state, CSV download, image resize)
+  api/          REST API v1: defineRoute, one file per area under api/v1/
   modules.ts    Module registry: routes and navigation per module
   auth.ts       requireAdmin, requirePlatformAdmin
 supabase/       Migrations (supabase/migrations), applied with bun run db:migrate
@@ -31,7 +34,9 @@ docs/           Documentation
 - **Security:** the Content-Security-Policy is built per request in `proxy.ts` with a nonce (no `unsafe-inline` for scripts); database errors are logged on the server and never shown to the user.
 - **Roles:** stored in `app_metadata` (`role`, `is_platform_admin`), never in `user_metadata`.
 - **Imports:** use the `@/` alias (`@/lib/payments/proration`).
-- **Tests:** next to the code (`*.test.ts`), run with Vitest.
+- **Tests:** next to the code (`*.test.ts`), run with Vitest. They run on a fixed day (`lib/test/setup.ts`), so they never depend on the day they run; a test that needs another day sets it itself.
+- **Hooks:** the commit hook only lints and formats the staged files; lint (no warnings), typecheck and the tests run before a push and in CI.
+- **One owner for each rule:** a business rule lives in one place and the panel and the API both call it (`lib/data/ledger-rules.ts`, `lib/payments/cancellation-policy.ts`, `lib/core/validation.ts`). Do not copy a rule into a view or a route.
 
 ## Business rules
 

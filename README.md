@@ -38,7 +38,7 @@ Migrations live in `supabase/migrations` and are applied with a small runner tha
 ```bash
 bun run db:migrate   # apply pending migrations
 bun run db:seed      # clubs, teachers, Pioz students and price list (made-up students unless scripts/data/pioz-students.json exists; `-- --reset --confirm-delete-organization` wipes the organization first; `-- --adopt-admins=a@b.es` moves those admins into it)
-bun run db:verify    # row level security and API exposure checks
+bun run db:verify    # row level security and API exposure checks (refuses a remote database)
 ```
 
 ## Status
