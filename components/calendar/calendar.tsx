@@ -212,6 +212,7 @@ export function Calendar({
             date={date}
             byDay={byDay}
             today={today}
+            timeZone={timeZone}
             onEventClick={onEventClick}
             onDaySelect={onDaySelect}
             selectedId={selectedId}
@@ -506,6 +507,7 @@ function MonthGrid({
   date,
   byDay,
   today,
+  timeZone,
   onEventClick,
   onDaySelect,
   selectedId,
@@ -514,6 +516,7 @@ function MonthGrid({
   date: string
   byDay: Map<string, CalendarEvent[]>
   today: string
+  timeZone: string
   onEventClick?: (event: CalendarEvent) => void
   onDaySelect?: (date: string) => void
   selectedId?: string | null
@@ -563,7 +566,7 @@ function MonthGrid({
                     key={event.id}
                     event={event}
                     compact
-                    timeZone="Europe/Madrid"
+                    timeZone={timeZone}
                     selected={selectedId === event.id}
                     onClick={onEventClick}
                   />
