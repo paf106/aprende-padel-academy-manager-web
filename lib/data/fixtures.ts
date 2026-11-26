@@ -3,7 +3,7 @@ import { defaultSeasonEnd } from '@/lib/classes/group-sessions'
 import { emptyGroupInput } from '@/lib/classes/group-schema'
 import { emptyStudentInput, type StudentInput } from '@/lib/classes/student-schema'
 import { emptyTeacherInput } from '@/lib/classes/teacher-schema'
-import { localTodayInTimeZone } from '@/lib/core/dates'
+import { todayInOrg } from '@/lib/core/dates'
 import { mutations } from '@/lib/data/mutations'
 import type { AppData } from '@/lib/data/types'
 import { aprendePadelCoursePrices } from '@/lib/payments/courses'
@@ -30,7 +30,7 @@ export const emptyAppData: AppData = {
   extraCharges: [],
   courses: [],
   coursePrices: aprendePadelCoursePrices,
-  seasonEnd: defaultSeasonEnd(localTodayInTimeZone('Europe/Madrid')),
+  seasonEnd: defaultSeasonEnd(todayInOrg()),
 }
 
 const adult = (firstName: string, extra: Partial<StudentInput> = {}): StudentInput => ({
@@ -62,7 +62,7 @@ export function makeAppData(): AppData {
   state = mutations.createStudent(state, child('Peque2', { clubId: pioz.id }))
   state = mutations.createStudent(state, child('Peque3', { clubId: pioz.id }))
 
-  const today = localTodayInTimeZone('Europe/Madrid')
+  const today = todayInOrg()
   const byName = (name: string) => {
     const student = state.students.find((s) => s.firstName === name)
     if (!student) throw new Error(`The sample data has no student called ${name}`)

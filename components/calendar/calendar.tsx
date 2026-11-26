@@ -8,6 +8,7 @@ import {
   localDateInTimeZone,
   localTimeInTimeZone,
   type CalendarView,
+  ORG_TIME_ZONE,
 } from '@/lib/core/dates'
 import { freeDurationAt, layoutDayEvents, type BusyRange } from '@/lib/core/calendar'
 import { shiftDate, weekDays } from '@/lib/core/calendar-nav'
@@ -84,7 +85,7 @@ export function Calendar({
   date,
   today,
   view,
-  timeZone = 'Europe/Madrid',
+  timeZone = ORG_TIME_ZONE,
   onDateChange,
   onViewChange,
   onEventClick,

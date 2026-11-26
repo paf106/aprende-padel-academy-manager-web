@@ -1,11 +1,11 @@
 import { z } from 'zod'
-import { localTodayInTimeZone } from '@/lib/core/dates'
+import { todayInOrg } from '@/lib/core/dates'
 import { dateField } from '@/lib/core/validation'
 import { studentCategories, studentGenders, studentLevels } from '@/lib/core/types'
 
 const optionalEmail = z.union([z.literal(''), z.email('Introduce un email válido')])
 const isoDate = dateField('Indica la fecha de nacimiento').refine(
-  (value) => value <= localTodayInTimeZone('Europe/Madrid'),
+  (value) => value <= todayInOrg(),
   'Fecha no válida',
 )
 

@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ds/skeleton'
 import { useToast } from '@/components/ds/toast'
 import { saveSessionNote } from '@/lib/db/notes'
 import { fetchSessionNote } from '@/lib/db/notes-client'
+import { ORG_TIME_ZONE } from '@/lib/core/dates'
 
 const MAX = 1000
 
@@ -16,7 +17,7 @@ const when = (iso: string) =>
     month: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'Europe/Madrid',
+    timeZone: ORG_TIME_ZONE,
   }).format(new Date(iso))
 
 /** Internal note of a class: what was worked on and comments. It is read and edited right here, in the class detail. */

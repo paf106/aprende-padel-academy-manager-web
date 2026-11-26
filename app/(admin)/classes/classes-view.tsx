@@ -5,7 +5,7 @@ import { CalendarX, Plus, UserCheck, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { attendanceLabels, cancellationReasonLabels, classStatusLabels } from '@/lib/core/labels'
 import { followingScope } from '@/lib/data/mutations'
-import { zonedInstant, type CalendarView } from '@/lib/core/dates'
+import { zonedInstant, type CalendarView, ORG_TIME_ZONE } from '@/lib/core/dates'
 import {
   cancellationReasons,
   classStatuses,
@@ -180,7 +180,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
   const events: CalendarEvent[] = useMemo(
     () =>
       filtered.map((s) => {
-        const start = zonedInstant(s.date, s.start, 'Europe/Madrid')
+        const start = zonedInstant(s.date, s.start, ORG_TIME_ZONE)
         const end = new Date(start.getTime() + s.duration * 60_000)
         return {
           id: s.id,

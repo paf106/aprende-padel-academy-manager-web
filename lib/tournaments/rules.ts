@@ -1,5 +1,5 @@
 import { addDays } from '@/lib/core/calendar-nav'
-import { localTodayInTimeZone } from '@/lib/core/dates'
+import { localTodayInTimeZone, ORG_TIME_ZONE } from '@/lib/core/dates'
 import type { EntryRecord, TournamentEvent } from '@/lib/tournaments/types'
 
 /** The day before at 20:00: people can sign off until the evening before. */
@@ -8,7 +8,7 @@ export function defaultDeadline(date: string) {
 }
 
 /** The local date and time (HH:MM) of the venue right now. */
-export function nowLocal(now = new Date(), timeZone = 'Europe/Madrid') {
+export function nowLocal(now = new Date(), timeZone = ORG_TIME_ZONE) {
   const time = new Intl.DateTimeFormat('en-GB', {
     timeZone,
     hour: '2-digit',

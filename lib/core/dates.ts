@@ -57,6 +57,12 @@ export function localTodayInTimeZone(timeZone: string, now = new Date()) {
   return localDateInTimeZone(now, timeZone)
 }
 
+/** The organization always works in Madrid time, with summer time. */
+export const ORG_TIME_ZONE = 'Europe/Madrid'
+
+/** Today's date (YYYY-MM-DD) in the organization's time zone. */
+export const todayInOrg = () => localTodayInTimeZone(ORG_TIME_ZONE)
+
 export function calendarMonthGrid(month: string) {
   const [year, monthNumber] = month.split('-').map(Number)
   const first = new Date(Date.UTC(year, monthNumber - 1, 1))

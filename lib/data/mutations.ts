@@ -7,7 +7,7 @@ import { planRegeneration, type GeneratedSlot } from '@/lib/classes/group-sessio
 import { weeklyDates } from '@/lib/classes/series'
 import type { StudentInput } from '@/lib/classes/student-schema'
 import type { TeacherInput } from '@/lib/classes/teacher-schema'
-import { localTodayInTimeZone } from '@/lib/core/dates'
+import { todayInOrg } from '@/lib/core/dates'
 import {
   fullName,
   type Account,
@@ -29,7 +29,7 @@ import type { RateCatalog } from '@/lib/payments/rates'
 import type { BillingSettings } from '@/lib/payments/settings'
 import type { TeacherRates } from '@/lib/payments/teacher-pay'
 
-const today = () => localTodayInTimeZone('Europe/Madrid')
+const today = () => todayInOrg()
 const newId = () => crypto.randomUUID()
 
 /** Pure reducers: each takes the current data and returns the next. The provider applies and persists them. */

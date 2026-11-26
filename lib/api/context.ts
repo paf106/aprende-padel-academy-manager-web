@@ -1,5 +1,5 @@
 import { ApiProblem, problems } from '@/lib/api/problem'
-import { localTodayInTimeZone } from '@/lib/core/dates'
+import { todayInOrg } from '@/lib/core/dates'
 import { moduleLabels } from '@/lib/core/labels'
 import type { ModuleId } from '@/lib/core/types'
 import { activeModules } from '@/lib/modules'
@@ -11,7 +11,7 @@ import { addMonths } from '@/lib/core/calendar-nav'
 import type { Principal } from '@/lib/services/types'
 import { getSupabaseService } from '@/lib/supabase/service'
 
-export const today = () => localTodayInTimeZone('Europe/Madrid')
+export const today = () => todayInOrg()
 
 /** First month with data in memory: older months would silently look empty, so the API refuses them. */
 export const oldestMonth = (now = today()) => addMonths(now.slice(0, 7), -HISTORY_MONTHS)

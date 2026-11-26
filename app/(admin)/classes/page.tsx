@@ -1,4 +1,4 @@
-import { localTodayInTimeZone } from '@/lib/core/dates'
+import { todayInOrg } from '@/lib/core/dates'
 import { ClassesView } from '@/app/(admin)/classes/classes-view'
 import { classStatuses } from '@/lib/core/types'
 import { oneOf } from '@/lib/core/url-state'
@@ -22,7 +22,7 @@ type Search = {
 
 export default async function ClassesPage({ searchParams }: { searchParams: Promise<Search> }) {
   await requireModule('classes')
-  const today = localTodayInTimeZone('Europe/Madrid')
+  const today = todayInOrg()
   const search = await searchParams
   return (
     <ClassesView

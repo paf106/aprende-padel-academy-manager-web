@@ -1,5 +1,5 @@
 import { defaultSeasonEnd } from '@/lib/classes/group-sessions'
-import { localTodayInTimeZone } from '@/lib/core/dates'
+import { todayInOrg } from '@/lib/core/dates'
 import type { AppData, Session } from '@/lib/data/types'
 import { aprendePadelExtras } from '@/lib/payments/extras'
 import { defaultBillingSettings } from '@/lib/payments/settings'
@@ -626,8 +626,7 @@ export function fromRows(rows: TableRows): AppData {
         }
       : aprendePadelExtras,
     teacherRates: rates,
-    seasonEnd:
-      get('classes.settings')[0]?.season_end ?? defaultSeasonEnd(localTodayInTimeZone('Europe/Madrid')),
+    seasonEnd: get('classes.settings')[0]?.season_end ?? defaultSeasonEnd(todayInOrg()),
     overrides: get('payments.rate_overrides').map((o) => ({
       id: o.id,
       scope: o.scope,

@@ -7,7 +7,7 @@ import { MultiComboboxField } from '@/components/ds/multi-combobox'
 import { useToast } from '@/components/ds/toast'
 import { defaultCapacity } from '@/lib/classes/capacity'
 import { emptyGroupInput, groupConflicts, groupSchema, type GroupInput } from '@/lib/classes/group-schema'
-import { localTodayInTimeZone } from '@/lib/core/dates'
+import { todayInOrg } from '@/lib/core/dates'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { studentCategories, studentLevels } from '@/lib/core/types'
 import { validate } from '@/lib/core/validation'
@@ -40,11 +40,11 @@ export function GroupFormDrawer({ group, onClose }: { group?: Group; onClose: ()
       : {
           ...emptyGroupInput,
           clubId: activeClubs[0]?.id ?? '',
-          startsOn: localTodayInTimeZone('Europe/Madrid'),
+          startsOn: todayInOrg(),
         },
   )
   const [regenerate, setRegenerate] = useState('future')
-  const [applyFrom, setApplyFrom] = useState(() => localTodayInTimeZone('Europe/Madrid'))
+  const [applyFrom, setApplyFrom] = useState(() => todayInOrg())
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const teachersOf = (clubId: string) => teachers.filter((t) => t.active && t.clubIds.includes(clubId))

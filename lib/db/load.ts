@@ -1,6 +1,6 @@
 import { addMonths } from '@/lib/core/calendar-nav'
 import { MAX_HISTORY_MONTHS } from '@/lib/data/billing'
-import { localTodayInTimeZone } from '@/lib/core/dates'
+import { todayInOrg } from '@/lib/core/dates'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { AppData } from '@/lib/data/types'
 import { fromRows, orderColumns, TABLES, tableName, type Row, type TableRows } from '@/lib/db/mapping'
@@ -27,7 +27,7 @@ const isMissingFunction = (error: { code?: string }) => error.code === 'PGRST202
  * single round trip; without it, each table is read with its own query.
  */
 export async function loadAppData(options: LoadOptions = {}): Promise<AppData> {
-  const today = options.today ?? localTodayInTimeZone('Europe/Madrid')
+  const today = options.today ?? todayInOrg()
   const fromMonth = addMonths(today.slice(0, 7), -HISTORY_MONTHS)
   const since = { date: `${fromMonth}-01`, month: fromMonth }
   const supabase = options.service?.client ?? (await getSupabaseServer())
