@@ -1,6 +1,6 @@
 import { expandClosedDays, type Closure } from '@/lib/classes/closures'
 import { addMonths } from '@/lib/core/calendar-nav'
-import type { CancellationReason } from '@/lib/core/types'
+import { cancellationPolicy, reasonOf } from '@/lib/payments/cancellation-policy'
 import {
   teacherName,
   type Account,
@@ -77,14 +77,18 @@ function activeStudentsOf(students: readonly Student[], accountId: string) {
 
 const memberName = (s: { firstName: string; lastName: string }) => `${s.firstName} ${s.lastName}`.trim()
 
+/** Whether a cancelled class is not charged to this student: the policy of the reason, then the organization's settings. */
 export function creditApplies(state: AppData, session: Session, studentId: string) {
-  const reason = (session.cancelReason ?? 'rain') as CancellationReason
-  // Nobody came: the students lose the class and the teacher is paid for it.
-  if (reason === 'no_show') return false
-  // Only one student could come: that student is never charged, the others are.
-  if (reason === 'single_attendee') return Boolean(session.creditedStudentIds?.includes(studentId))
-  if (!state.billing.creditReasons.includes(reason)) return false
-  return !session.creditedStudentIds || session.creditedStudentIds.includes(studentId)
+  const reason = reasonOf(session.cancelReason)
+  const credited = session.creditedStudentIds
+  switch (cancellationPolicy[reason].studentCredit) {
+    case 'never':
+      return false
+    case 'creditedOnly':
+      return Boolean(credited?.includes(studentId))
+    case 'settings':
+      return state.billing.creditReasons.includes(reason) && (!credited || credited.includes(studentId))
+  }
 }
 
 type ClassIndex = Map<string, Map<string, Session[]>>

@@ -21,7 +21,7 @@ import {
   type Student,
   type Teacher,
 } from '@/lib/data/types'
-import { activePayments } from '@/lib/data/billing'
+import { activePayments, creditApplies } from '@/lib/data/billing'
 import { priceCourseEnrollment, type CoursePrices } from '@/lib/payments/courses'
 import { dropInPrice, privateClassPrice, MAX_PRIVATE_STUDENTS } from '@/lib/payments/extras'
 import type { RateOverride } from '@/lib/payments/monthly-charge'
@@ -301,19 +301,29 @@ export const mutations = {
       extraCharges: [...state.extraCharges, ...guests, ...privateAgain],
     }
   },
-  /** Cancelled classes are not charged: extra charges linked to them disappear. */
+  /**
+   * Cancelled classes follow the policy of their reason, as the monthly fee does: the extra charge of a student the
+   * cancellation credits disappears, the others stay (nobody came, or only one student could).
+   */
   cancelSessions(
     state: AppData,
     ids: readonly string[],
     reason: string,
     creditedStudentIds?: string[],
   ): AppData {
+    const sessions = state.sessions.map((s) =>
+      ids.includes(s.id)
+        ? { ...s, status: 'cancelled' as const, cancelReason: reason, creditedStudentIds }
+        : s,
+    )
+    const after = { ...state, sessions }
+    const cancelled = new Map(sessions.filter((s) => ids.includes(s.id)).map((s) => [s.id, s]))
     return {
-      ...state,
-      sessions: state.sessions.map((s) =>
-        ids.includes(s.id) ? { ...s, status: 'cancelled', cancelReason: reason, creditedStudentIds } : s,
-      ),
-      extraCharges: state.extraCharges.filter((c) => !c.sessionId || !ids.includes(c.sessionId)),
+      ...after,
+      extraCharges: state.extraCharges.filter((c) => {
+        const session = c.sessionId ? cancelled.get(c.sessionId) : undefined
+        return !session || !creditApplies(after, session, c.studentId)
+      }),
     }
   },
 

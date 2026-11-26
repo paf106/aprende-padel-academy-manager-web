@@ -11,10 +11,11 @@ import { useToast } from '@/components/ds/toast'
 import { defaultCapacity } from '@/lib/classes/capacity'
 import { isIsoDate } from '@/lib/core/dates'
 import { cancellationReasonLabels, moduleLabels, paymentMethodLabels } from '@/lib/core/labels'
-import { cancellationReasons, type ModuleId, type PaymentMethod } from '@/lib/core/types'
+import type { ModuleId, PaymentMethod } from '@/lib/core/types'
 import { validate } from '@/lib/core/validation'
 import { useAppData } from '@/lib/data/provider'
 import { modules } from '@/lib/modules'
+import { configurableCreditReasons } from '@/lib/payments/cancellation-policy'
 import { billingSettingsSchema, type BillingSettings } from '@/lib/payments/settings'
 
 export function SettingsView() {
@@ -68,12 +69,10 @@ export function SettingsView() {
               label="Motivos de cancelación que no se cobran al alumno"
               value={values.creditReasons}
               onChange={(v) => set('creditReasons', v as BillingSettings['creditReasons'])}
-              options={cancellationReasons
-                .filter((reason) => reason !== 'no_show' && reason !== 'single_attendee')
-                .map((reason) => ({
-                  value: reason,
-                  label: cancellationReasonLabels[reason],
-                }))}
+              options={configurableCreditReasons.map((reason) => ({
+                value: reason,
+                label: cancellationReasonLabels[reason],
+              }))}
             />
             <p className="-mt-3 text-xs text-muted-foreground">
               Si el alumno falta por su cuenta se cobra la clase, sea cual sea el motivo. El descuento se

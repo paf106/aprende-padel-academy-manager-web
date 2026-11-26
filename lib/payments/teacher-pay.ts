@@ -1,4 +1,5 @@
 import type { StudentCategory } from '@/lib/core/types'
+import { cancellationPolicy, reasonOf } from '@/lib/payments/cancellation-policy'
 
 export type TeacherRate = { threshold: number; belowCents: number; atOrAboveCents: number }
 export type TeacherRates = Record<StudentCategory, TeacherRate>
@@ -20,7 +21,10 @@ export function resolveTeacherRate(
 
 /** The teacher is paid for finished classes, and for classes cancelled because no student came. */
 export function teacherIsPaid(status: 'pending' | 'completed' | 'cancelled', cancelReason?: string) {
-  return status === 'completed' || (status === 'cancelled' && cancelReason === 'no_show')
+  return (
+    status === 'completed' ||
+    (status === 'cancelled' && cancellationPolicy[reasonOf(cancelReason)].teacherPaid)
+  )
 }
 
 export function teacherSessionPay(input: {
