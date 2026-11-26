@@ -22,6 +22,7 @@ import {
   pendingSettlements,
   settlementRecord,
 } from '@/lib/data/billing'
+import { settlementError } from '@/lib/data/ledger-rules'
 import { useAppData } from '@/lib/data/provider'
 import { ChargesTab } from './charges-tab'
 import { downloadCsv } from '@/lib/core/csv'
@@ -343,6 +344,8 @@ export function PaymentsView({
         onClose={() => setSettling(null)}
         onConfirm={() => {
           if (!settling) return
+          const refused = settlementError(demo, { ...settling, month, paidOn }, today)
+          if (refused) return toast(refused.message, 'error')
           demo.actions.markSettlementPaid(settling.teacherId, month, paidOn, {
             amountCents: settling.amountCents,
             sessions: settling.sessions,

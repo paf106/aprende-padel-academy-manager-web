@@ -9,6 +9,7 @@ import { useToast } from '@/components/ds/toast'
 import { paymentMethodLabels } from '@/lib/core/labels'
 import { formatMoney } from '@/lib/core/money'
 import { activePayments } from '@/lib/data/billing'
+import { voidError } from '@/lib/data/ledger-rules'
 import { useAppData } from '@/lib/data/provider'
 
 const day = (date: string) => formatDate(date)
@@ -31,6 +32,8 @@ export function PaymentHistory({ accountId, month }: { accountId: string; month:
   }
   const confirm = () => {
     if (!voiding) return
+    const refused = voiding.map((id) => voidError({ payments }, id, reason)).find(Boolean)
+    if (refused) return toast(refused.message, 'error')
     for (const id of voiding) actions.voidPayment(id, reason)
     toast(voiding.length > 1 ? 'Pagos anulados. El mes vuelve a no pagado.' : 'Pago anulado.')
     close()
@@ -83,7 +86,7 @@ export function PaymentHistory({ accountId, month }: { accountId: string; month:
         onConfirm={confirm}
       >
         <div className="mt-4">
-          <Label htmlFor="void-reason">Motivo (opcional)</Label>
+          <Label htmlFor="void-reason">Motivo</Label>
           <Input
             id="void-reason"
             value={reason}

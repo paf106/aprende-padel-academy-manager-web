@@ -1,5 +1,6 @@
 import { cancellationReasons, type PaymentMethod } from '@/lib/core/types'
 import { isIsoDate, isMonth } from '@/lib/core/dates'
+import { settlementError, voidError } from '@/lib/data/ledger-rules'
 import { mutations } from '@/lib/data/mutations'
 import type { AppData } from '@/lib/data/types'
 import type { ActionResult, Attendance, Principal } from '@/lib/services/types'
@@ -144,11 +145,8 @@ export function updateContactPhone(
 
 /** An admin voids a payment: a new entry points to it and the original stays in the history. */
 export function reversePayment(data: AppData, paymentId: string, reason: string): ActionResult<AppData> {
-  const payment = data.payments.find((p) => p.id === paymentId)
-  if (!payment || payment.reversesId) return fail(404, 'No encontramos el pago.', 'payment_not_found')
-  if (data.payments.some((p) => p.reversesId === paymentId))
-    return fail(409, 'El pago ya está anulado.', 'payment_already_voided')
-  if (!reason.trim()) return fail(400, 'Indica el motivo de la anulación.')
+  const refused = voidError(data, paymentId, reason)
+  if (refused) return fail(refused.status, refused.message, refused.code)
   return ok(mutations.voidPayment(data, paymentId, reason))
 }
 
@@ -165,14 +163,8 @@ export function payTeacherSettlement(
   },
   today: string,
 ): ActionResult<AppData> {
-  if (!data.teachers.some((t) => t.id === input.teacherId))
-    return fail(404, 'No encontramos al profesor.', 'teacher_not_found')
-  if (!isMonth(input.month)) return fail(400, 'El mes no es válido.')
-  if (!isIsoDate(input.paidOn) || input.paidOn > today) return fail(400, 'La fecha del pago no es válida.')
-  if (input.amountCents <= 0) return fail(409, 'No hay nada que liquidar este mes.', 'nothing_to_settle')
-  if (data.teacherSettlements.some((s) => s.teacherId === input.teacherId && s.month === input.month)) {
-    return fail(409, 'Este mes ya está liquidado.', 'settlement_already_paid')
-  }
+  const refused = settlementError(data, input, today)
+  if (refused) return fail(refused.status, refused.message, refused.code)
   const { teacherId, month, paidOn, ...paid } = input
   return ok(mutations.markSettlementPaid(data, teacherId, month, paidOn, paid))
 }

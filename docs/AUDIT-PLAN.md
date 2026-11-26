@@ -105,15 +105,15 @@ skill `software-design`. Cada punto es un commit atómico. Leyenda igual que arr
 
 ## Fase 3. Tests fiables
 
-- [ ] T1. Fecha fija en los tests y `today` como parámetro
-- [ ] T2. Helper `must()` y fuera los avisos de aserción no nula
-- [ ] T3. Test de tiempo fuera del flujo normal
-- [ ] T4. Pre-commit ligero; typecheck y tests en `pre-push` y CI
-- [ ] T5. CI con permisos mínimos y concurrencia
+- [x] T1. Fecha fija en los tests y `today` como parámetro
+- [x] T2. Fuera los avisos de aserción no nula en el código de producción; regla desactivada en tests; el lint falla con cualquier aviso
+- [x] T3. Test de tiempo fuera del flujo normal
+- [x] T4. Pre-commit ligero; typecheck y tests en `pre-push` y CI
+- [x] T5. CI con permisos mínimos y concurrencia
 
 ## Fase 4. Un solo lugar para las reglas
 
-- [ ] U1. Panel y API usan las mismas funciones de reglas (completar, cancelar, liquidar)
+- [x] U1. Las reglas de liquidar un mes y de anular un pago están en un solo sitio (`lib/data/ledger-rules.ts`) y las usan el panel y la API. Terminar una clase futura sigue siendo distinto a propósito: el panel lo permite al administrador con confirmación y la API lo rechaza
 
 ## Fase 5. Duplicación y estructura
 
