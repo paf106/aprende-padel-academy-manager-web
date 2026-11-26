@@ -14,6 +14,18 @@ type ExistingSession = { id: string; groupId: string; date: string; status: stri
 /** Weekly classes of a group are generated from its start date until the end of the season. */
 export const SEASON_MONTH_DAY = '06-30'
 
+/**
+ * The season runs from 1 September to 30 June. July and August belong to no season: classes are generated for the one
+ * about to start (`defaultSeasonEnd`), while the statistics keep showing the one that just ended (`seasonOf`).
+ */
+export type SeasonInfo = { label: string; startsOn: string }
+
+export function seasonOf(today: string): SeasonInfo {
+  const year = Number(today.slice(0, 4))
+  const start = Number(today.slice(5, 7)) >= 9 ? year : year - 1
+  return { label: `${start}/${String(start + 1).slice(2)}`, startsOn: `${start}-09-01` }
+}
+
 /** Last day of the season that contains `today`: 30 June of this year, or of the next one after June. */
 export function defaultSeasonEnd(today: string) {
   const [year, month] = today.split('-').map(Number)

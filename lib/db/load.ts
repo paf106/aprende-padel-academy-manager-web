@@ -1,4 +1,5 @@
 import { addMonths } from '@/lib/core/calendar-nav'
+import { MAX_HISTORY_MONTHS } from '@/lib/data/billing'
 import { localTodayInTimeZone } from '@/lib/core/dates'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { AppData } from '@/lib/data/types'
@@ -8,8 +9,8 @@ import { getSupabaseServer } from '@/lib/supabase/server'
 
 const PAGE = 1000
 
-/** How far back classes, charges and payments are loaded: the billing history shows at most 14 months. */
-export const HISTORY_MONTHS = 14
+/** How far back classes, charges and payments are loaded: the whole billing history. */
+export const HISTORY_MONTHS = MAX_HISTORY_MONTHS
 
 type LoadOptions = {
   today?: string

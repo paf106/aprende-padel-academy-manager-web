@@ -1,14 +1,6 @@
+import { seasonOf } from '@/lib/classes/group-sessions'
 import { getSupabaseService } from '@/lib/supabase/service'
 import type { Principal } from '@/lib/services/types'
-
-export type SeasonInfo = { label: string; startsOn: string }
-
-/** The season runs from 1 September to 30 June: the one that contains `today`. */
-export function seasonOf(today: string): SeasonInfo {
-  const year = Number(today.slice(0, 4))
-  const start = Number(today.slice(5, 7)) >= 9 ? year : year - 1
-  return { label: `${start}/${String(start + 1).slice(2)}`, startsOn: `${start}-09-01` }
-}
 
 export type ProfileStats =
   | {

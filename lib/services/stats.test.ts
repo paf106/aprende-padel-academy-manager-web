@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { seasonOf } from '@/lib/services/stats'
+import { seasonOf } from '@/lib/classes/group-sessions'
 
 describe('season', () => {
   it('starts on 1 September of the year of the season', () => {

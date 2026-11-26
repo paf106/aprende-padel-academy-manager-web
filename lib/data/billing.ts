@@ -22,7 +22,11 @@ import type { AppliedOffer } from '@/lib/payments/rates'
 import { resolveTeacherRate, teacherIsPaid, teacherSessionPay } from '@/lib/payments/teacher-pay'
 import type { RateOverride } from '@/lib/payments/monthly-charge'
 
-const MAX_HISTORY_MONTHS = 14
+/**
+ * How many months of billing history exist: the data loader reads this far back (lib/db/load.ts) and the debt of an
+ * account is the balance carried over those months, so debt older than this is not part of it.
+ */
+export const MAX_HISTORY_MONTHS = 14
 
 /** Payments that count: not voided, and not the entries that void others. */
 export function activePayments(payments: readonly PaymentRecord[]) {
