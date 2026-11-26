@@ -120,5 +120,5 @@ skill `software-design`. Cada punto es un commit atómico. Leyenda igual que arr
 - [x] D1. `ORG_TIME_ZONE` y `todayInOrg()`
 - [x] D2. Una sola definición de UUID, duraciones, métodos de pago y días de la semana
 - [x] D3. Filtros y estado de listas compartidos en `components/crud`
-- [ ] D4. Dividir los archivos más grandes
+- [x] D4. Partidos por responsabilidad: los reductores de `lib/data/mutations/`, las rutas de la API de pagos y de torneos, la vista de clases (detalle, cancelar un día, textos) y el calendario. Siguen por encima de 400 líneas: el servicio de torneos, el detalle de torneo y las pestañas de pagos
 - [x] D5. Sacar de `lib/core` lo que usa React o el navegador
