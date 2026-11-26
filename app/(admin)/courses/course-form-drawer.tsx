@@ -16,13 +16,14 @@ import {
 } from '@/lib/classes/course-schema'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { formatMoney } from '@/lib/core/money'
-import { studentCategories, studentLevels } from '@/lib/core/types'
+import { studentCategories, studentLevels, type ClassDuration } from '@/lib/core/types'
 import { validate } from '@/lib/core/validation'
 import { fullName, teacherName, type Course } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import { priceCourseEnrollment } from '@/lib/payments/courses'
 import { WEEKDAY_OPTIONS } from '@/lib/classes/weekdays'
 import { Notice } from '@/components/ds/notice'
+import { DURATION_OPTIONS } from '@/lib/classes/durations'
 
 const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>) =>
   values.map((value) => ({ value, label: labels[value] }))
@@ -190,11 +191,8 @@ export function CourseFormDrawer({ course, onClose }: { course?: Course; onClose
         <SelectField
           label="Duración"
           value={String(values.duration)}
-          onChange={(v) => patch({ duration: Number(v) as 60 | 90 })}
-          options={[
-            { value: '60', label: '60 min' },
-            { value: '90', label: '90 min' },
-          ]}
+          onChange={(v) => patch({ duration: Number(v) as ClassDuration })}
+          options={DURATION_OPTIONS}
         />
       </div>
       <MultiComboboxField

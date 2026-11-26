@@ -3,12 +3,12 @@ import { ClassesView } from '@/app/(admin)/classes/classes-view'
 import { classStatuses } from '@/lib/core/types'
 import { oneOf } from '@/lib/core/url-state'
 import { requireModule } from '@/lib/enabled-modules'
+import { isUuid } from '@/lib/core/uuid'
 
 export const metadata = { title: 'Clases | AprendePadel' }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATE = /^\d{4}-\d{2}-\d{2}$/
-const id = (value: string | undefined) => (value && UUID.test(value) ? value : '')
+const id = (value: string | undefined) => (value && isUuid(value) ? value : '')
 
 type Search = {
   date?: string

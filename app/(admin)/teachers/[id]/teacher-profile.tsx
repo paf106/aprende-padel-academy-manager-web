@@ -16,11 +16,10 @@ import { buildSettlements, settlementRecord } from '@/lib/data/billing'
 import { teacherName } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import dynamic from 'next/dynamic'
+import { weekdayNames } from '@/lib/core/labels'
 
 // Opened on a click: its code is downloaded then, not with every visit to the page.
 const TeacherFormDrawer = dynamic(() => import('../teacher-form-drawer').then((m) => m.TeacherFormDrawer))
-
-const DAYS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 
 export function TeacherProfile({ id, today }: { id: string; today: string }) {
   const toast = useToast()
@@ -129,7 +128,7 @@ export function TeacherProfile({ id, today }: { id: string; today: string }) {
                 <li key={g.id} className="rounded-xl border border-border p-3 text-sm">
                   <p className="font-medium">{g.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {clubLabel(g.clubId)} · {DAYS[g.weekday]} {g.start} · {g.duration} min ·{' '}
+                    {clubLabel(g.clubId)} · {weekdayNames[g.weekday - 1]} {g.start} · {g.duration} min ·{' '}
                     {categoryLabels[g.category]} · {levelLabels[g.level]}
                   </p>
                 </li>

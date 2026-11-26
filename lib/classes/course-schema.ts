@@ -1,11 +1,12 @@
 import type { AppData } from '@/lib/data/types'
 import { formatDate } from '@/lib/core/format'
 import { z } from 'zod'
+import { durationSchema } from '@/lib/classes/durations'
 import { dateField, timeField } from '@/lib/core/validation'
 import { defaultCapacity } from '@/lib/classes/capacity'
 import { slotsOverlap } from '@/lib/classes/sessions'
 import { addDays, isoWeekday } from '@/lib/core/calendar-nav'
-import { studentCategories, studentLevels, type StudentCategory } from '@/lib/core/types'
+import { studentCategories, studentLevels, type StudentCategory, type ClassDuration } from '@/lib/core/types'
 
 export const courseSchema = z
   .object({
@@ -18,7 +19,7 @@ export const courseSchema = z
     endsOn: dateField('Indica la fecha de fin'),
     weekdays: z.array(z.number().int().min(1).max(7)).min(1, 'Elige al menos un día de la semana'),
     start: timeField('Indica la hora'),
-    duration: z.union([z.literal(60), z.literal(90)]),
+    duration: durationSchema,
     studentIds: z.array(z.string()),
   })
   .superRefine((value, context) => {
@@ -55,7 +56,7 @@ export const emptyCourseInput: CourseInput = {
 }
 
 type CourseSchedule = Pick<CourseInput, 'startsOn' | 'endsOn' | 'weekdays' | 'start' | 'duration'>
-export type CourseSlot = { date: string; start: string; duration: 60 | 90 }
+export type CourseSlot = { date: string; start: string; duration: ClassDuration }
 
 const MAX_COURSE_DAYS = 120
 

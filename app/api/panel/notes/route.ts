@@ -1,7 +1,7 @@
 import { currentAdmin } from '@/lib/auth'
 import { countNotes, readNote } from '@/lib/services/notes'
+import { isUuid } from '@/lib/core/uuid'
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MAX_IDS = 100
 
 const json = (body: unknown, status = 200) =>
@@ -19,14 +19,14 @@ export async function GET(request: Request) {
   try {
     const session = params.get('session')
     if (session !== null) {
-      if (!UUID.test(session)) return json({ ok: false, error: 'La clase no es válida.' }, 400)
+      if (!isUuid(session)) return json({ ok: false, error: 'La clase no es válida.' }, 400)
       return json({ ok: true, note: await readNote(organizationId, session) })
     }
     const count = params.get('count')
     if (count !== null) {
       const ids = count
         .split(',')
-        .filter((id) => UUID.test(id))
+        .filter((id) => isUuid(id))
         .slice(0, MAX_IDS)
       return json({ ok: true, count: ids.length === 0 ? 0 : await countNotes(organizationId, ids) })
     }

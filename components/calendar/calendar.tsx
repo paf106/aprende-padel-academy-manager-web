@@ -13,6 +13,7 @@ import {
 import { freeDurationAt, layoutDayEvents, type BusyRange } from '@/lib/core/calendar'
 import { shiftDate, weekDays } from '@/lib/core/calendar-nav'
 import { cn } from '@/lib/core/cn'
+import type { ClassDuration } from '@/lib/core/types'
 
 export type CalendarTone =
   'brand' | 'info' | 'danger' | 'warning' | 'neutral' | 'teal' | 'indigo' | 'pink' | 'slate'
@@ -58,7 +59,7 @@ const PX_PER_HOUR = 56
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 const SLOT_MINUTES = 30
 
-export type SlotSelection = { date: string; start: string; duration: 60 | 90 }
+export type SlotSelection = { date: string; start: string; duration: ClassDuration }
 export type CalendarDraft = { date: string; start: string; duration: number; title?: string }
 
 const formatTime = (minutes: number) =>
@@ -305,7 +306,7 @@ function TimeGrid({
   const height = hours.length * PX_PER_HOUR
   const nowMinutes = useNowMinutes(timeZone)
   const [hover, setHover] = useState<{ day: string; minutes: number } | null>(null)
-  const [drag, setDrag] = useState<{ day: string; start: number; duration: 60 | 90 } | null>(null)
+  const [drag, setDrag] = useState<{ day: string; start: number; duration: ClassDuration } | null>(null)
 
   const minutesAt = (event: React.PointerEvent<HTMLDivElement>) => {
     const y = event.clientY - event.currentTarget.getBoundingClientRect().top

@@ -6,6 +6,7 @@ import type {
   StudentGender,
   StudentLevel,
   AttendanceStatus,
+  ClassDuration,
 } from '@/lib/core/types'
 import type { CoursePrices } from '@/lib/payments/courses'
 import type { ExtraRates } from '@/lib/payments/extras'
@@ -70,7 +71,7 @@ export type Group = {
   level: StudentLevel
   weekday: number
   start: string
-  duration: 60 | 90
+  duration: ClassDuration
   startsOn: string
   endsOn: string
   active: boolean
@@ -90,7 +91,7 @@ export type Course = {
   endsOn: string
   weekdays: number[]
   start: string
-  duration: 60 | 90
+  duration: ClassDuration
   studentIds: string[]
   active: boolean
 }
@@ -101,7 +102,7 @@ export type Session = {
   teacherId: string
   date: string
   start: string
-  duration: 60 | 90
+  duration: ClassDuration
   category: StudentCategory
   status: ClassStatus
   studentIds: string[]

@@ -14,7 +14,12 @@ export const attendanceStatuses = ['unmarked', 'present', 'absent'] as const
 export type AttendanceStatus = (typeof attendanceStatuses)[number]
 
 export type ModuleId = 'classes' | 'courts' | 'payments' | 'inventory' | 'tournaments'
-export type PaymentMethod = 'cash' | 'transfer' | 'bizum'
+export const paymentMethods = ['cash', 'transfer', 'bizum'] as const
+export type PaymentMethod = (typeof paymentMethods)[number]
+
+/** Lengths of a class in minutes. */
+export const classDurations = [60, 90] as const
+export type ClassDuration = (typeof classDurations)[number]
 
 export const cancellationReasons = [
   'rain',

@@ -12,6 +12,7 @@ import {
   type CancellationReason,
   type StudentLevel,
   type AttendanceStatus,
+  type ClassDuration,
 } from '@/lib/core/types'
 import {
   Calendar,
@@ -139,7 +140,9 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
   const [removeScope, setRemoveScope] = useState<'one' | 'following'>('one')
   const [massClub, setMassClub] = useState(activeClubs[0]?.id ?? '')
   const [massDate, setMassDate] = useState(today)
-  const [newSlot, setNewSlot] = useState<{ date: string; start: string; duration: 60 | 90 } | null>(null)
+  const [newSlot, setNewSlot] = useState<{ date: string; start: string; duration: ClassDuration } | null>(
+    null,
+  )
   const [draft, setDraft] = useState<CalendarDraft | null>(null)
 
   // Date, view, filters and the open class live in the address, so a reload or a shared link brings you back here.
@@ -293,7 +296,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
     setMassOpen(true)
   }
 
-  const openNew = (day: string, start: string | null, duration: 60 | 90 = 60) => {
+  const openNew = (day: string, start: string | null, duration: ClassDuration = 60) => {
     setSelectedId(null)
     setNewSlot({ date: day, start: start ?? '19:00', duration })
   }

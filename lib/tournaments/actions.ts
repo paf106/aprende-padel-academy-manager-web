@@ -22,12 +22,11 @@ import {
 } from '@/lib/tournaments/service'
 import type { EntryStatus } from '@/lib/tournaments/types'
 import { getSupabaseServer } from '@/lib/supabase/server'
+import { isUuid } from '@/lib/core/uuid'
 
 export type ActionResult<T = null> =
   | { ok: true; data: T }
   | { ok: false; error: string; /** Messages by form field. */ errors?: Record<string, string> }
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** The signed-in admin, if the organization has the module. */
 async function admin(): Promise<Who | null> {
@@ -68,7 +67,7 @@ export async function updateTournamentAction(
 ): Promise<ActionResult> {
   const who = await admin()
   if (!who) return denied
-  if (!UUID.test(id)) return invalidId
+  if (!isUuid(id)) return invalidId
   const current = await getTournament(who.organizationId, id)
   if (!current) return { ok: false, error: 'No encontramos el torneo.' }
   const merged = validateMerged(inputOf(current), patch)
@@ -85,7 +84,7 @@ export async function setTournamentStatusAction(
 ): Promise<ActionResult> {
   const who = await admin()
   if (!who) return denied
-  if (!UUID.test(id)) return invalidId
+  if (!isUuid(id)) return invalidId
   if (status !== 'open' && status !== 'cancelled') return invalidValue
   if (reason !== undefined && (typeof reason !== 'string' || reason.length > 500)) return invalidValue
   const result = await setTournamentStatus(who, id, status, reason)
@@ -95,7 +94,7 @@ export async function setTournamentStatusAction(
 export async function deleteTournamentAction(id: string): Promise<ActionResult> {
   const who = await admin()
   if (!who) return denied
-  if (!UUID.test(id)) return invalidId
+  if (!isUuid(id)) return invalidId
   const result = await deleteTournament(who, id)
   return result.ok ? { ok: true, data: null } : fromFailure(result)
 }
@@ -107,9 +106,9 @@ export async function addEntryAction(
 ): Promise<ActionResult<{ status: EntryStatus }>> {
   const who = await admin()
   if (!who) return denied
-  if (!UUID.test(id) || players.length < 1 || players.length > 2) return invalidId
+  if (!isUuid(id) || players.length < 1 || players.length > 2) return invalidId
   const clean = players.map((p) => ({
-    studentId: p.studentId && UUID.test(p.studentId) ? p.studentId : undefined,
+    studentId: p.studentId && isUuid(p.studentId) ? p.studentId : undefined,
     guestName: p.guestName?.trim().slice(0, 120) || undefined,
     guestPhone: p.guestPhone?.trim().slice(0, 24) || undefined,
   }))
@@ -126,7 +125,7 @@ export async function removePlayerAction(
 ): Promise<ActionResult<{ promoted: number }>> {
   const who = await admin()
   if (!who) return denied
-  if (!UUID.test(id) || !UUID.test(playerId)) return invalidId
+  if (!isUuid(id) || !isUuid(playerId)) return invalidId
   const result = await removePlayer(who, id, playerId)
   return result.ok ? { ok: true, data: result.data } : fromFailure(result)
 }
@@ -137,7 +136,7 @@ export async function removeEntryAction(
 ): Promise<ActionResult<{ promoted: number }>> {
   const who = await admin()
   if (!who) return denied
-  if (!UUID.test(id) || !UUID.test(entryId)) return invalidId
+  if (!isUuid(id) || !isUuid(entryId)) return invalidId
   const result = await removeEntry(who, id, entryId)
   return result.ok ? { ok: true, data: result.data } : fromFailure(result)
 }
@@ -145,7 +144,7 @@ export async function removeEntryAction(
 export async function pairEntriesAction(id: string, a: string, b: string): Promise<ActionResult> {
   const who = await admin()
   if (!who) return denied
-  if (!UUID.test(id) || !UUID.test(a) || !UUID.test(b)) return invalidId
+  if (!isUuid(id) || !isUuid(a) || !isUuid(b)) return invalidId
   const result = await pairEntries(who, id, a, b)
   return result.ok ? { ok: true, data: null } : fromFailure(result)
 }
@@ -157,7 +156,7 @@ export async function setEntryStatusAction(
 ): Promise<ActionResult> {
   const who = await admin()
   if (!who) return denied
-  if (!UUID.test(id) || !UUID.test(entryId)) return invalidId
+  if (!isUuid(id) || !isUuid(entryId)) return invalidId
   if (status !== 'confirmed' && status !== 'waitlist') return invalidValue
   const result = await setEntryStatus(who, id, entryId, status)
   return result.ok ? { ok: true, data: null } : fromFailure(result)

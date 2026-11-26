@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { durationSchema } from '@/lib/classes/durations'
 import { dateField, timeField } from '@/lib/core/validation'
 import { defaultCapacity } from '@/lib/classes/capacity'
 import { slotsOverlap, type TimeSlot } from '@/lib/classes/sessions'
@@ -11,7 +12,7 @@ export const sessionSchema = z
     kind: z.enum(['group', 'private']),
     date: dateField('Indica el día'),
     start: timeField('Indica la hora'),
-    duration: z.union([z.literal(60), z.literal(90)]),
+    duration: durationSchema,
     clubId: z.string().min(1, 'Elige la sede'),
     teacherId: z.string().min(1, 'Elige el profesor'),
     category: z.enum(studentCategories),

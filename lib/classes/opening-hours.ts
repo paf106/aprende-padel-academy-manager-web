@@ -1,3 +1,4 @@
+import { weekdayNames } from '@/lib/core/labels'
 import { z } from 'zod'
 
 export const amenityIds = [
@@ -33,15 +34,9 @@ export const amenityLabels: Record<Amenity, string> = {
 
 export const weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 export type Weekday = (typeof weekdays)[number]
-export const weekdayLabels: Record<Weekday, string> = {
-  mon: 'Lunes',
-  tue: 'Martes',
-  wed: 'Miércoles',
-  thu: 'Jueves',
-  fri: 'Viernes',
-  sat: 'Sábado',
-  sun: 'Domingo',
-}
+export const weekdayLabels: Record<Weekday, string> = Object.fromEntries(
+  weekdays.map((day, index) => [day, weekdayNames[index]]),
+) as Record<Weekday, string>
 
 export type TimeRange = { open: string; close: string }
 /** A missing day, or one with no ranges, is closed. */

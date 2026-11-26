@@ -9,12 +9,13 @@ import { defaultCapacity } from '@/lib/classes/capacity'
 import { emptyGroupInput, groupConflicts, groupSchema, type GroupInput } from '@/lib/classes/group-schema'
 import { todayInOrg } from '@/lib/core/dates'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
-import { studentCategories, studentLevels } from '@/lib/core/types'
+import { studentCategories, studentLevels, type ClassDuration } from '@/lib/core/types'
 import { validate } from '@/lib/core/validation'
 import { fullName, teacherName, type Group } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import { Notice } from '@/components/ds/notice'
 import { WEEKDAY_OPTIONS } from '@/lib/classes/weekdays'
+import { DURATION_OPTIONS } from '@/lib/classes/durations'
 
 const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>) =>
   values.map((value) => ({ value, label: labels[value] }))
@@ -151,11 +152,8 @@ export function GroupFormDrawer({ group, onClose }: { group?: Group; onClose: ()
         <SelectField
           label="Duración"
           value={String(values.duration)}
-          onChange={(v) => patch({ duration: Number(v) as 60 | 90 })}
-          options={[
-            { value: '60', label: '60 min' },
-            { value: '90', label: '90 min' },
-          ]}
+          onChange={(v) => patch({ duration: Number(v) as ClassDuration })}
+          options={DURATION_OPTIONS}
         />
       </div>
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">

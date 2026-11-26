@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { addDays } from '@/lib/core/calendar-nav'
 import { isIsoDate, isMonth } from '@/lib/core/dates'
-import { cancellationReasons } from '@/lib/core/types'
+import { cancellationReasons, paymentMethods } from '@/lib/core/types'
 import { oldestMonth } from '@/lib/api/context'
 import { ApiProblem } from '@/lib/api/problem'
 
@@ -14,7 +14,7 @@ export const month = z.string().refine(isMonth, 'Mes no válido (AAAA-MM)').desc
 
 export const idParam = z.object({ id: uuid })
 
-export const paymentMethod = z.enum(['cash', 'transfer', 'bizum'])
+export const paymentMethod = z.enum(paymentMethods)
 export const attendanceStatus = z.enum(['unmarked', 'present', 'absent'])
 export const classStatus = z.enum(['pending', 'completed', 'cancelled'])
 

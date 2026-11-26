@@ -60,3 +60,14 @@ export const cancellationReasonLabels: Record<CancellationReason, string> = {
 /** Individual, couple or family, depending on how many students share the billing account. */
 export const accountKindLabel = (memberCount: number) =>
   memberCount <= 1 ? 'Individual' : memberCount === 2 ? 'Pareja' : 'Familia'
+
+/** Monday to Sunday in Spanish: index 0 is Monday, so the ISO weekday (1 to 7) is the position plus one. */
+export const weekdayNames = [
+  'Lunes',
+  'Martes',
+  'Miércoles',
+  'Jueves',
+  'Viernes',
+  'Sábado',
+  'Domingo',
+] as const

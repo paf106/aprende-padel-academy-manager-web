@@ -5,6 +5,7 @@ import { getCurrentClaims } from '@/lib/auth'
 import { TABLES, tableName, type Changes, type Row } from '@/lib/db/mapping'
 import { buildSteps } from '@/lib/db/steps'
 import { getSupabaseServer } from '@/lib/supabase/server'
+import { isUuid } from '@/lib/core/uuid'
 
 /** The shape of what the browser sends, checked on the server because anyone can call a server action. */
 const MAX_ROWS = 5000
@@ -17,12 +18,10 @@ const changesSchema = z.object({
 /** `expired`: the session ended; the browser keeps what the person typed and offers to sign in again. */
 export type PersistResult = { ok: true } | { ok: false; error: string; expired?: true }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
 function invalidId(rows: Row[]) {
   for (const row of rows) {
     for (const [column, value] of Object.entries(row)) {
-      if (typeof value === 'string' && (column === 'id' || column.endsWith('_id')) && !UUID.test(value)) {
+      if (typeof value === 'string' && (column === 'id' || column.endsWith('_id')) && !isUuid(value)) {
         return `${column} no es un identificador válido`
       }
     }

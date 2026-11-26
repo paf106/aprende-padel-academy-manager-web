@@ -2,15 +2,13 @@ import { createClient } from '@supabase/supabase-js'
 import { ApiProblem, problems } from '@/lib/api/problem'
 import { getSupabaseService } from '@/lib/supabase/service'
 import type { Principal } from '@/lib/services/types'
+import { isUuid } from '@/lib/core/uuid'
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-export const isUuid = (value: unknown): value is string => typeof value === 'string' && UUID.test(value)
-
-/**
+export /**
  * Verifies the bearer token and reads who is calling. The role and the ids come from app_metadata, which users cannot
  * edit: admins and teachers of an organization, and the billing account of a student login.
  */
-export async function authenticate(request: Request): Promise<Principal> {
+async function authenticate(request: Request): Promise<Principal> {
   const token = request.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1]
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY

@@ -1,14 +1,15 @@
 import { addDays, isoWeekday } from '@/lib/core/calendar-nav'
+import type { ClassDuration } from '@/lib/core/types'
 
 export type GroupSchedule = {
   weekday: number
   start: string
-  duration: 60 | 90
+  duration: ClassDuration
   startsOn: string
   endsOn: string
   active: boolean
 }
-export type GeneratedSlot = { date: string; start: string; duration: 60 | 90 }
+export type GeneratedSlot = { date: string; start: string; duration: ClassDuration }
 type ExistingSession = { id: string; groupId: string; date: string; status: string; manual?: boolean }
 
 /** Weekly classes of a group are generated from its start date until the end of the season. */

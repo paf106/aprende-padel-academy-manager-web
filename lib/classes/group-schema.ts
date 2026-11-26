@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { durationSchema } from '@/lib/classes/durations'
 import { dateField, timeField } from '@/lib/core/validation'
 import { defaultCapacity } from '@/lib/classes/capacity'
 import { slotsOverlap } from '@/lib/classes/sessions'
@@ -13,7 +14,7 @@ export const groupSchema = z
     level: z.enum(studentLevels),
     weekday: z.number().int().min(1).max(7),
     start: timeField('Indica la hora'),
-    duration: z.union([z.literal(60), z.literal(90)]),
+    duration: durationSchema,
     startsOn: dateField('Indica la fecha de inicio'),
     endsOn: z.union([z.literal(''), dateField()]),
     studentIds: z.array(z.string()),

@@ -1,5 +1,10 @@
 import { z } from 'zod'
-import { cancellationReasons, type CancellationReason, type PaymentMethod } from '@/lib/core/types'
+import {
+  cancellationReasons,
+  paymentMethods,
+  type CancellationReason,
+  type PaymentMethod,
+} from '@/lib/core/types'
 
 export type BillingSettings = {
   /** Classes the monthly fee covers for each weekly class (4 in a standard month). A month with fewer classes is prorated; one with more charges the extra class. */
@@ -16,7 +21,7 @@ export const defaultBillingSettings: BillingSettings = {
   includedPerWeeklyClass: 4,
   creditReasons: ['rain', 'bad_weather', 'teacher_absent', 'teacher_late'],
   leaveNoticeDays: 10,
-  allowedPaymentMethods: ['cash', 'transfer', 'bizum'],
+  allowedPaymentMethods: [...paymentMethods],
 }
 
 const dayNumber = (date: string) => Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000)
@@ -38,7 +43,5 @@ export const billingSettingsSchema = z.object({
     .int('Indica un número entero')
     .min(0, 'No puede ser negativo')
     .max(60, 'Máximo 60 días'),
-  allowedPaymentMethods: z
-    .array(z.enum(['cash', 'transfer', 'bizum']))
-    .min(1, 'Permite al menos un método de pago'),
+  allowedPaymentMethods: z.array(z.enum(paymentMethods)).min(1, 'Permite al menos un método de pago'),
 })

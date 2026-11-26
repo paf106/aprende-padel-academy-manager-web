@@ -2,8 +2,7 @@
 
 import { requireAdminOrg } from '@/lib/auth'
 import { NOTE_MAX_LENGTH, saveNote, type SessionNote } from '@/lib/services/notes'
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { isUuid } from '@/lib/core/uuid'
 
 export type NoteSave =
   { ok: true; note: SessionNote | null } | { ok: false; error: string; changed?: boolean }
@@ -15,7 +14,7 @@ export async function saveSessionNote(
   expectedUpdatedAt: string | null,
 ): Promise<NoteSave> {
   const who = await requireAdminOrg()
-  if (!UUID.test(sessionId)) return { ok: false, error: 'La clase no es válida.' }
+  if (!isUuid(sessionId)) return { ok: false, error: 'La clase no es válida.' }
   if (typeof body !== 'string' || (expectedUpdatedAt !== null && typeof expectedUpdatedAt !== 'string'))
     return { ok: false, error: 'La nota no es válida.' }
   if (body.length > NOTE_MAX_LENGTH) return { ok: false, error: `Máximo ${NOTE_MAX_LENGTH} caracteres.` }

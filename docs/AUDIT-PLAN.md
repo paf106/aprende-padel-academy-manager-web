@@ -118,7 +118,7 @@ skill `software-design`. Cada punto es un commit atómico. Leyenda igual que arr
 ## Fase 5. Duplicación y estructura
 
 - [x] D1. `ORG_TIME_ZONE` y `todayInOrg()`
-- [ ] D2. Una sola definición de UUID, duraciones, métodos de pago y días de la semana
+- [x] D2. Una sola definición de UUID, duraciones, métodos de pago y días de la semana
 - [ ] D3. Filtros y estado de listas compartidos en `components/crud`
 - [ ] D4. Dividir los archivos más grandes
 - [ ] D5. Sacar de `lib/core` lo que usa React o el navegador

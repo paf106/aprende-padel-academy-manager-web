@@ -19,11 +19,10 @@ import { fullName } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import { ageOn } from '@/lib/payments/pricing'
 import dynamic from 'next/dynamic'
+import { weekdayNames } from '@/lib/core/labels'
 
 // Opened on a click: its code is downloaded then, not with every visit to the page.
 const StudentFormDrawer = dynamic(() => import('../student-form-drawer').then((m) => m.StudentFormDrawer))
-
-const DAYS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 
 export function StudentProfile({ id, today }: { id: string; today: string }) {
   const toast = useToast()
@@ -200,7 +199,7 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
                 <li key={g.id} className="rounded-xl border border-border p-3 text-sm">
                   <p className="font-medium">{g.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {clubLabel(g.clubId)} · {DAYS[g.weekday]} {g.start} · {g.duration} min ·{' '}
+                    {clubLabel(g.clubId)} · {weekdayNames[g.weekday - 1]} {g.start} · {g.duration} min ·{' '}
                     {teacherLabel(g.teacherId)}
                   </p>
                 </li>
