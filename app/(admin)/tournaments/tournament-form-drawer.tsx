@@ -72,10 +72,14 @@ export function TournamentFormDrawer({
     if (!checked.ok) return setErrors(checked.errors)
     setErrors({})
     setBusy(true)
-    const result = tournament
-      ? await updateTournamentAction(tournament.id, checked.data)
-      : await createTournamentAction(checked.data)
-    setBusy(false)
+    let result
+    try {
+      result = tournament
+        ? await updateTournamentAction(tournament.id, checked.data)
+        : await createTournamentAction(checked.data)
+    } finally {
+      setBusy(false)
+    }
     if (!result.ok) {
       setErrors(result.errors ?? { _: result.error })
       if (!result.errors) toast(result.error, 'error')

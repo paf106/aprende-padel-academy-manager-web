@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ds/button'
 import { Drawer } from '@/components/ds/drawer'
+import { useToast } from '@/components/ds/toast'
 import { ConfirmDialog } from './confirm-dialog'
 
 export function FormDrawer({
@@ -18,7 +19,8 @@ export function FormDrawer({
   title: string
   description?: string
   submitLabel?: string
-  onSubmit: () => void
+  /** May be async: while it runs the form cannot be sent again. */
+  onSubmit: () => void | Promise<unknown>
   onClose: () => void
   children: ReactNode
 }) {
@@ -26,15 +28,26 @@ export function FormDrawer({
   const formRef = useRef<HTMLFormElement>(null)
   const [dirty, setDirty] = useState(false)
   const [asking, setAsking] = useState(false)
+  const [pending, setPending] = useState(false)
+  const toast = useToast()
 
   if (!open && (dirty || asking)) {
     setDirty(false)
     setAsking(false)
   }
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault()
-    onSubmit()
+    if (pending) return
+    setPending(true)
+    try {
+      await onSubmit()
+    } catch (error) {
+      console.error('form submit failed', error)
+      toast('No se pudo guardar. Inténtalo de nuevo.', 'error')
+    } finally {
+      setPending(false)
+    }
     // Once the errors are on screen, the first field with one gets the focus so it is read out.
     setTimeout(() => {
       formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
@@ -60,7 +73,7 @@ export function FormDrawer({
             <Button variant="secondary" onClick={requestClose}>
               Volver
             </Button>
-            <Button type="submit" form={formId}>
+            <Button type="submit" form={formId} disabled={pending}>
               {submitLabel}
             </Button>
           </>

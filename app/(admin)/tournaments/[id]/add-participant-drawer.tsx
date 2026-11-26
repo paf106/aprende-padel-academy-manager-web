@@ -55,15 +55,22 @@ export function AddParticipantDrawer({
   async function submit() {
     setBusy(true)
     setError('')
-    const result = await addEntryAction(
-      tournament.id,
-      players.map((p) =>
-        p.mode === 'student'
-          ? { studentId: p.studentId }
-          : { guestName: p.name.trim(), guestPhone: p.phone.trim() || undefined },
-      ),
-    )
-    setBusy(false)
+    let result
+    try {
+      result = await addEntryAction(
+        tournament.id,
+        players.map((p) =>
+          p.mode === 'student'
+            ? { studentId: p.studentId }
+            : { guestName: p.name.trim(), guestPhone: p.phone.trim() || undefined },
+        ),
+      )
+    } catch (error) {
+      console.error('add participant failed', error)
+      return setError('No se pudo añadir al participante. Inténtalo de nuevo.')
+    } finally {
+      setBusy(false)
+    }
     if (!result.ok) return setError(result.error)
     toast(
       result.data.status === 'waitlist'

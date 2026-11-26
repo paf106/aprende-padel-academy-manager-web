@@ -63,8 +63,15 @@ export function SessionNote({
   async function save() {
     setBusy(true)
     setError('')
-    const result = await saveSessionNote(sessionId, text, saved?.updatedAt ?? null)
-    setBusy(false)
+    let result
+    try {
+      result = await saveSessionNote(sessionId, text, saved?.updatedAt ?? null)
+    } catch (error) {
+      console.error('save note failed', error)
+      return setError('No se pudo guardar la nota. Inténtalo de nuevo.')
+    } finally {
+      setBusy(false)
+    }
     if (!result.ok) {
       setChanged(Boolean(result.changed))
       return setError(result.error)

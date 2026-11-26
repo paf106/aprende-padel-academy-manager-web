@@ -78,11 +78,16 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
     message: (data: T) => string,
     after?: () => void,
   ) {
-    const result = await action()
-    if (!result.ok) return toast(result.error, 'error')
-    toast(message(result.data))
-    router.refresh()
-    after?.()
+    try {
+      const result = await action()
+      if (!result.ok) return toast(result.error, 'error')
+      toast(message(result.data))
+      router.refresh()
+      after?.()
+    } catch (error) {
+      console.error('tournament action failed', error)
+      toast('No se pudo completar la acción. Inténtalo de nuevo.', 'error')
+    }
   }
 
   const promoted = (n: number) =>
