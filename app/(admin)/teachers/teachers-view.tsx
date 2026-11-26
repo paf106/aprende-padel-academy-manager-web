@@ -9,11 +9,10 @@ import { EntityList } from '@/components/crud/entity-list'
 import { Badge, ActiveBadge } from '@/components/ds/badge'
 import type { FilterDef } from '@/components/ds/filter-bar'
 import { useToast } from '@/components/ds/toast'
-import { teacherDeletionBlockers } from '@/lib/classes/deletion'
+import { teacherDeletionBlockers, teacherUsage } from '@/lib/classes/deletion'
 import { formatMoney } from '@/lib/core/money'
 import { buildSettlements } from '@/lib/data/billing'
 import { teacherName, type Club, type Teacher } from '@/lib/data/types'
-import { teacherUsage } from '@/lib/data/mutations'
 import { useAppData } from '@/lib/data/provider'
 import dynamic from 'next/dynamic'
 
@@ -152,7 +151,7 @@ export function TeachersView({ today }: { today: string }) {
           open
           name={teacherName(deleting)}
           person
-          blockers={teacherDeletionBlockers(teacherUsage(groups, deleting.id))}
+          blockers={teacherDeletionBlockers(teacherUsage(demo, deleting.id))}
           onClose={() => setDeleting(null)}
           onDelete={() => {
             actions.deleteTeacher(deleting.id)

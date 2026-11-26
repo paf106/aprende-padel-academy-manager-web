@@ -9,7 +9,7 @@ import { Badge, ActiveBadge } from '@/components/ds/badge'
 import type { FilterDef } from '@/components/ds/filter-bar'
 import { useToast } from '@/components/ds/toast'
 import { defaultCapacity } from '@/lib/classes/capacity'
-import { groupDeletionBlockers } from '@/lib/classes/deletion'
+import { groupDeletionBlockers, groupUsage } from '@/lib/classes/deletion'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { studentCategories, studentLevels } from '@/lib/core/types'
 import type { Club, Group, Teacher } from '@/lib/data/types'
@@ -165,10 +165,7 @@ export function GroupsView() {
           sessionIds={sessions
             .filter((s) => s.groupId === deleting.id && s.status === 'pending')
             .map((s) => s.id)}
-          blockers={groupDeletionBlockers({
-            completedSessions: sessions.filter((s) => s.groupId === deleting.id && s.status === 'completed')
-              .length,
-          })}
+          blockers={groupDeletionBlockers(groupUsage({ sessions }, deleting.id))}
           onClose={() => setDeleting(null)}
           onDelete={() => {
             actions.deleteGroup(deleting.id)

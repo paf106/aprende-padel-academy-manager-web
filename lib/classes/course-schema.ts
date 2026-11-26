@@ -1,3 +1,4 @@
+import type { AppData } from '@/lib/data/types'
 import { formatDate } from '@/lib/core/format'
 import { z } from 'zod'
 import { defaultCapacity } from '@/lib/classes/capacity'
@@ -94,6 +95,13 @@ export function courseConflicts(input: {
     }
   }
   return errors
+}
+
+export function courseUsage(state: Pick<AppData, 'sessions'>, courseId: string) {
+  return {
+    completedSessions: state.sessions.filter((s) => s.courseId === courseId && s.status === 'completed')
+      .length,
+  }
 }
 
 export function courseDeletionBlockers(usage: { completedSessions: number }) {

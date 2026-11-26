@@ -10,11 +10,10 @@ import { EntityList } from '@/components/crud/entity-list'
 import { Badge, ActiveBadge } from '@/components/ds/badge'
 import type { FilterDef } from '@/components/ds/filter-bar'
 import { useToast } from '@/components/ds/toast'
-import { studentDeletionBlockers } from '@/lib/classes/deletion'
+import { studentDeletionBlockers, studentUsage } from '@/lib/classes/deletion'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { studentCategories, studentLevels } from '@/lib/core/types'
 import { fullName, type Club, type Student } from '@/lib/data/types'
-import { studentUsage } from '@/lib/data/mutations'
 import { useAppData } from '@/lib/data/provider'
 import dynamic from 'next/dynamic'
 
@@ -57,7 +56,8 @@ const buildFilters = (clubs: readonly Club[]): FilterDef[] => [
 export function StudentsView() {
   const router = useRouter()
   const toast = useToast()
-  const { students, groups, activeClubs, clubLabel, actions } = useAppData()
+  const app = useAppData()
+  const { students, groups, activeClubs, clubLabel, actions } = app
   const filters = buildFilters(activeClubs)
   const [query, setQuery] = useState('')
   // The box answers every keystroke at once; the list behind it may lag a moment on a long list.
@@ -170,7 +170,7 @@ export function StudentsView() {
           open
           name={fullName(deleting)}
           person
-          blockers={studentDeletionBlockers(studentUsage(groups, deleting.id))}
+          blockers={studentDeletionBlockers(studentUsage(app, deleting.id))}
           onClose={() => setDeleting(null)}
           onDelete={() => {
             actions.deleteStudent(deleting.id)

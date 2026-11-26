@@ -13,7 +13,7 @@ import { Dropdown } from '@/components/ds/dropdown'
 import type { FilterDef } from '@/components/ds/filter-bar'
 import { Input, Label } from '@/components/ds/input'
 import { useToast } from '@/components/ds/toast'
-import { clubDeletionBlockers } from '@/lib/classes/deletion'
+import { clubDeletionBlockers, clubUsage } from '@/lib/classes/deletion'
 import type { ClubColor } from '@/lib/classes/club-schema'
 import { cn } from '@/lib/core/cn'
 import type { Club } from '@/lib/data/types'
@@ -38,7 +38,8 @@ const filters: FilterDef[] = [
 
 export function ClubsView() {
   const toast = useToast()
-  const { clubs, groups, students, teachers, closures, activeClubs, clubLabel, actions } = useAppData()
+  const app = useAppData()
+  const { clubs, groups, students, closures, activeClubs, clubLabel, actions } = app
   const [query, setQuery] = useState('')
   // The box answers every keystroke at once; the list behind it may lag a moment on a long list.
   const deferredQuery = useDeferredValue(query)
@@ -224,11 +225,7 @@ export function ClubsView() {
         <DeleteDialog
           open
           name={deleting.name}
-          blockers={clubDeletionBlockers({
-            groups: groups.filter((g) => g.clubId === deleting.id).length,
-            students: students.filter((s) => s.clubId === deleting.id).length,
-            teachers: teachers.filter((t) => t.clubIds.includes(deleting.id)).length,
-          })}
+          blockers={clubDeletionBlockers(clubUsage(app, deleting.id))}
           onClose={() => setDeleting(null)}
           onDelete={() => {
             actions.deleteClub(deleting.id)

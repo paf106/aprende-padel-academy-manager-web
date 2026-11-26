@@ -3,15 +3,20 @@ import {
   courseConflicts,
   courseDeletionBlockers,
   courseSchema,
+  courseUsage,
   generateCourseSlots,
 } from '@/lib/classes/course-schema'
 import { clubSchema } from '@/lib/classes/club-schema'
 import { expandClosedDays } from '@/lib/classes/closures'
 import {
   clubDeletionBlockers,
+  clubUsage,
   groupDeletionBlockers,
+  groupUsage,
   studentDeletionBlockers,
+  studentUsage,
   teacherDeletionBlockers,
+  teacherUsage,
 } from '@/lib/classes/deletion'
 import { groupConflicts, groupSchema } from '@/lib/classes/group-schema'
 import { studentSchema } from '@/lib/classes/student-schema'
@@ -20,7 +25,7 @@ import { created, defineRoute, noContent, ok, type DefinedRoute } from '@/lib/ap
 import { paginate, pageQuery } from '@/lib/api/pagination'
 import { ApiProblem, problems, type FieldError } from '@/lib/api/problem'
 import { pageOf, uuid } from '@/lib/api/v1/schemas'
-import { mutations, studentUsage, teacherUsage } from '@/lib/data/mutations'
+import { mutations } from '@/lib/data/mutations'
 import {
   fullName,
   teacherName,
@@ -263,7 +268,7 @@ export const adminRoutes: DefinedRoute[] = [
     update: (d, id, i) => mutations.updateStudent(d, id, i),
     setActive: mutations.setStudentActive,
     remove: mutations.deleteStudent,
-    blockers: (d, id) => studentDeletionBlockers(studentUsage(d.groups, id)),
+    blockers: (d, id) => studentDeletionBlockers(studentUsage(d, id)),
   }),
   ...crud<Teacher>({
     resource: 'teachers',
@@ -278,7 +283,7 @@ export const adminRoutes: DefinedRoute[] = [
     update: (d, id, i) => mutations.updateTeacher(d, id, i),
     setActive: mutations.setTeacherActive,
     remove: mutations.deleteTeacher,
-    blockers: (d, id) => teacherDeletionBlockers(teacherUsage(d.groups, id)),
+    blockers: (d, id) => teacherDeletionBlockers(teacherUsage(d, id)),
   }),
   ...crud<Club>({
     resource: 'clubs',
@@ -307,12 +312,7 @@ export const adminRoutes: DefinedRoute[] = [
     update: (d, id, i) => mutations.updateClub(d, id, i),
     setActive: mutations.setClubActive,
     remove: mutations.deleteClub,
-    blockers: (d, id) =>
-      clubDeletionBlockers({
-        groups: d.groups.filter((g) => g.clubId === id).length,
-        students: d.students.filter((s) => s.clubId === id).length,
-        teachers: d.teachers.filter((t) => t.clubIds.includes(id)).length,
-      }),
+    blockers: (d, id) => clubDeletionBlockers(clubUsage(d, id)),
   }),
   ...crud<Group>({
     resource: 'groups',
@@ -356,10 +356,7 @@ export const adminRoutes: DefinedRoute[] = [
     },
     setActive: mutations.setGroupActive,
     remove: mutations.deleteGroup,
-    blockers: (d, id) =>
-      groupDeletionBlockers({
-        completedSessions: d.sessions.filter((s) => s.groupId === id && s.status === 'completed').length,
-      }),
+    blockers: (d, id) => groupDeletionBlockers(groupUsage(d, id)),
   }),
   ...crud<Course>({
     resource: 'courses',
@@ -393,9 +390,6 @@ export const adminRoutes: DefinedRoute[] = [
     update: (d, id, i) => mutations.updateCourse(d, id, i),
     setActive: mutations.setCourseActive,
     remove: mutations.deleteCourse,
-    blockers: (d, id) =>
-      courseDeletionBlockers({
-        completedSessions: d.sessions.filter((s) => s.courseId === id && s.status === 'completed').length,
-      }),
+    blockers: (d, id) => courseDeletionBlockers(courseUsage(d, id)),
   }),
 ]

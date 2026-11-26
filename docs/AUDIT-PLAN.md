@@ -74,17 +74,17 @@ skill `software-design`. Cada punto es un commit atómico. Leyenda igual que arr
 
 ## Fase 1. Seguridad
 
-- [ ] S1. El login aplica el límite de intentos por email y por dirección
-- [ ] S2. Cerrar sesión en la web solo cierra la sesión local (no la de la app móvil)
-- [ ] S3. La API vuelve a comprobar profesor, alumno y cuenta del token
-- [ ] S4. El panel confirma el rol del administrador en cada acción (`requireAdminOrg`)
-- [ ] S5. Las liquidaciones de la API exigen el módulo de pagos
-- [ ] S6. Una sola función de módulos activos para API y panel; los errores de base de datos no se ocultan
-- [ ] S7. El límite anónimo por IP solo cuenta autenticaciones fallidas
-- [ ] S8. `db-types.ts` no pasa la contraseña por la línea de comandos
-- [ ] S9. `apply_changes` con la misma lista cerrada de tablas que `apply_changes_as`
-- [ ] S10. Contraseña mínima de 10 caracteres en el login
-- [ ] S11. El seed no contiene datos personales reales y no toca usuarios de otras organizaciones
+- [x] S1. El login aplica el límite de intentos por email y por dirección
+- [x] S2. Cerrar sesión en la web solo cierra la sesión local (no la de la app móvil)
+- [x] S3. La API vuelve a comprobar profesor, alumno y cuenta del token
+- [x] S4. El panel confirma el rol del administrador en cada acción (`requireAdminOrg`)
+- [x] S5. Las liquidaciones de la API exigen el módulo de pagos
+- [x] S6. Una sola función de módulos activos para API y panel; los errores de base de datos no se ocultan
+- [x] S7. El límite anónimo por IP solo cuenta autenticaciones fallidas
+- [x] S8. `db-types.ts` no pasa la contraseña por la línea de comandos
+- [x] S9. `apply_changes` con la misma lista cerrada de tablas que `apply_changes_as`
+- [x] S10. Contraseña mínima de 10 caracteres en el login
+- [x] S11. El seed no contiene datos personales reales y no toca usuarios de otras organizaciones
 - [~] S12. Limpiar el historial de git de los datos personales: decisión del propietario (reescribe el historial)
 
 ## Fase 2. Reglas de negocio

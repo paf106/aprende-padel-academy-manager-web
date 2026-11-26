@@ -1,3 +1,48 @@
+import type { AppData } from '@/lib/data/types'
+
+type Usage<K extends keyof AppData> = Pick<AppData, K>
+
+/** What a student is tied to: their groups and whatever has been charged to them. */
+export function studentUsage(
+  state: Usage<'groups' | 'students' | 'extraCharges' | 'payments'>,
+  studentId: string,
+) {
+  const student = state.students.find((s) => s.id === studentId)
+  const alone = student
+    ? state.students.every((s) => s.id === studentId || s.accountId !== student.accountId)
+    : true
+  // Payments belong to the account: they only tie the student when nobody else shares it.
+  const accountPayments =
+    student && alone ? state.payments.filter((p) => p.accountId === student.accountId).length : 0
+  return {
+    groups: state.groups.filter((g) => g.studentIds.includes(studentId)).length,
+    charges: state.extraCharges.filter((c) => c.studentId === studentId).length + accountPayments,
+  }
+}
+
+/** What a teacher is tied to: groups, classes (past and future) and settlements. */
+export function teacherUsage(state: Usage<'groups' | 'sessions' | 'teacherSettlements'>, teacherId: string) {
+  return {
+    groups: state.groups.filter((g) => g.teacherId === teacherId).length,
+    sessions: state.sessions.filter((s) => s.teacherId === teacherId).length,
+    settlements: state.teacherSettlements.filter((r) => r.teacherId === teacherId).length,
+  }
+}
+
+export function clubUsage(state: Usage<'groups' | 'students' | 'teachers'>, clubId: string) {
+  return {
+    groups: state.groups.filter((g) => g.clubId === clubId).length,
+    students: state.students.filter((s) => s.clubId === clubId).length,
+    teachers: state.teachers.filter((t) => t.clubIds.includes(clubId)).length,
+  }
+}
+
+export function groupUsage(state: Usage<'sessions'>, groupId: string) {
+  return {
+    completedSessions: state.sessions.filter((s) => s.groupId === groupId && s.status === 'completed').length,
+  }
+}
+
 /** Returns the reasons (in Spanish, shown to the user) why an entity cannot be deleted. Empty means it can. */
 export function studentDeletionBlockers(usage: { groups: number; charges: number }) {
   const blockers: string[] = []

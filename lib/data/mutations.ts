@@ -710,13 +710,3 @@ function replaceFutureSessions(current: AppData, group: Group, from: string): Se
     .map((s) => (plan.keep.includes(s.id) ? syncSession(s, group, before) : s))
   return [...sessions, ...plan.add.map((slot) => newSession(group, slot))]
 }
-
-export function studentUsage(groups: readonly Group[], studentId: string) {
-  const groupCount = groups.filter((g) => g.studentIds.includes(studentId)).length
-  return { groups: groupCount, charges: groupCount > 0 ? 1 : 0 }
-}
-
-export function teacherUsage(groups: readonly Group[], teacherId: string) {
-  const groupCount = groups.filter((g) => g.teacherId === teacherId).length
-  return { groups: groupCount, sessions: groupCount > 0 ? 1 : 0, settlements: groupCount > 0 ? 1 : 0 }
-}

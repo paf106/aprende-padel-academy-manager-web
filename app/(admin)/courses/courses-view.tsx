@@ -9,7 +9,7 @@ import { Badge, ActiveBadge } from '@/components/ds/badge'
 import type { FilterDef } from '@/components/ds/filter-bar'
 import { useToast } from '@/components/ds/toast'
 import { defaultCapacity } from '@/lib/classes/capacity'
-import { courseDeletionBlockers } from '@/lib/classes/course-schema'
+import { courseDeletionBlockers, courseUsage } from '@/lib/classes/course-schema'
 import { categoryLabels } from '@/lib/core/labels'
 import { teacherName, type Club, type Course, type Teacher } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
@@ -149,10 +149,7 @@ export function CoursesView() {
           sessionIds={sessions
             .filter((s) => s.courseId === deleting.id && s.status === 'pending')
             .map((s) => s.id)}
-          blockers={courseDeletionBlockers({
-            completedSessions: sessions.filter((s) => s.courseId === deleting.id && s.status === 'completed')
-              .length,
-          })}
+          blockers={courseDeletionBlockers(courseUsage({ sessions }, deleting.id))}
           onClose={() => setDeleting(null)}
           onDelete={() => {
             actions.deleteCourse(deleting.id)
