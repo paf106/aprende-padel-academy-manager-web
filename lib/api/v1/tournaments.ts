@@ -365,7 +365,8 @@ export const createEntryRoute = defineRoute({
     if (!result.ok) throw problemOf(result)
     const fresh = await getTournament(ctx.principal.organizationId, params.id)
     const members = await memberSet(ctx)
-    const list = isAdmin(ctx) ? adminEntries(fresh!) : publicEntries(fresh!, members)
+    if (!fresh) throw problems.notFound('No encontramos el torneo.', 'tournament_not_found')
+    const list = isAdmin(ctx) ? adminEntries(fresh) : publicEntries(fresh, members)
     return created(
       list.find((e) => e.id === result.data.entryId),
       `/api/v1/tournaments/${params.id}/entries`,
@@ -418,11 +419,14 @@ export const patchEntryRoute = defineRoute({
       if (!paired.ok) throw problemOf(paired)
       entryId = paired.data.entryId
     } else {
-      const changed = await setEntryStatus(who(ctx), params.id, params.entryId, body.status!)
+      if (!body.status)
+        throw problems.validation([{ path: 'body', message: 'Indica `status` o `pairWith`.' }])
+      const changed = await setEntryStatus(who(ctx), params.id, params.entryId, body.status)
       if (!changed.ok) throw problemOf(changed)
     }
     const fresh = await getTournament(ctx.principal.organizationId, params.id)
-    return ok(adminEntries(fresh!).find((e) => e.id === entryId))
+    if (!fresh) throw problems.notFound('No encontramos el torneo.', 'tournament_not_found')
+    return ok(adminEntries(fresh).find((e) => e.id === entryId))
   },
 })
 

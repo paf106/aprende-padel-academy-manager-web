@@ -62,11 +62,14 @@ function studentClass(data: AppData, principal: StudentPrincipal, session: Sessi
     .filter(Boolean)
   return {
     ...card(data, session),
-    mine: mine.map((id) => ({
-      studentId: id,
-      name: fullName(members.find((m) => m.id === id)!),
-      attendance: session.attendance?.[id] ?? 'unmarked',
-    })),
+    mine: mine.map((id) => {
+      const member = members.find((m) => m.id === id)
+      return {
+        studentId: id,
+        name: member ? fullName(member) : '',
+        attendance: session.attendance?.[id] ?? 'unmarked',
+      }
+    }),
     classmates: [...new Set(classmates)].sort((a, b) => a.localeCompare(b, 'es')),
   }
 }

@@ -5,7 +5,9 @@ import { aprendePadelExtras } from '@/lib/payments/extras'
 import { defaultBillingSettings } from '@/lib/payments/settings'
 import { defaultTeacherRates } from '@/lib/payments/teacher-pay'
 
-export type Row = Record<string, any>
+export // Rows are read by column name from tables whose shape the database owns: they stay loose on purpose.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = Record<string, any>
 export type TableRows = Record<string, Row[]>
 
 export type TableSpec = {

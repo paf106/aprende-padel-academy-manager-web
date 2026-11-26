@@ -218,7 +218,8 @@ export const mutations = {
         .map((s) => s.id)
       next = withoutStudent(next, later, studentId)
     } else if (following === 'group') {
-      const group = state.groups.find((g) => g.id === session.groupId)!
+      const group = state.groups.find((g) => g.id === session.groupId)
+      if (!group) return next
       const { [studentId]: _left, ...memberSince } = group.memberSince ?? {}
       const updated: Group = {
         ...group,

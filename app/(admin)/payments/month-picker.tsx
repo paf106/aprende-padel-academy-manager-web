@@ -22,7 +22,7 @@ export function useMonthOptions(currentMonth: string) {
       d.slice(0, 7),
     )
     const first = [currentMonth, ...starts].sort()[0]
-    const last = [currentMonth, seasonEnd.slice(0, 7)].sort().at(-1)!
+    const last = [currentMonth, seasonEnd.slice(0, 7)].sort().at(-1) ?? currentMonth
     const months: string[] = []
     for (let month = first; month <= last; month = addMonths(month, 1)) months.push(month)
     return months

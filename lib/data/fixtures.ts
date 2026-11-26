@@ -63,7 +63,11 @@ export function makeAppData(): AppData {
   state = mutations.createStudent(state, child('Peque3', { clubId: pioz.id }))
 
   const today = localTodayInTimeZone('Europe/Madrid')
-  const byName = (name: string) => state.students.find((s) => s.firstName === name)!.id
+  const byName = (name: string) => {
+    const student = state.students.find((s) => s.firstName === name)
+    if (!student) throw new Error(`The sample data has no student called ${name}`)
+    return student.id
+  }
   state = mutations.createGroup(state, {
     ...emptyGroupInput,
     name: 'Adultos',

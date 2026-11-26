@@ -124,10 +124,14 @@ export function OverridesSection({ month }: { month: string }) {
   const { overrides, accounts, students, actions } = useAppData()
   const [form, setForm] = useState(false)
   const [deleting, setDeleting] = useState<RateOverride | null>(null)
+  const studentNameOf = (id: string) => {
+    const student = students.find((s) => s.id === id)
+    return student ? fullName(student) : '—'
+  }
   const targetName = (o: RateOverride) =>
     o.scope === 'account'
       ? `Cuenta · ${accounts.find((a) => a.id === o.targetId)?.name ?? '—'}`
-      : `Alumno · ${students.find((s) => s.id === o.targetId) ? fullName(students.find((s) => s.id === o.targetId)!) : '—'}`
+      : `Alumno · ${studentNameOf(o.targetId)}`
 
   return (
     <SectionCard

@@ -13,6 +13,11 @@ const config = [
     },
   },
   {
+    // A missing value in a test fails the test with a clear TypeError: the assertion only saves noise there.
+    files: ['**/*.test.{ts,tsx}'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
+  {
     ignores: [
       '**/node_modules/**',
       '**/.next/**',

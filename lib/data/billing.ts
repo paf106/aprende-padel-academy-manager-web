@@ -123,8 +123,12 @@ const closedDaysCache = new WeakMap<readonly Closure[], Map<string, Set<string>>
 function closedDays(closures: readonly Closure[], clubId: string) {
   const byClub = closedDaysCache.get(closures) ?? new Map<string, Set<string>>()
   closedDaysCache.set(closures, byClub)
-  if (!byClub.has(clubId)) byClub.set(clubId, new Set(expandClosedDays(closures, clubId)))
-  return byClub.get(clubId)!
+  let days = byClub.get(clubId)
+  if (!days) {
+    days = new Set(expandClosedDays(closures, clubId))
+    byClub.set(clubId, days)
+  }
+  return days
 }
 
 /**

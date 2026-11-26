@@ -89,19 +89,19 @@ skill `software-design`. Cada punto es un commit atómico. Leyenda igual que arr
 
 ## Fase 2. Reglas de negocio
 
-- [ ] N1. El preaviso de baja se aplica al calcular la cuota
-- [ ] N2. Los bloqueos de borrado cuentan filas reales (alumno, profesor, sede)
-- [ ] N3. Cancelar una clase respeta la política de motivos en los cargos extra
-- [ ] N4. Una tabla única de política de cancelación
-- [ ] N5. Una sola definición de temporada
-- [ ] N6. Una sola constante de historial de facturación
-- [ ] N7. Validadores únicos de fecha, mes y hora
-- [ ] N8. Eliminar `prorateFee` y `services/schemas.ts` sin uso
-- [ ] N9. El formulario envía una sola vez (doble clic) y gestiona errores
-- [ ] N10. Errores de base de datos de torneos no se ignoran
-- [ ] N11. Las claves de idempotencia caducan si se quedan en curso
-- [ ] N12. Textos de la interfaz acordes con las reglas
-- [ ] N13. Mismo cálculo del margen y de los liquidaciones pendientes en todas las pantallas
+- [~] N1. El preaviso de baja se aplica al calcular la cuota: aplazado, hoy no se guarda ninguna fecha de aviso de baja ni de última clase y hay que decidir dónde se registra y cómo se pide en pantalla
+- [x] N2. Los bloqueos de borrado cuentan filas reales (alumno, profesor, sede)
+- [x] N3. Cancelar una clase respeta la política de motivos en los cargos extra
+- [x] N4. Una tabla única de política de cancelación
+- [x] N5. Una sola definición de temporada
+- [x] N6. Una sola constante de historial de facturación
+- [x] N7. Validadores únicos de fecha, mes y hora
+- [x] N8. Eliminar `prorateFee` y `services/schemas.ts` sin uso
+- [x] N9. El formulario envía una sola vez (doble clic) y gestiona errores
+- [x] N10. Errores de base de datos de torneos no se ignoran
+- [x] N11. Las claves de idempotencia caducan si se quedan en curso
+- [x] N12. Textos de la interfaz acordes con las reglas
+- [x] N13. Mismo cálculo del margen y de los liquidaciones pendientes en todas las pantallas
 
 ## Fase 3. Tests fiables
 

@@ -74,7 +74,7 @@ function useAppDataValue(initialData: AppData, authorEmail?: string) {
         toast(
           message,
           'error',
-          expired ? { label: 'Entrar de nuevo', onClick: () => window.location.assign('/login') } : undefined,
+          expired ? { label: 'Entrar de nuevo', onClick: () => router.replace('/login') } : undefined,
         ),
       onIdle: () => router.refresh(),
     }

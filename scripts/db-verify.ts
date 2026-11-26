@@ -15,7 +15,12 @@ if (!isLocal && process.env.DB_VERIFY_I_KNOW_THIS_WRITES !== host) {
 }
 
 const ORG_ID = '00000000-0000-0000-0000-000000000001'
-const sql = postgres(process.env.SUPABASE_DB_URL!, { max: 1, prepare: false, onnotice: () => undefined })
+const requireEnv = (name: string) => {
+  const value = process.env[name]
+  if (!value) throw new Error(`Missing ${name}`)
+  return value
+}
+const sql = postgres(requireEnv('SUPABASE_DB_URL'), { max: 1, prepare: false, onnotice: () => undefined })
 
 /** Runs a query as the `authenticated` role with the given JWT claims, so row level security applies. */
 async function asUser<T>(
@@ -209,7 +214,11 @@ checks.push([
 checks.push([
   'sign-ups never oversell the places, even all at once',
   await (async () => {
-    const pool = postgres(process.env.SUPABASE_DB_URL!, { max: 8, prepare: false, onnotice: () => undefined })
+    const pool = postgres(requireEnv('SUPABASE_DB_URL'), {
+      max: 8,
+      prepare: false,
+      onnotice: () => undefined,
+    })
     try {
       const [club] = await pool`select id from core.clubs where organization_id = ${ORG_ID} limit 1`
       const students =
@@ -322,7 +331,7 @@ checks.push([
 await sql.end()
 
 // The API must expose the schemas used by the app.
-const api = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+const api = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('SUPABASE_SECRET_KEY'), {
   auth: { persistSession: false },
 })
 for (const [schema, table] of [

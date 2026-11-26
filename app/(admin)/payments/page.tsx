@@ -18,7 +18,7 @@ export default async function PaymentsPage({
   return (
     <PaymentsView
       today={today}
-      initialMonth={isMonth(month ?? '') ? month! : today.slice(0, 7)}
+      initialMonth={month && isMonth(month) ? month : today.slice(0, 7)}
       initialClub={club ?? ''}
       initialQuery={(q ?? '').slice(0, 80)}
       initialStatus={oneOf(status, ['paid', 'partial', 'pending', 'none'] as const) ?? ''}

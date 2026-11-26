@@ -89,7 +89,12 @@ const teacherDefs = [
 // New ids for the AprendePadel price list; the app treats ids as opaque.
 const segmentIds = new Map(aprendePadelCatalog.segments.map((s) => [s.id, randomUUID()]))
 const mapSegments = (ids: string[]) => ids.map((id) => segmentIds.get(id) ?? id)
-const childSegmentId = segmentIds.get('child')!
+const segmentId = (id: string) => {
+  const found = segmentIds.get(id)
+  if (!found) throw new Error(`Unknown segment ${id}`)
+  return found
+}
+const childSegmentId = segmentId('child')
 
 await sql.begin(async (tx) => {
   if (reset) await tx`delete from core.organizations where id = ${ORG_ID}`
@@ -120,10 +125,10 @@ await sql.begin(async (tx) => {
 
   // Price list: age segments, monthly rates, combined offers, course prices and settings.
   for (const segment of aprendePadelCatalog.segments) {
-    await tx`insert into payments.age_segments (id, organization_id, name, min_age, max_age) values (${segmentIds.get(segment.id)!}, ${ORG_ID}, ${segment.name}, ${segment.minAge}, ${segment.maxAge})`
+    await tx`insert into payments.age_segments (id, organization_id, name, min_age, max_age) values (${segmentId(segment.id)}, ${ORG_ID}, ${segment.name}, ${segment.minAge}, ${segment.maxAge})`
   }
   for (const rate of aprendePadelCatalog.rates) {
-    await tx`insert into payments.individual_rates (organization_id, segment_id, classes_per_week, monthly_cents) values (${ORG_ID}, ${segmentIds.get(rate.segmentId)!}, ${rate.classesPerWeek}, ${rate.monthlyCents})`
+    await tx`insert into payments.individual_rates (organization_id, segment_id, classes_per_week, monthly_cents) values (${ORG_ID}, ${segmentId(rate.segmentId)}, ${rate.classesPerWeek}, ${rate.monthlyCents})`
   }
   for (const offer of aprendePadelCatalog.offers) {
     const composition = offer.composition.map((slot) => ({

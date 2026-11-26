@@ -386,7 +386,9 @@ function TimeGrid({
             ))}
           </div>
           {days.map((day) => {
-            const { placements, busy, byId } = columns.get(day)!
+            const column = columns.get(day)
+            if (!column) return null
+            const { placements, busy, byId } = column
             const slotTop = (minutes: number) => ((minutes - START_HOUR * 60) / 60) * PX_PER_HOUR
             return (
               <div

@@ -76,7 +76,9 @@ export const listPayments = defineRoute({
     await requirePayments(ctx)
     const forMonth = query.month ?? ctx.today.slice(0, 7)
     const [first, last] =
-      query.from || query.to ? [query.from ?? query.to!, query.to ?? query.from!] : [forMonth, forMonth]
+      query.from || query.to
+        ? [query.from ?? query.to ?? forMonth, query.to ?? query.from ?? forMonth]
+        : [forMonth, forMonth]
     if (last < first) throw new ApiProblem(422, 'invalid_range', '`to` no puede ser anterior a `from`.')
     assertMonthInRange(first, ctx.today)
     const data = await ctx.data()
