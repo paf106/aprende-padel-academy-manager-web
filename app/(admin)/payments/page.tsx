@@ -1,4 +1,4 @@
-import { oneOf } from '@/lib/core/url-state'
+import { oneOf } from '@/lib/core/one-of'
 import { isMonth, todayInOrg } from '@/lib/core/dates'
 import { PaymentsView, type PaymentsTab } from '@/app/(admin)/payments/payments-view'
 import { requireModule } from '@/lib/enabled-modules'

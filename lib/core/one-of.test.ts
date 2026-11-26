@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { oneOf } from './url-state'
+import { oneOf } from './one-of'
 
 describe('oneOf', () => {
   it('keeps a known value and drops anything else', () => {

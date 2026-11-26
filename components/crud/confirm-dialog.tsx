@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Button } from '@/components/ds/button'
-import { useRestoreFocus } from '@/lib/core/focus'
+import { useRestoreFocus } from '@/lib/ui/focus'
 
 export function ConfirmDialog({
   open,

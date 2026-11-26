@@ -13,7 +13,7 @@ import { EmptyState } from '@/components/ds/empty-state'
 import { PageContainer, PageToolbar } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
 import { useAppData } from '@/lib/data/provider'
-import { downloadCsv } from '@/lib/core/csv'
+import { downloadCsv } from '@/lib/ui/download-csv'
 import { plural } from '@/lib/core/format'
 
 const MAX_CSV_BYTES = 1_000_000

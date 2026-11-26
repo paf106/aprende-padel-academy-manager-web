@@ -121,4 +121,4 @@ skill `software-design`. Cada punto es un commit atómico. Leyenda igual que arr
 - [x] D2. Una sola definición de UUID, duraciones, métodos de pago y días de la semana
 - [ ] D3. Filtros y estado de listas compartidos en `components/crud`
 - [ ] D4. Dividir los archivos más grandes
-- [ ] D5. Sacar de `lib/core` lo que usa React o el navegador
+- [x] D5. Sacar de `lib/core` lo que usa React o el navegador

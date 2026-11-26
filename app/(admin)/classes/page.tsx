@@ -1,7 +1,7 @@
 import { todayInOrg } from '@/lib/core/dates'
 import { ClassesView } from '@/app/(admin)/classes/classes-view'
 import { classStatuses } from '@/lib/core/types'
-import { oneOf } from '@/lib/core/url-state'
+import { oneOf } from '@/lib/core/one-of'
 import { requireModule } from '@/lib/enabled-modules'
 import { isUuid } from '@/lib/core/uuid'
 

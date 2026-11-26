@@ -3,7 +3,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/core/cn'
-import { useRestoreFocus } from '@/lib/core/focus'
+import { useRestoreFocus } from '@/lib/ui/focus'
 
 /**
  * Centered modal for details and forms (it keeps the name Drawer, and its API, from when it was a side panel). It is a

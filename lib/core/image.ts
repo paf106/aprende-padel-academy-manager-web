@@ -14,18 +14,6 @@ export function fitWithin(width: number, height: number, max: number) {
   return { width: Math.round(width * scale), height: Math.round(height * scale) }
 }
 
-/** Reads a file, scales it down in the browser and returns a WebP data URL. */
-export async function resizeImageToDataUrl(file: File, max = 1200, quality = 0.82) {
-  const bitmap = await createImageBitmap(file)
-  const { width, height } = fitWithin(bitmap.width, bitmap.height, max)
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  canvas.getContext('2d')?.drawImage(bitmap, 0, 0, width, height)
-  bitmap.close()
-  return canvas.toDataURL('image/webp', quality)
-}
-
 /** The real type of an image, read from its first bytes. The type a file declares proves nothing. */
 export function detectImageType(bytes: Uint8Array): (typeof IMAGE_TYPES)[number] | null {
   const startsWith = (signature: readonly number[], offset = 0) =>

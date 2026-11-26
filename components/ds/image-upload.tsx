@@ -4,7 +4,8 @@ import { ImagePlus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ds/button'
 import { cn } from '@/lib/core/cn'
-import { imageFileError, resizeImageToDataUrl } from '@/lib/core/image'
+import { imageFileError } from '@/lib/core/image'
+import { resizeImageToDataUrl } from '@/lib/ui/resize-image'
 
 /** Single image field with drag and drop. The image is scaled down in the browser; `upload` can turn it into a stored URL. */
 export function ImageUpload({
