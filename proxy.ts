@@ -72,7 +72,7 @@ export async function proxy(request: NextRequest) {
     return redirectToLogin(request, response)
   }
   if (!allowed) {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
     return redirectToLogin(request, response, 'unauthorized', true)
   }
   response.headers.set('Cache-Control', 'private, no-store')
