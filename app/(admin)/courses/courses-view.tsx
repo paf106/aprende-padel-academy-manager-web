@@ -1,17 +1,18 @@
 'use client'
 
 import { CalendarRange } from 'lucide-react'
-import { useMemo, useState, useDeferredValue } from 'react'
+import { useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
+import { useEntityFilters } from '@/components/crud/use-entity-filters'
+import { clubFilter, matchesState, stateFilter, teacherFilter } from '@/components/crud/filters'
 import { Badge, ActiveBadge } from '@/components/ds/badge'
-import type { FilterDef } from '@/components/ds/filter-bar'
 import { useToast } from '@/components/ds/toast'
 import { defaultCapacity } from '@/lib/classes/capacity'
 import { courseDeletionBlockers, courseUsage } from '@/lib/classes/course-schema'
 import { categoryLabels } from '@/lib/core/labels'
-import { teacherName, type Club, type Course, type Teacher } from '@/lib/data/types'
+import { type Course } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import { WEEKDAY_OPTIONS } from '@/lib/classes/weekdays'
 import dynamic from 'next/dynamic'
@@ -21,30 +22,6 @@ const CourseFormDrawer = dynamic(() => import('./course-form-drawer').then((m) =
 
 const defaultFilters = { club: '', teacher: '', state: 'active' }
 
-const buildFilters = (clubs: readonly Club[], teachers: readonly Teacher[]): FilterDef[] => [
-  {
-    key: 'club',
-    label: 'Sede',
-    allLabel: 'Todas las sedes',
-    options: clubs.map((c) => ({ value: c.id, label: c.name })),
-  },
-  {
-    key: 'teacher',
-    label: 'Profesor',
-    allLabel: 'Todos los profesores',
-    options: teachers.filter((t) => t.active).map((t) => ({ value: t.id, label: teacherName(t) })),
-  },
-  {
-    key: 'state',
-    label: 'Estado',
-    allLabel: 'Todos los estados',
-    options: [
-      { value: 'active', label: 'Activos' },
-      { value: 'inactive', label: 'De baja' },
-    ],
-  },
-]
-
 const dayNames = (weekdays: number[]) =>
   weekdays.map((d) => WEEKDAY_OPTIONS[d - 1]?.label.slice(0, 3)).join(', ')
 const shortDate = (date: string) => date.split('-').reverse().slice(0, 2).join('/')
@@ -52,27 +29,23 @@ const shortDate = (date: string) => date.split('-').reverse().slice(0, 2).join('
 export function CoursesView() {
   const toast = useToast()
   const { courses, sessions, teachers, activeClubs, clubLabel, teacherLabel, actions } = useAppData()
-  const [query, setQuery] = useState('')
-  // The box answers every keystroke at once; the list behind it may lag a moment on a long list.
-  const deferredQuery = useDeferredValue(query)
-  const [values, setValues] = useState(defaultFilters)
   const [form, setForm] = useState<{ course?: Course } | null>(null)
   const [deleting, setDeleting] = useState<Course | null>(null)
   const [deactivating, setDeactivating] = useState<Course | null>(null)
+  const { query, setQuery, values, rows, onFilterChange, onClear } = useEntityFilters(
+    courses,
+    defaultFilters,
+    {
+      text: (c) => c.name,
+      match: (c, v) =>
+        (!v.club || c.clubId === v.club) &&
+        (!v.teacher || c.teacherId === v.teacher) &&
+        matchesState(v.state, c.active),
+    },
+  )
   const pendingOf = (c: Course | null) =>
     c ? sessions.filter((s) => s.courseId === c.id && s.status === 'pending').length : 0
-  const filters = buildFilters(activeClubs, teachers)
-
-  const rows = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase()
-    return courses.filter(
-      (c) =>
-        (!q || c.name.toLowerCase().includes(q)) &&
-        (!values.club || c.clubId === values.club) &&
-        (!values.teacher || c.teacherId === values.teacher) &&
-        (!values.state || (values.state === 'active') === c.active),
-    )
-  }, [courses, deferredQuery, values])
+  const filters = [clubFilter(activeClubs), teacherFilter(teachers), stateFilter()]
 
   return (
     <>
@@ -85,11 +58,8 @@ export function CoursesView() {
         search={{ value: query, onChange: setQuery, placeholder: 'Buscar curso…', label: 'Buscar curso' }}
         filters={filters}
         filterValues={values}
-        onFilterChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
-        onClear={() => {
-          setQuery('')
-          setValues(defaultFilters)
-        }}
+        onFilterChange={onFilterChange}
+        onClear={onClear}
         summary={`${rows.length} de ${courses.length}`}
         rows={rows}
         rowKey={(c) => c.id}

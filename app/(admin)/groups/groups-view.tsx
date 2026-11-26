@@ -1,19 +1,25 @@
 'use client'
 
 import { Users } from 'lucide-react'
-import { useMemo, useState, useDeferredValue } from 'react'
+import { useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
+import { useEntityFilters } from '@/components/crud/use-entity-filters'
+import {
+  categoryFilter,
+  clubFilter,
+  levelFilter,
+  matchesState,
+  stateFilter,
+  teacherFilter,
+} from '@/components/crud/filters'
 import { Badge, ActiveBadge } from '@/components/ds/badge'
-import type { FilterDef } from '@/components/ds/filter-bar'
 import { useToast } from '@/components/ds/toast'
 import { defaultCapacity } from '@/lib/classes/capacity'
 import { groupDeletionBlockers, groupUsage } from '@/lib/classes/deletion'
+import type { Group } from '@/lib/data/types'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
-import { studentCategories, studentLevels } from '@/lib/core/types'
-import type { Club, Group, Teacher } from '@/lib/data/types'
-import { teacherName } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import { WEEKDAY_OPTIONS } from '@/lib/classes/weekdays'
 import dynamic from 'next/dynamic'
@@ -23,68 +29,34 @@ const GroupFormDrawer = dynamic(() => import('./group-form-drawer').then((m) => 
 
 const defaultFilters = { club: '', teacher: '', category: '', level: '', state: 'active' }
 
-const buildFilters = (clubs: readonly Club[], teachers: readonly Teacher[]): FilterDef[] => [
-  {
-    key: 'club',
-    label: 'Sede',
-    allLabel: 'Todas las sedes',
-    options: clubs.map((c) => ({ value: c.id, label: c.name })),
-  },
-  {
-    key: 'teacher',
-    label: 'Profesor',
-    allLabel: 'Todos los profesores',
-    options: teachers.filter((t) => t.active).map((t) => ({ value: t.id, label: teacherName(t) })),
-  },
-  {
-    key: 'category',
-    label: 'Categoría',
-    allLabel: 'Todas las categorías',
-    options: studentCategories.map((c) => ({ value: c, label: categoryLabels[c] })),
-  },
-  {
-    key: 'level',
-    label: 'Nivel',
-    allLabel: 'Todos los niveles',
-    options: studentLevels.map((l) => ({ value: l, label: levelLabels[l] })),
-  },
-  {
-    key: 'state',
-    label: 'Estado',
-    allLabel: 'Todos los estados',
-    options: [
-      { value: 'active', label: 'Activos' },
-      { value: 'inactive', label: 'De baja' },
-    ],
-  },
-]
-
 export function GroupsView() {
   const toast = useToast()
   const { groups, sessions, teachers, activeClubs, clubLabel, teacherLabel, actions } = useAppData()
-  const [query, setQuery] = useState('')
-  // The box answers every keystroke at once; the list behind it may lag a moment on a long list.
-  const deferredQuery = useDeferredValue(query)
-  const [values, setValues] = useState(defaultFilters)
   const [form, setForm] = useState<{ group?: Group } | null>(null)
   const [deleting, setDeleting] = useState<Group | null>(null)
   const [deactivating, setDeactivating] = useState<Group | null>(null)
+  const { query, setQuery, values, rows, onFilterChange, onClear } = useEntityFilters(
+    groups,
+    defaultFilters,
+    {
+      text: (g) => g.name,
+      match: (g, v) =>
+        (!v.club || g.clubId === v.club) &&
+        (!v.teacher || g.teacherId === v.teacher) &&
+        (!v.category || g.category === v.category) &&
+        (!v.level || g.level === v.level) &&
+        matchesState(v.state, g.active),
+    },
+  )
   const pendingOf = (g: Group | null) =>
     g ? sessions.filter((s) => s.groupId === g.id && s.status === 'pending').length : 0
-  const filters = buildFilters(activeClubs, teachers)
-
-  const rows = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase()
-    return groups.filter(
-      (g) =>
-        (!q || g.name.toLowerCase().includes(q)) &&
-        (!values.club || g.clubId === values.club) &&
-        (!values.teacher || g.teacherId === values.teacher) &&
-        (!values.category || g.category === values.category) &&
-        (!values.level || g.level === values.level) &&
-        (!values.state || (values.state === 'active') === g.active),
-    )
-  }, [groups, deferredQuery, values])
+  const filters = [
+    clubFilter(activeClubs),
+    teacherFilter(teachers),
+    categoryFilter(),
+    levelFilter(),
+    stateFilter(),
+  ]
 
   return (
     <>
@@ -97,11 +69,8 @@ export function GroupsView() {
         search={{ value: query, onChange: setQuery, placeholder: 'Buscar grupo…', label: 'Buscar grupo' }}
         filters={filters}
         filterValues={values}
-        onFilterChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
-        onClear={() => {
-          setQuery('')
-          setValues(defaultFilters)
-        }}
+        onFilterChange={onFilterChange}
+        onClear={onClear}
         summary={`${rows.length} de ${groups.length}`}
         rows={rows}
         rowKey={(g) => g.id}

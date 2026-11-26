@@ -3,17 +3,17 @@
 import { GraduationCap } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useMemo, useState, useDeferredValue } from 'react'
+import { useState } from 'react'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { Button } from '@/components/ds/button'
 import { EntityList } from '@/components/crud/entity-list'
+import { useEntityFilters } from '@/components/crud/use-entity-filters'
+import { categoryFilter, clubFilter, levelFilter, matchesState, stateFilter } from '@/components/crud/filters'
 import { Badge, ActiveBadge } from '@/components/ds/badge'
-import type { FilterDef } from '@/components/ds/filter-bar'
 import { useToast } from '@/components/ds/toast'
 import { studentDeletionBlockers, studentUsage } from '@/lib/classes/deletion'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
-import { studentCategories, studentLevels } from '@/lib/core/types'
-import { fullName, type Club, type Student } from '@/lib/data/types'
+import { fullName, type Student } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import dynamic from 'next/dynamic'
 
@@ -22,62 +22,31 @@ const StudentFormDrawer = dynamic(() => import('./student-form-drawer').then((m)
 
 const defaultFilters = { club: '', level: '', category: '', state: 'active' }
 
-const buildFilters = (clubs: readonly Club[]): FilterDef[] => [
-  {
-    key: 'club',
-    label: 'Sede',
-    allLabel: 'Todas las sedes',
-    options: clubs.map((c) => ({ value: c.id, label: c.name })),
-  },
-  {
-    key: 'level',
-    label: 'Nivel',
-    allLabel: 'Todos los niveles',
-    options: studentLevels.map((l) => ({ value: l, label: levelLabels[l] })),
-  },
-  {
-    key: 'category',
-    label: 'Categoría',
-    allLabel: 'Todas las categorías',
-    options: studentCategories.map((c) => ({ value: c, label: categoryLabels[c] })),
-  },
-  {
-    key: 'state',
-    label: 'Estado',
-    allLabel: 'Todos los estados',
-    options: [
-      { value: 'active', label: 'Activos' },
-      { value: 'inactive', label: 'De baja' },
-      { value: 'review', label: 'Datos por completar' },
-    ],
-  },
-]
-
 export function StudentsView() {
   const router = useRouter()
   const toast = useToast()
   const app = useAppData()
-  const { students, groups, activeClubs, clubLabel, actions } = app
-  const filters = buildFilters(activeClubs)
-  const [query, setQuery] = useState('')
-  // The box answers every keystroke at once; the list behind it may lag a moment on a long list.
-  const deferredQuery = useDeferredValue(query)
-  const [values, setValues] = useState(defaultFilters)
+  const { students, activeClubs, clubLabel, actions } = app
+  const filters = [
+    clubFilter(activeClubs),
+    levelFilter(),
+    categoryFilter(),
+    stateFilter('Activos', [{ value: 'review', label: 'Datos por completar' }]),
+  ]
   const [form, setForm] = useState<{ student?: Student } | null>(null)
   const [deleting, setDeleting] = useState<Student | null>(null)
-
-  const rows = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase()
-    return students.filter(
-      (s) =>
-        (!q || fullName(s).toLowerCase().includes(q)) &&
-        (!values.club || s.clubId === values.club) &&
-        (!values.level || s.level === values.level) &&
-        (!values.category || s.category === values.category) &&
-        (!values.state ||
-          (values.state === 'review' ? s.needsReview : (values.state === 'active') === s.active)),
-    )
-  }, [students, deferredQuery, values])
+  const { query, setQuery, values, rows, onFilterChange, onClear } = useEntityFilters(
+    students,
+    defaultFilters,
+    {
+      text: fullName,
+      match: (s, v) =>
+        (!v.club || s.clubId === v.club) &&
+        (!v.level || s.level === v.level) &&
+        (!v.category || s.category === v.category) &&
+        (v.state === 'review' ? s.needsReview : matchesState(v.state, s.active)),
+    },
+  )
 
   return (
     <>
@@ -100,11 +69,8 @@ export function StudentsView() {
         }}
         filters={filters}
         filterValues={values}
-        onFilterChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
-        onClear={() => {
-          setQuery('')
-          setValues(defaultFilters)
-        }}
+        onFilterChange={onFilterChange}
+        onClear={onClear}
         summary={`${rows.length} de ${students.length}`}
         rows={rows}
         rowKey={(s) => s.id}

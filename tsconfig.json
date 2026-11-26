@@ -6,6 +6,7 @@
     "skipLibCheck": true,
     "strict": true,
     "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
     "noImplicitOverride": true,
     "noEmit": true,
     "esModuleInterop": true,

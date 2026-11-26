@@ -2,15 +2,16 @@
 
 import { formatDate, plural } from '@/lib/core/format'
 import { CalendarOff, MapPin, Plus } from 'lucide-react'
-import { useMemo, useState, useDeferredValue } from 'react'
+import { useState } from 'react'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
+import { useEntityFilters } from '@/components/crud/use-entity-filters'
+import { matchesState, stateFilter } from '@/components/crud/filters'
 import { Badge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { Card } from '@/components/ds/card'
 import { clubColorClasses } from '@/components/ds/color-picker'
 import { Dropdown } from '@/components/ds/dropdown'
-import type { FilterDef } from '@/components/ds/filter-bar'
 import { Input, Label } from '@/components/ds/input'
 import { useToast } from '@/components/ds/toast'
 import { clubDeletionBlockers, clubUsage } from '@/lib/classes/deletion'
@@ -24,38 +25,19 @@ import dynamic from 'next/dynamic'
 const ClubFormDrawer = dynamic(() => import('./club-form-drawer').then((m) => m.ClubFormDrawer))
 
 const defaultFilters = { state: 'active' }
-const filters: FilterDef[] = [
-  {
-    key: 'state',
-    label: 'Estado',
-    allLabel: 'Todos los estados',
-    options: [
-      { value: 'active', label: 'Activas' },
-      { value: 'inactive', label: 'De baja' },
-    ],
-  },
-]
+const filters = [stateFilter('Activas')]
 
 export function ClubsView() {
   const toast = useToast()
   const app = useAppData()
   const { clubs, groups, students, closures, activeClubs, clubLabel, actions } = app
-  const [query, setQuery] = useState('')
-  // The box answers every keystroke at once; the list behind it may lag a moment on a long list.
-  const deferredQuery = useDeferredValue(query)
-  const [values, setValues] = useState(defaultFilters)
   const [form, setForm] = useState<{ club?: Club } | null>(null)
   const [deleting, setDeleting] = useState<Club | null>(null)
+  const { query, setQuery, values, rows, onFilterChange, onClear } = useEntityFilters(clubs, defaultFilters, {
+    text: (c) => `${c.name} ${c.address} ${c.city}`,
+    match: (c, v) => matchesState(v.state, c.active),
+  })
   const [closure, setClosure] = useState({ clubId: '', from: '', to: '', reason: '' })
-
-  const rows = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase()
-    return clubs.filter(
-      (c) =>
-        (!q || `${c.name} ${c.address} ${c.city}`.toLowerCase().includes(q)) &&
-        (!values.state || (values.state === 'active') === c.active),
-    )
-  }, [clubs, deferredQuery, values])
 
   const addClosure = () => {
     if (!closure.from || !closure.to || !closure.reason.trim() || closure.to < closure.from) {
@@ -80,11 +62,8 @@ export function ClubsView() {
         search={{ value: query, onChange: setQuery, placeholder: 'Buscar sede…', label: 'Buscar sede' }}
         filters={filters}
         filterValues={values}
-        onFilterChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
-        onClear={() => {
-          setQuery('')
-          setValues(defaultFilters)
-        }}
+        onFilterChange={onFilterChange}
+        onClear={onClear}
         summary={`${rows.length} de ${clubs.length}`}
         rows={rows}
         rowKey={(c) => c.id}
