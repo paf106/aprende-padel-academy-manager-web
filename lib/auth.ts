@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
+import { confirmStillAllowed } from '@/lib/api/auth'
 import { getSupabaseServer } from '@/lib/supabase/server'
 
 export const getCurrentClaims = cache(async () => {
@@ -19,4 +20,34 @@ export async function requirePlatformAdmin() {
   const claims = await getCurrentClaims()
   if (claims?.app_metadata?.is_platform_admin !== true) redirect('/login')
   return claims
+}
+
+export type AdminIdentity = { organizationId: string; userId: string; email: string }
+
+/**
+ * The signed-in administrator, or null. The token can stay valid for an hour after the role was taken away, and the
+ * actions that write with the service client (which skips row-level security) must not wait for it to expire: like the
+ * API, the current role is read again at most once a minute.
+ */
+export async function currentAdmin(): Promise<AdminIdentity | null> {
+  const claims = await getCurrentClaims()
+  const organizationId = claims?.app_metadata?.organization_id
+  if (claims?.app_metadata?.role !== 'admin' || typeof organizationId !== 'string' || !claims.sub) return null
+  const identity = {
+    organizationId,
+    userId: claims.sub,
+    email: typeof claims.email === 'string' ? claims.email : '',
+  }
+  try {
+    await confirmStillAllowed({ role: 'admin', ...identity })
+  } catch {
+    return null
+  }
+  return identity
+}
+
+export async function requireAdminOrg(): Promise<AdminIdentity> {
+  const admin = await currentAdmin()
+  if (!admin) redirect('/login')
+  return admin
 }

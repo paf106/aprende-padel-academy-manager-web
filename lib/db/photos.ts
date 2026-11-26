@@ -1,6 +1,6 @@
 'use server'
 
-import { requireAdmin } from '@/lib/auth'
+import { requireAdminOrg } from '@/lib/auth'
 import { detectImageType, IMAGE_TYPES, MAX_IMAGE_BYTES } from '@/lib/core/image'
 import { getSupabaseServer } from '@/lib/supabase/server'
 
@@ -10,9 +10,7 @@ const extensions: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': '
 
 /** Stores a club photo (already scaled down in the browser) and returns its public URL. */
 export async function uploadClubPhoto(dataUrl: string): Promise<UploadResult> {
-  const claims = await requireAdmin()
-  const organizationId = claims.app_metadata?.organization_id as string | undefined
-  if (!organizationId) return { ok: false, error: 'Tu usuario no pertenece a ninguna organización.' }
+  const { organizationId } = await requireAdminOrg()
 
   const match = /^data:(image\/[a-z]+);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl)
   if (!match || !(IMAGE_TYPES as readonly string[]).includes(match[1])) {

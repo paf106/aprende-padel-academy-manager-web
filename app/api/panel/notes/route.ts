@@ -1,4 +1,4 @@
-import { getCurrentClaims } from '@/lib/auth'
+import { currentAdmin } from '@/lib/auth'
 import { countNotes, readNote } from '@/lib/services/notes'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -12,11 +12,9 @@ const json = (body: unknown, status = 200) =>
  * They are plain GETs because server actions run one at a time and would wait behind a save in progress.
  */
 export async function GET(request: Request) {
-  const claims = await getCurrentClaims()
-  const organizationId = claims?.app_metadata?.organization_id
-  if (claims?.app_metadata?.role !== 'admin' || typeof organizationId !== 'string') {
-    return json({ ok: false, error: 'No tienes permiso.' }, 401)
-  }
+  const admin = await currentAdmin()
+  if (!admin) return json({ ok: false, error: 'No tienes permiso.' }, 401)
+  const { organizationId } = admin
   const params = new URL(request.url).searchParams
   try {
     const session = params.get('session')

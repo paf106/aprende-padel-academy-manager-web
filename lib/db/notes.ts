@@ -1,20 +1,9 @@
 'use server'
 
-import { requireAdmin } from '@/lib/auth'
+import { requireAdminOrg } from '@/lib/auth'
 import { NOTE_MAX_LENGTH, saveNote, type SessionNote } from '@/lib/services/notes'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-async function admin() {
-  const claims = await requireAdmin()
-  const organizationId = claims.app_metadata?.organization_id
-  if (typeof organizationId !== 'string') throw new Error('Tu usuario no pertenece a ninguna organización.')
-  return {
-    organizationId,
-    userId: claims.sub as string,
-    email: typeof claims.email === 'string' ? claims.email : '',
-  }
-}
 
 export type NoteSave =
   { ok: true; note: SessionNote | null } | { ok: false; error: string; changed?: boolean }
@@ -25,7 +14,7 @@ export async function saveSessionNote(
   body: string,
   expectedUpdatedAt: string | null,
 ): Promise<NoteSave> {
-  const who = await admin()
+  const who = await requireAdminOrg()
   if (!UUID.test(sessionId)) return { ok: false, error: 'La clase no es válida.' }
   if (typeof body !== 'string' || (expectedUpdatedAt !== null && typeof expectedUpdatedAt !== 'string'))
     return { ok: false, error: 'La nota no es válida.' }

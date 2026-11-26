@@ -1,6 +1,6 @@
 'use server'
 
-import { requireAdmin } from '@/lib/auth'
+import { requireAdminOrg } from '@/lib/auth'
 import { detectImageType, IMAGE_TYPES, MAX_IMAGE_BYTES } from '@/lib/core/image'
 import { getEnabledModules } from '@/lib/enabled-modules'
 import { tournamentSchema, validateMerged, type TournamentInput } from '@/lib/tournaments/schema'
@@ -31,15 +31,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** The signed-in admin, if the organization has the module. */
 async function admin(): Promise<Who | null> {
-  const claims = await requireAdmin()
-  const organizationId = claims.app_metadata?.organization_id
-  if (typeof organizationId !== 'string') return null
+  const admin = await requireAdminOrg()
   if (!(await getEnabledModules()).includes('tournaments')) return null
-  return {
-    organizationId,
-    userId: claims.sub as string,
-    email: typeof claims.email === 'string' ? claims.email : '',
-  }
+  return admin
 }
 
 const denied = { ok: false, error: 'El módulo de torneos no está activado.' } as const
