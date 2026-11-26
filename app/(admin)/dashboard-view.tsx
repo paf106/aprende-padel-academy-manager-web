@@ -9,7 +9,14 @@ import { formatMoney } from '@/lib/core/money'
 import { BentoCard, BentoGrid, Stat } from '@/components/ds/card'
 import { ClassStatusBadge } from '@/components/ds/badge'
 import { PageContainer } from '@/components/ds/page-header'
-import { buildCharges, buildSettlements, groupProfitability, monthSessions } from '@/lib/data/billing'
+import {
+  buildCharges,
+  buildSettlements,
+  groupProfitability,
+  monthMargin,
+  monthSessions,
+  pendingSettlements,
+} from '@/lib/data/billing'
 import { categoryLabels } from '@/lib/core/labels'
 import { useAppData } from '@/lib/data/provider'
 
@@ -35,8 +42,11 @@ export function DashboardView({ today }: { today: string }) {
     .slice(0, 5)
   const monthName = formatMonth(today.slice(0, 7))
   const due = charges.reduce((s, c) => s + c.dueCents, 0)
-  const paid = charges.reduce((s, c) => s + c.paidCents, 0)
-  const teacherCost = settlements.reduce((s, t) => s + t.totalCents, 0)
+  const {
+    paidCents: paid,
+    teacherCostCents: teacherCost,
+    marginCents: margin,
+  } = monthMargin(charges, settlements)
   const profit = groupProfitability(demo, today, charges).sort((a, b) => b.marginCents - a.marginCents)
   const unpaid = charges.filter((c) => c.status !== 'paid' && c.status !== 'none')
   const underused = groups.filter((g) => g.studentIds.length < 2)
@@ -50,11 +60,7 @@ export function DashboardView({ today }: { today: string }) {
     { label: 'Grupos infrautilizados (menos de 2 alumnos)', count: underused.length, href: '/groups' },
     {
       label: 'Liquidaciones de profesores por pagar',
-      count: settlements.filter(
-        (s) =>
-          s.totalCents > 0 &&
-          !demo.teacherSettlements.some((r) => r.teacherId === s.teacherId && r.month === today.slice(0, 7)),
-      ).length,
+      count: pendingSettlements(demo, settlements, today.slice(0, 7)).length,
       href: '/payments?view=teachers',
     },
   ]
@@ -125,7 +131,7 @@ export function DashboardView({ today }: { today: string }) {
         </BentoCard>
         <BentoCard span="sm" compact>
           <Stat
-            value={formatMoney(paid - teacherCost)}
+            value={formatMoney(margin)}
             label={`Margen estimado de ${monthName}`}
             href="/payments?view=profitability"
             hint={

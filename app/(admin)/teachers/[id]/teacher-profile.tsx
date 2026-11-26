@@ -12,7 +12,7 @@ import { EntityHeader, PageContainer } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { formatMoney } from '@/lib/core/money'
-import { buildSettlements } from '@/lib/data/billing'
+import { buildSettlements, settlementRecord } from '@/lib/data/billing'
 import { teacherName } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import dynamic from 'next/dynamic'
@@ -27,7 +27,7 @@ export function TeacherProfile({ id, today }: { id: string; today: string }) {
   const demo = useAppData()
   const { teacherById, clubLabel, groups, actions } = demo
   const settlement = buildSettlements(demo, today).find((s) => s.teacherId === id) ?? null
-  const paid = demo.teacherSettlements.find((s) => s.teacherId === id && s.month === today.slice(0, 7))
+  const paid = settlementRecord(demo, id, today.slice(0, 7))
   const [editing, setEditing] = useState(false)
   const teacher = teacherById(id)
 
@@ -106,7 +106,9 @@ export function TeacherProfile({ id, today }: { id: string; today: string }) {
           <p className="text-xs text-muted-foreground">
             {paid
               ? `Pagada el ${formatDate(paid.paidOn)} · ${formatMoney(paid.amountCents)}`
-              : 'Pendiente de pago'}
+              : (settlement?.totalCents ?? 0) === 0
+                ? 'Sin clases que liquidar'
+                : 'Pendiente de pago'}
           </p>
         </BentoCard>
         <BentoCard span="md" title="Sedes">

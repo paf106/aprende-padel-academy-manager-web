@@ -357,3 +357,34 @@ export function simulateMonth(
     overrides: state.overrides,
   })
 }
+
+/** The payment of a teacher's settlement for a month, if it was marked as paid. */
+export function settlementRecord(
+  state: Pick<AppData, 'teacherSettlements'>,
+  teacherId: string,
+  month: string,
+) {
+  return state.teacherSettlements.find((r) => r.teacherId === teacherId && r.month === month)
+}
+
+/** Settlements with something to pay that have not been paid yet. */
+export function pendingSettlements<T extends { teacherId: string; totalCents: number }>(
+  state: Pick<AppData, 'teacherSettlements'>,
+  settlements: readonly T[],
+  month: string,
+) {
+  return settlements.filter((s) => s.totalCents > 0 && !settlementRecord(state, s.teacherId, month))
+}
+
+/**
+ * The margin of the month: everything collected (monthly fees, courses and private classes) minus what the teachers
+ * earn. The per-group margins of the profitability tab only cover groups, so they do not add up to this figure.
+ */
+export function monthMargin(
+  charges: readonly { paidCents: number }[],
+  settlements: readonly { totalCents: number }[],
+) {
+  const paidCents = charges.reduce((sum, c) => sum + c.paidCents, 0)
+  const teacherCostCents = settlements.reduce((sum, s) => sum + s.totalCents, 0)
+  return { paidCents, teacherCostCents, marginCents: paidCents - teacherCostCents }
+}

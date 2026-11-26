@@ -14,7 +14,14 @@ import { Tabs, tabPanelProps } from '@/components/ds/tabs'
 import { useToast } from '@/components/ds/toast'
 import { formatHours, formatDate, plural } from '@/lib/core/format'
 import { centsToInput, formatMoney } from '@/lib/core/money'
-import { buildCharges, buildSettlements, chargesOfClub, groupProfitability } from '@/lib/data/billing'
+import {
+  buildCharges,
+  buildSettlements,
+  chargesOfClub,
+  groupProfitability,
+  pendingSettlements,
+  settlementRecord,
+} from '@/lib/data/billing'
 import { useAppData } from '@/lib/data/provider'
 import { ChargesTab } from './charges-tab'
 import { downloadCsv } from '@/lib/core/csv'
@@ -77,11 +84,7 @@ export function PaymentsView({
     rememberInUrl('view', next === 'charges' ? '' : next)
   }
   const unpaidAccounts = charges.filter((c) => c.balanceCents > 0).length
-  const pendingSettlements = settlements.filter(
-    (s) =>
-      s.totalCents > 0 &&
-      !demo.teacherSettlements.some((r) => r.teacherId === s.teacherId && r.month === month),
-  ).length
+  const pendingSettlementCount = pendingSettlements(demo, settlements, month).length
   const chooseMonth = (next: string) => {
     setMonth(next)
     rememberInUrl('month', next)
@@ -181,9 +184,9 @@ export function PaymentsView({
             onClick={() => chooseTab('teachers')}
             className="cursor-pointer underline-offset-2 hover:underline"
           >
-            {pendingSettlements === 0
+            {pendingSettlementCount === 0
               ? 'liquidaciones al día'
-              : plural(pendingSettlements, 'liquidación por pagar', 'liquidaciones por pagar')}
+              : plural(pendingSettlementCount, 'liquidación por pagar', 'liquidaciones por pagar')}
           </button>
         </p>
       ) : null}
@@ -226,9 +229,7 @@ export function PaymentsView({
                     key: 'status',
                     header: 'Estado',
                     cell: (s) => {
-                      const record = demo.teacherSettlements.find(
-                        (r) => r.teacherId === s.teacherId && r.month === month,
-                      )
+                      const record = settlementRecord(demo, s.teacherId, month)
                       return (
                         <div className="grid justify-items-start gap-0.5">
                           <SettlementStatusBadge paid={Boolean(record)} empty={s.totalCents === 0} />
@@ -253,9 +254,7 @@ export function PaymentsView({
                     header: '',
                     align: 'right',
                     cell: (s) => {
-                      const record = demo.teacherSettlements.find(
-                        (r) => r.teacherId === s.teacherId && r.month === month,
-                      )
+                      const record = settlementRecord(demo, s.teacherId, month)
                       return record ? (
                         <Button size="sm" variant="ghost" onClick={() => setUndoing(record.id)}>
                           Deshacer
@@ -323,7 +322,9 @@ export function PaymentsView({
                 ]}
               />
               <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-                Margen aproximado: cobrado menos pago al profesor. El alquiler de pista no se incluye.
+                Margen aproximado de los grupos: cobrado menos pago al profesor. El alquiler de pista no se
+                incluye. El margen del Resumen también cuenta cursos y clases particulares, por eso no
+                coincide con la suma de esta tabla.
               </p>
             </Card>
           </>
