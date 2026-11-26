@@ -1,3 +1,4 @@
+import { dbError } from '@/lib/core/db-error'
 import { getSupabaseService } from '@/lib/supabase/service'
 import type { TournamentInput } from '@/lib/tournaments/schema'
 import type {
@@ -125,7 +126,7 @@ async function loadEntries(organizationId: string, eventIds: readonly string[]) 
       .in('event_id', ids)
       .order('created_at')
       .order('id')
-    if (error) throw error
+    if (error) throw dbError('read the entries of the tournaments', error)
     rows.push(...(data as unknown as EntryRow[]))
   }
 
@@ -138,7 +139,7 @@ async function loadEntries(organizationId: string, eventIds: readonly string[]) 
       .select('id, first_name, last_name, account_id, phone, guardian_phone')
       .eq('organization_id', organizationId)
       .in('id', ids)
-    if (error) throw error
+    if (error) throw dbError('read the students of the entries', error)
     for (const s of data ?? []) {
       students.set(s.id, {
         name: `${s.first_name} ${s.last_name}`.trim(),
@@ -190,7 +191,7 @@ export async function listTournaments(
   if (filter.endsFrom)
     query = query.or(`end_date.gte.${filter.endsFrom},and(end_date.is.null,date.gte.${filter.endsFrom})`)
   const { data, error } = await query.order('date').order('start_time').order('id')
-  if (error) throw error
+  if (error) throw dbError('list tournaments', error)
   const events = (data as EventRow[]).map(toEvent)
   const entries = await loadEntries(
     organizationId,
@@ -209,15 +210,16 @@ export async function getTournament(
     .eq('organization_id', organizationId)
     .eq('id', id)
     .maybeSingle()
-  if (error) throw error
+  if (error) throw dbError('read a tournament', error)
   if (!data) return null
   const event = toEvent(data as EventRow)
   const entries = await loadEntries(organizationId, [id])
   return { ...event, entries: entries.get(id) ?? [] }
 }
 
+/** The audit trail must not undo a change that was already saved: a failure is logged, not shown to the user. */
 async function audit(who: Who, op: string, table: string, id: string) {
-  await getSupabaseService()
+  const { error } = await getSupabaseService()
     .schema('core')
     .from('audit_log')
     .insert({
@@ -229,16 +231,28 @@ async function audit(who: Who, op: string, table: string, id: string) {
       row_count: 1,
       row_ids: [id],
     })
+  if (error)
+    console.error('tournament audit failed', { op, table, id, code: error.code, message: error.message })
+}
+
+/** Moves the waiting list up after the places or the status changed. A failure is reported: the list would be stale. */
+async function reconcile(organizationId: string, eventId: string): Promise<Failure | null> {
+  const { error } = await db().rpc('reconcile', { p_org: organizationId, p_event: eventId })
+  if (!error) return null
+  console.error('tournament reconcile failed', { eventId, code: error.code, message: error.message })
+  return fail('failed', 'Se guardó, pero no se pudo actualizar la lista de espera. Inténtalo de nuevo.')
 }
 
 async function clubExists(organizationId: string, clubId: string) {
-  const { data } = await getSupabaseService()
+  const { data, error } = await getSupabaseService()
     .schema('core')
     .from('clubs')
     .select('id')
     .eq('organization_id', organizationId)
     .eq('id', clubId)
     .maybeSingle()
+  // A database failure is not "the club does not exist".
+  if (error) throw dbError('check the club of a tournament', error)
   return Boolean(data)
 }
 
@@ -281,8 +295,9 @@ export async function updateTournament(
     return fail(error.code === '23514' ? 'invalid' : 'failed', 'No se pudo guardar el torneo.')
   }
   if (!data) return fail('not_found', 'No encontramos el torneo.')
-  await db().rpc('reconcile', { p_org: who.organizationId, p_event: id })
+  const stale = await reconcile(who.organizationId, id)
   await audit(who, 'upsert', 'tournaments.events', id)
+  if (stale) return stale
   const fresh = await getTournament(who.organizationId, id)
   return fresh ? { ok: true, data: fresh } : fail('not_found', 'No encontramos el torneo.')
 }
@@ -300,10 +315,14 @@ export async function setTournamentStatus(
     .eq('id', id)
     .select('id')
     .maybeSingle()
-  if (error) return fail('failed', 'No se pudo cambiar el estado del torneo.')
+  if (error) {
+    console.error('set tournament status failed', { id, code: error.code, message: error.message })
+    return fail('failed', 'No se pudo cambiar el estado del torneo.')
+  }
   if (!data) return fail('not_found', 'No encontramos el torneo.')
-  if (status === 'open') await db().rpc('reconcile', { p_org: who.organizationId, p_event: id })
+  const stale = status === 'open' ? await reconcile(who.organizationId, id) : null
   await audit(who, 'upsert', 'tournaments.events', id)
+  if (stale) return stale
   const fresh = await getTournament(who.organizationId, id)
   return fresh ? { ok: true, data: fresh } : fail('not_found', 'No encontramos el torneo.')
 }
@@ -314,7 +333,10 @@ export async function deleteTournament(who: Who, id: string): Promise<Result<nul
   if (current.entries.length > 0)
     return fail('has_entries', 'Tiene inscritos: cancélalo en lugar de eliminarlo.')
   const { error } = await db().from('events').delete().eq('organization_id', who.organizationId).eq('id', id)
-  if (error) return fail('failed', 'No se pudo eliminar el torneo.')
+  if (error) {
+    console.error('delete tournament failed', { id, code: error.code, message: error.message })
+    return fail('failed', 'No se pudo eliminar el torneo.')
+  }
   await audit(who, 'delete', 'tournaments.events', id)
   return { ok: true, data: null }
 }
@@ -425,7 +447,7 @@ export async function searchStudents(
     .or(`first_name.ilike.${like},last_name.ilike.${like}`)
     .order('first_name')
     .limit(limit + excludeIds.length)
-  if (error) throw error
+  if (error) throw dbError('search students', error)
   return (data ?? [])
     .filter((s) => !excludeIds.includes(s.id))
     .slice(0, limit)
@@ -442,7 +464,7 @@ export async function clubInfoMap(organizationId: string) {
     .from('clubs')
     .select('id, name, address, city, photo, color')
     .eq('organization_id', organizationId)
-  if (error) throw error
+  if (error) throw dbError('read the clubs', error)
   return new Map(
     (data ?? []).map((c) => [
       c.id,

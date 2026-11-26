@@ -1,3 +1,4 @@
+import { dbError } from '@/lib/core/db-error'
 import { getSupabaseService } from '@/lib/supabase/service'
 
 export const NOTE_MAX_LENGTH = 1000
@@ -24,7 +25,7 @@ export async function sessionTeacher(organizationId: string, sessionId: string) 
     .eq('organization_id', organizationId)
     .eq('id', sessionId)
     .maybeSingle()
-  if (error) throw error
+  if (error) throw dbError('read the teacher of a class', error)
   return data ? data.teacher_id : null
 }
 
@@ -34,7 +35,7 @@ export async function readNote(organizationId: string, sessionId: string): Promi
     .eq('organization_id', organizationId)
     .eq('session_id', sessionId)
     .maybeSingle()
-  if (error) throw error
+  if (error) throw dbError('read a class note', error)
   return data ? toNote(data) : null
 }
 
@@ -47,7 +48,7 @@ export async function countNotes(organizationId: string, sessionIds: readonly st
       .select('session_id', { count: 'exact', head: true })
       .eq('organization_id', organizationId)
       .in('session_id', sessionIds.slice(i, i + 200))
-    if (error) throw error
+    if (error) throw dbError('count class notes', error)
     total += count ?? 0
   }
   return total

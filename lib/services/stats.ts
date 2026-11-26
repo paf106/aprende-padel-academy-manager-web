@@ -1,3 +1,4 @@
+import { dbError } from '@/lib/core/db-error'
 import { seasonOf } from '@/lib/classes/group-sessions'
 import { getSupabaseService } from '@/lib/supabase/service'
 import type { Principal } from '@/lib/services/types'
@@ -25,7 +26,7 @@ async function allRows<T>(
   const rows: T[] = []
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await read(from, from + PAGE - 1)
-    if (error) throw error
+    if (error) throw dbError('read the statistics', error)
     rows.push(...(data ?? []))
     if (!data || data.length < PAGE) return rows
   }
@@ -50,7 +51,7 @@ export async function profileStats(
     .from('clubs')
     .select('id, name')
     .eq('organization_id', principal.organizationId)
-  if (clubError) throw clubError
+  if (clubError) throw dbError('read the clubs', clubError)
   const clubName = new Map((clubRows ?? []).map((c) => [c.id, c.name]))
   const clubsOf = (ids: Iterable<string>) =>
     [...new Set(ids)]
