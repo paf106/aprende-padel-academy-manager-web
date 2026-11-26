@@ -59,7 +59,7 @@ function SegmentFormDrawer({ segment, onClose }: { segment?: AgeSegment; onClose
     <FormDrawer
       open
       title={segment ? 'Editar tramo de edad' : 'Nuevo tramo de edad'}
-      description="La edad se calcula cada mes, el día 1."
+      description="Cada mes se usa la edad que el alumno tenía el último día del mes anterior."
       submitLabel={segment ? 'Guardar cambios' : 'Crear tramo'}
       onSubmit={submit}
       onClose={onClose}

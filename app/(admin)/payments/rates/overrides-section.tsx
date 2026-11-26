@@ -57,7 +57,7 @@ export function OverrideFormDrawer({
     <FormDrawer
       open
       title="Fijar un precio a mano"
-      description="Sustituye al cálculo automático. Sirve para altas a mitad de mes, becas o acuerdos especiales."
+      description="Sustituye al cálculo automático. Sirve para excepciones como becas o acuerdos especiales: las altas y bajas a mitad de mes ya se prorratean solas."
       submitLabel="Fijar precio"
       onSubmit={submit}
       onClose={onClose}
