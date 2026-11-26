@@ -8,7 +8,7 @@ import { emptyGroupInput } from '@/lib/classes/group-schema'
 import { emptyStudentInput } from '@/lib/classes/student-schema'
 import { toRows } from '@/lib/db/mapping'
 
-const today = `${localTodayInTimeZone('Europe/Madrid').slice(0, 7)}-01`
+const today = localTodayInTimeZone('Europe/Madrid')
 
 /** A big academy: 300 students in 60 groups with a full season of classes. */
 function bigAcademy() {
@@ -41,12 +41,15 @@ function bigAcademy() {
 describe('billing at the scale of a big academy', () => {
   const state = bigAcademy()
 
-  it('builds every charge of the month quickly', () => {
+  it('builds a charge for every account of the month', () => {
+    expect(buildCharges(state, today).length).toBeGreaterThan(200)
+  })
+
+  // A time limit depends on the machine and on coverage instrumentation: run it on purpose with PERF_TESTS=1.
+  it.skipIf(!process.env.PERF_TESTS)('builds every charge of the month within the time budget', () => {
     const started = performance.now()
-    const charges = buildCharges(state, today)
-    const elapsed = performance.now() - started
-    expect(charges.length).toBeGreaterThan(200)
-    expect(elapsed).toBeLessThan(2500)
+    buildCharges(state, today)
+    expect(performance.now() - started).toBeLessThan(2500)
   })
 
   it('converts to rows once per data object', () => {

@@ -11,6 +11,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    setupFiles: ['./lib/test/setup.ts'],
     include: ['lib/**/*.test.ts', 'components/**/*.test.tsx'],
     coverage: {
       provider: 'v8',
