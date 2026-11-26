@@ -66,3 +66,59 @@ Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplaz
 - [x] V1. Lint sin errores, typecheck, tests unitarios y cobertura
 - [~] V2. Suite E2E completa (escritorio, móvil, axe en claro y oscuro): se pasó y después se eliminó la suite E2E, porque escribía en la base de datos real
 - [x] V3. Revisión en navegador a 1440, 768 y 375px
+
+# Plan de mejoras de diseño (auditoría con `software-design`, noviembre de 2026)
+
+Origen: cuatro revisiones en paralelo (lógica de negocio, API y seguridad, interfaz, base de datos y tests) con la
+skill `software-design`. Cada punto es un commit atómico. Leyenda igual que arriba.
+
+## Fase 1. Seguridad
+
+- [ ] S1. El login aplica el límite de intentos por email y por dirección
+- [ ] S2. Cerrar sesión en la web solo cierra la sesión local (no la de la app móvil)
+- [ ] S3. La API vuelve a comprobar profesor, alumno y cuenta del token
+- [ ] S4. El panel confirma el rol del administrador en cada acción (`requireAdminOrg`)
+- [ ] S5. Las liquidaciones de la API exigen el módulo de pagos
+- [ ] S6. Una sola función de módulos activos para API y panel; los errores de base de datos no se ocultan
+- [ ] S7. El límite anónimo por IP solo cuenta autenticaciones fallidas
+- [ ] S8. `db-types.ts` no pasa la contraseña por la línea de comandos
+- [ ] S9. `apply_changes` con la misma lista cerrada de tablas que `apply_changes_as`
+- [ ] S10. Contraseña mínima de 10 caracteres en el login
+- [ ] S11. El seed no contiene datos personales reales y no toca usuarios de otras organizaciones
+- [~] S12. Limpiar el historial de git de los datos personales: decisión del propietario (reescribe el historial)
+
+## Fase 2. Reglas de negocio
+
+- [ ] N1. El preaviso de baja se aplica al calcular la cuota
+- [ ] N2. Los bloqueos de borrado cuentan filas reales (alumno, profesor, sede)
+- [ ] N3. Cancelar una clase respeta la política de motivos en los cargos extra
+- [ ] N4. Una tabla única de política de cancelación
+- [ ] N5. Una sola definición de temporada
+- [ ] N6. Una sola constante de historial de facturación
+- [ ] N7. Validadores únicos de fecha, mes y hora
+- [ ] N8. Eliminar `prorateFee` y `services/schemas.ts` sin uso
+- [ ] N9. El formulario envía una sola vez (doble clic) y gestiona errores
+- [ ] N10. Errores de base de datos de torneos no se ignoran
+- [ ] N11. Las claves de idempotencia caducan si se quedan en curso
+- [ ] N12. Textos de la interfaz acordes con las reglas
+- [ ] N13. Mismo cálculo del margen y de los liquidaciones pendientes en todas las pantallas
+
+## Fase 3. Tests fiables
+
+- [ ] T1. Fecha fija en los tests y `today` como parámetro
+- [ ] T2. Helper `must()` y fuera los avisos de aserción no nula
+- [ ] T3. Test de tiempo fuera del flujo normal
+- [ ] T4. Pre-commit ligero; typecheck y tests en `pre-push` y CI
+- [ ] T5. CI con permisos mínimos y concurrencia
+
+## Fase 4. Un solo lugar para las reglas
+
+- [ ] U1. Panel y API usan las mismas funciones de reglas (completar, cancelar, liquidar)
+
+## Fase 5. Duplicación y estructura
+
+- [ ] D1. `ORG_TIME_ZONE` y `todayInOrg()`
+- [ ] D2. Una sola definición de UUID, duraciones, métodos de pago y días de la semana
+- [ ] D3. Filtros y estado de listas compartidos en `components/crud`
+- [ ] D4. Dividir los archivos más grandes
+- [ ] D5. Sacar de `lib/core` lo que usa React o el navegador
