@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getModuleRoutes, isModuleRoute } from '@/lib/modules'
+import { activeModules, getModuleRoutes, isModuleRoute } from '@/lib/modules'
 
 describe('module route registry', () => {
   it('only exposes routes for enabled and active modules', () => {
@@ -29,5 +29,11 @@ describe('module route registry', () => {
     expect(isModuleRoute('/pistas')).toBe(true)
     expect(isModuleRoute('/inventario')).toBe(true)
     expect(isModuleRoute('/payments-falso')).toBe(false)
+  })
+})
+
+describe('activeModules', () => {
+  it('keeps the contracted modules that are already built and drops planned or unknown ones', () => {
+    expect(activeModules(['classes', 'payments', 'courts', 'nonsense'])).toEqual(['classes', 'payments'])
   })
 })

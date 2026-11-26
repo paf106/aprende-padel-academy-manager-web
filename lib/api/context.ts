@@ -1,5 +1,8 @@
 import { ApiProblem, problems } from '@/lib/api/problem'
 import { localTodayInTimeZone } from '@/lib/core/dates'
+import { moduleLabels } from '@/lib/core/labels'
+import type { ModuleId } from '@/lib/core/types'
+import { activeModules } from '@/lib/modules'
 import type { AppData } from '@/lib/data/types'
 import { HISTORY_MONTHS, loadAppData } from '@/lib/db/load'
 import { diffRows, hasChanges, toRows } from '@/lib/db/mapping'
@@ -27,7 +30,7 @@ export const forgetSharedRead = (organizationId: string) => shared.delete(organi
 /** The organization data and the module flags are read once per request, and only when a handler asks for them. */
 export function createContext(principal: Principal, options: { shareRead?: boolean } = {}) {
   let loaded: Promise<AppData> | null = null
-  let moduleList: Promise<string[]> | null = null
+  let moduleList: Promise<ModuleId[]> | null = null
   let members: Promise<{ id: string; firstName: string }[]> | null = null
 
   const readOrganization = () =>
@@ -70,16 +73,28 @@ export function createContext(principal: Principal, options: { shareRead?: boole
   /** The modules the organization has contracted, read once per request. */
   const modules = () =>
     (moduleList ??= (async () => {
-      const { data: rows } = await getSupabaseService()
+      const { data: rows, error } = await getSupabaseService()
         .schema('core')
         .from('organization_modules')
         .select('module_id')
         .eq('organization_id', principal.organizationId)
         .eq('enabled', true)
-      return (rows ?? []).map((row) => row.module_id)
+      if (error) throw new Error('could not read the organization modules', { cause: error })
+      return activeModules(rows.map((row) => row.module_id))
     })())
 
   const paymentsEnabled = async () => (await modules()).includes('payments')
+
+  /** The module can be switched off per academy; nobody reads or writes its data then. */
+  const requireModule = async (id: ModuleId) => {
+    if (!(await modules()).includes(id)) {
+      throw new ApiProblem(
+        403,
+        'module_disabled',
+        `El módulo de ${moduleLabels[id].toLowerCase()} no está activado.`,
+      )
+    }
+  }
 
   /** The student of a student login, which is who they may sign up. */
   const ownStudents = () =>
@@ -131,7 +146,7 @@ export function createContext(principal: Principal, options: { shareRead?: boole
     }
   }
 
-  return { principal, data, modules, paymentsEnabled, ownStudents, save, today: today() }
+  return { principal, data, modules, paymentsEnabled, requireModule, ownStudents, save, today: today() }
 }
 
 export type ApiContext = ReturnType<typeof createContext>

@@ -77,3 +77,11 @@ export function isModuleRoute(pathname: string) {
     module.routes.some(({ href }) => pathname === href || pathname.startsWith(`${href}/`)),
   )
 }
+
+/** The modules an organization can use: contracted (enabled) and already built (not just planned). */
+export function activeModules(enabled: Iterable<string>): ModuleId[] {
+  const set = new Set(enabled)
+  return modules
+    .filter((module) => module.status === 'active' && set.has(module.id))
+    .map((module) => module.id)
+}

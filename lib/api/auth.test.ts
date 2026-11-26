@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { principalFromClaims } from './auth'
+import { principalFromClaims, sameIdentity } from './auth'
 import { ApiProblem } from './problem'
 
 const ORG = '11111111-1111-4111-8111-111111111111'
@@ -69,5 +69,60 @@ describe('principalFromClaims', () => {
   it('leaves the email empty when the token has none', async () => {
     const principal = await principalFromClaims(claims({ role: 'admin', organization_id: ORG }, null))
     expect(principal.email).toBe('')
+  })
+})
+
+describe('sameIdentity', () => {
+  const OTHER = '55555555-5555-4555-8555-555555555555'
+  const teacher = {
+    role: 'teacher',
+    userId: 'u',
+    email: '',
+    organizationId: ORG,
+    teacherId: TEACHER,
+  } as const
+  const student = {
+    role: 'student',
+    userId: 'u',
+    email: '',
+    organizationId: ORG,
+    accountId: ACCOUNT,
+    studentId: STUDENT,
+  } as const
+
+  it('accepts a login that still points at the same teacher, student and account', () => {
+    expect(sameIdentity(teacher, { role: 'teacher', organization_id: ORG, teacher_id: TEACHER })).toBe(true)
+    expect(
+      sameIdentity(student, {
+        role: 'student',
+        organization_id: ORG,
+        account_id: ACCOUNT,
+        student_id: STUDENT,
+      }),
+    ).toBe(true)
+  })
+
+  it('refuses a token whose login was moved to another teacher, student or account', () => {
+    expect(sameIdentity(teacher, { role: 'teacher', organization_id: ORG, teacher_id: OTHER })).toBe(false)
+    expect(
+      sameIdentity(student, {
+        role: 'student',
+        organization_id: ORG,
+        account_id: ACCOUNT,
+        student_id: OTHER,
+      }),
+    ).toBe(false)
+    expect(
+      sameIdentity(student, {
+        role: 'student',
+        organization_id: ORG,
+        account_id: OTHER,
+        student_id: STUDENT,
+      }),
+    ).toBe(false)
+  })
+
+  it('compares only the account for a student login that has no student id yet', () => {
+    expect(sameIdentity(student, { role: 'student', organization_id: ORG, account_id: ACCOUNT })).toBe(true)
   })
 })

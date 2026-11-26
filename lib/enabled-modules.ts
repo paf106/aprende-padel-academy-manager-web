@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
-import { modules } from '@/lib/modules'
+import { activeModules } from '@/lib/modules'
 import type { ModuleId } from '@/lib/core/types'
 import { getSupabaseServer } from '@/lib/supabase/server'
 
@@ -16,10 +16,7 @@ export const getEnabledModules = cache(async (): Promise<ModuleId[]> => {
     console.error('getEnabledModules failed', { code: error.code, message: error.message })
     return []
   }
-  const enabled = new Set(data.map((row) => row.module_id))
-  return modules
-    .filter((module) => module.status === 'active' && enabled.has(module.id))
-    .map((module) => module.id)
+  return activeModules(data.map((row) => row.module_id))
 })
 
 export async function requireModule(moduleId: ModuleId) {

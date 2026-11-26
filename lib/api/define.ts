@@ -108,11 +108,9 @@ export function defineRoute<
     const requestId = request.headers.get('x-request-id')?.match(/^[\w.-]{8,64}$/)?.[0] ?? randomUUID()
     const headers: Record<string, string> = { 'X-Request-Id': requestId }
     try {
-      const anonymous = rateLimit(
-        `ip:${request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local'}`,
-        ANONYMOUS_RATE_LIMIT,
-      )
       const principal = await authenticate(request).catch(async (error) => {
+        // Only failed authentications count: a signed-in user must never get a 429 where an expired token needs a 401.
+        const anonymous = rateLimit(`ip:${clientAddress(request.headers)}`, ANONYMOUS_RATE_LIMIT)
         if (!anonymous.allowed) throw tooMany(anonymous)
         // Failed authentications are also counted across instances, which the in-memory count cannot do.
         const shared = await sharedRateLimit(

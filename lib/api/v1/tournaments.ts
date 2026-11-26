@@ -105,12 +105,7 @@ function problemOf(failure: Failure): ApiProblem {
   }
 }
 
-/** The module can be switched off per organization. */
-async function requireModule(ctx: ApiContext) {
-  if (!(await ctx.modules()).includes('tournaments')) {
-    throw new ApiProblem(403, 'module_disabled', 'El módulo de torneos no está activado.')
-  }
-}
+const requireModule = (ctx: ApiContext) => ctx.requireModule('tournaments')
 
 const who = (ctx: ApiContext): Who => ({
   organizationId: ctx.principal.organizationId,

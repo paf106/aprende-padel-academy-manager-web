@@ -4,7 +4,7 @@ import { getSupabaseService } from '@/lib/supabase/service'
 import type { Principal } from '@/lib/services/types'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const isUuid = (value: unknown): value is string => typeof value === 'string' && UUID.test(value)
+export const isUuid = (value: unknown): value is string => typeof value === 'string' && UUID.test(value)
 
 /**
  * Verifies the bearer token and reads who is calling. The role and the ids come from app_metadata, which users cannot
@@ -42,13 +42,27 @@ export async function confirmStillAllowed(principal: Principal) {
   const user = data.user
   const meta = user.app_metadata as Record<string, unknown> | undefined
   const banned = user.banned_until && new Date(user.banned_until).getTime() > now
-  if (banned || meta?.role !== principal.role || meta?.organization_id !== principal.organizationId) {
+  if (banned || !sameIdentity(principal, meta)) {
     confirmed.delete(principal.userId)
     throw problems.unauthenticated()
   }
   confirmed.set(principal.userId, now)
   if (confirmed.size > 5000)
     for (const [id, at] of confirmed) if (now - at >= CONFIRM_MS) confirmed.delete(id)
+}
+
+/** The role, the organization and the teacher, student or account a login points at must still be what the token says. */
+export function sameIdentity(principal: Principal, meta: Record<string, unknown> | undefined) {
+  if (meta?.role !== principal.role || meta?.organization_id !== principal.organizationId) return false
+  if (principal.role === 'teacher') return meta.teacher_id === principal.teacherId
+  if (principal.role === 'student') {
+    // Older logins carry no student_id: the student was worked out from the account, so only the account is compared.
+    return (
+      meta.account_id === principal.accountId &&
+      (!isUuid(meta.student_id) || meta.student_id === principal.studentId)
+    )
+  }
+  return true
 }
 
 type Claims = { sub: string; email?: unknown; app_metadata?: unknown }

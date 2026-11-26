@@ -43,12 +43,7 @@ export function toPayment(data: AppData, record: PaymentRecord) {
   }
 }
 
-/** The module can be switched off per academy; nobody reads or writes payments then. */
-async function requirePayments(ctx: ApiContext) {
-  if (!(await ctx.paymentsEnabled())) {
-    throw new ApiProblem(403, 'module_disabled', 'El módulo de pagos no está activado.')
-  }
-}
+const requirePayments = (ctx: ApiContext) => ctx.requireModule('payments')
 
 /** Accounts the caller can see payments of: a student their own, a teacher those of their students, an admin all. */
 function visibleAccounts(ctx: ApiContext, data: AppData, forMonth: string): (accountId: string) => boolean {
@@ -304,6 +299,7 @@ export const listSettlements = defineRoute({
   query: pageQuery.extend({ month: month.optional().describe('Por defecto, el mes actual.') }),
   response: { status: 200, schema: pageOf(settlementRow), description: 'Una página de liquidaciones.' },
   handler: async ({ ctx, query }) => {
+    await requirePayments(ctx)
     const forMonth = query.month ?? ctx.today.slice(0, 7)
     assertMonthInRange(forMonth, ctx.today)
     const principal = ctx.principal
@@ -334,6 +330,7 @@ export const putSettlementPayment = defineRoute({
   body: z.object({ paidOn: isoDate.optional().describe('Por defecto, hoy.') }).default({}),
   response: { status: 200, schema: settlementRow, description: 'La liquidación pagada.' },
   handler: async ({ ctx, params, body }) => {
+    await requirePayments(ctx)
     assertMonthInRange(params.month, ctx.today)
     const before = await ctx.data()
     const row = settlementsOf(before, params.month).find((s) => s.teacherId === params.id)
@@ -367,6 +364,7 @@ export const deleteSettlementPayment = defineRoute({
   params: settlementParams,
   response: { status: 204, description: 'Hecho.' },
   handler: async ({ ctx, params }) => {
+    await requirePayments(ctx)
     const before = await ctx.data()
     const result = undoTeacherSettlement(before, params.id, params.month)
     if (!result.ok) throw fromAction(result)
