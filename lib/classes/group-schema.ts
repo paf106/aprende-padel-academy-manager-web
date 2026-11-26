@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { dateField, timeField } from '@/lib/core/validation'
 import { defaultCapacity } from '@/lib/classes/capacity'
 import { slotsOverlap } from '@/lib/classes/sessions'
 import { studentCategories, studentLevels, type StudentCategory } from '@/lib/core/types'
@@ -11,10 +12,10 @@ export const groupSchema = z
     category: z.enum(studentCategories),
     level: z.enum(studentLevels),
     weekday: z.number().int().min(1).max(7),
-    start: z.string().regex(/^\d{2}:\d{2}$/, 'Indica la hora'),
+    start: timeField('Indica la hora'),
     duration: z.union([z.literal(60), z.literal(90)]),
-    startsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Indica la fecha de inicio'),
-    endsOn: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, 'Fecha no válida'),
+    startsOn: dateField('Indica la fecha de inicio'),
+    endsOn: z.union([z.literal(''), dateField()]),
     studentIds: z.array(z.string()),
   })
   .superRefine((value, context) => {

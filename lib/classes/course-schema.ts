@@ -1,6 +1,7 @@
 import type { AppData } from '@/lib/data/types'
 import { formatDate } from '@/lib/core/format'
 import { z } from 'zod'
+import { dateField, timeField } from '@/lib/core/validation'
 import { defaultCapacity } from '@/lib/classes/capacity'
 import { slotsOverlap } from '@/lib/classes/sessions'
 import { addDays, isoWeekday } from '@/lib/core/calendar-nav'
@@ -13,10 +14,10 @@ export const courseSchema = z
     teacherId: z.string().min(1, 'Elige el profesor'),
     category: z.enum(studentCategories),
     level: z.enum(studentLevels),
-    startsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Indica la fecha de inicio'),
-    endsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Indica la fecha de fin'),
+    startsOn: dateField('Indica la fecha de inicio'),
+    endsOn: dateField('Indica la fecha de fin'),
     weekdays: z.array(z.number().int().min(1).max(7)).min(1, 'Elige al menos un día de la semana'),
-    start: z.string().regex(/^\d{2}:\d{2}$/, 'Indica la hora'),
+    start: timeField('Indica la hora'),
     duration: z.union([z.literal(60), z.literal(90)]),
     studentIds: z.array(z.string()),
   })

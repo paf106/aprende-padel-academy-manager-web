@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { dateField, timeField } from '@/lib/core/validation'
 import { defaultCapacity } from '@/lib/classes/capacity'
 import { slotsOverlap, type TimeSlot } from '@/lib/classes/sessions'
 import { studentCategories, studentLevels, type StudentCategory } from '@/lib/core/types'
@@ -8,8 +9,8 @@ export const sessionSchema = z
   .object({
     groupId: z.string(),
     kind: z.enum(['group', 'private']),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Indica el día'),
-    start: z.string().regex(/^\d{2}:\d{2}$/, 'Indica la hora'),
+    date: dateField('Indica el día'),
+    start: timeField('Indica la hora'),
     duration: z.union([z.literal(60), z.literal(90)]),
     clubId: z.string().min(1, 'Elige la sede'),
     teacherId: z.string().min(1, 'Elige el profesor'),

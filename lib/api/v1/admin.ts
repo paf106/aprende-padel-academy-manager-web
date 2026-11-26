@@ -24,7 +24,7 @@ import { teacherSchema } from '@/lib/classes/teacher-schema'
 import { created, defineRoute, noContent, ok, type DefinedRoute } from '@/lib/api/define'
 import { paginate, pageQuery } from '@/lib/api/pagination'
 import { ApiProblem, problems, type FieldError } from '@/lib/api/problem'
-import { pageOf, uuid } from '@/lib/api/v1/schemas'
+import { isoDate, pageOf, uuid } from '@/lib/api/v1/schemas'
 import { mutations } from '@/lib/data/mutations'
 import {
   fullName,
@@ -348,9 +348,7 @@ export const adminRoutes: DefinedRoute[] = [
       return mutations.updateGroup(d, id, i, { regenerate: Boolean(from), from })
     },
     extraPatch: {
-      regenerateClassesFrom: z
-        .string()
-        .regex(/^\d{4}-\d{2}-\d{2}$/)
+      regenerateClassesFrom: isoDate
         .optional()
         .describe('Si se indica, las clases pendientes desde esa fecha se actualizan al nuevo horario.'),
     },

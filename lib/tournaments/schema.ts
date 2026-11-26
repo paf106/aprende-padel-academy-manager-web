@@ -1,9 +1,9 @@
 import { z } from 'zod'
-import { isIsoDate } from '@/lib/core/dates'
+import { dateField, timeField } from '@/lib/core/validation'
 import { tournamentFormats, tournamentKinds } from '@/lib/tournaments/types'
 
-const isoDate = z.string().refine(isIsoDate, 'Fecha no válida')
-const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Hora no válida (HH:MM)')
+const isoDate = dateField()
+const time = timeField('Hora no válida (HH:MM)')
 
 export const TITLE_MAX = 120
 export const RULES_MAX = 4000

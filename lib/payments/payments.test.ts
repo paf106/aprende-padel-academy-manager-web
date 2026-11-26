@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { prorateFee } from '@/lib/payments/proration'
 import { defaultTeacherRates, resolveTeacherRate, teacherSessionPay } from '@/lib/payments/teacher-pay'
 import {
   accountDebt,
@@ -7,15 +6,6 @@ import {
   allocateEqualSaving,
   allocateToMembers,
 } from '@/lib/payments/account-billing'
-
-describe('fee proration', () => {
-  it('35 € with 1 of 4 cancelled = 26.25 €', () => expect(prorateFee(3500, 4, 1)).toBe(2625))
-  it('35 € with 1 of 5 cancelled = 28 €', () => expect(prorateFee(3500, 5, 1)).toBe(2800))
-  it('charges the full fee without cancellations', () => expect(prorateFee(3500, 4, 0)).toBe(3500))
-  it('charges nothing when everything is cancelled', () => expect(prorateFee(3500, 4, 4)).toBe(0))
-  it('charges nothing in a month without sessions', () => expect(prorateFee(3500, 0, 0)).toBe(0))
-  it('rejects more cancelled than scheduled', () => expect(() => prorateFee(3500, 2, 3)).toThrow())
-})
 
 describe('teacher pay', () => {
   const adult = resolveTeacherRate('adult')

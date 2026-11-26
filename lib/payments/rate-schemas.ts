@@ -1,8 +1,7 @@
 import { z } from 'zod'
+import { monthField } from '@/lib/core/validation'
 import type { AgeSegment, IndividualRate, PackOffer, RateCatalog } from '@/lib/payments/rates'
 import { packSize } from '@/lib/payments/rates'
-
-const monthPattern = /^\d{4}-\d{2}$/
 
 export const segmentSchema = z
   .object({
@@ -66,8 +65,8 @@ export const overrideSchema = z
     targetId: z.string().min(1, 'Elige a quién se aplica'),
     amountCents: z.number().int().min(0, 'El precio no puede ser negativo'),
     reason: z.string().trim().min(3, 'Indica el motivo'),
-    from: z.string().regex(monthPattern, 'Indica el mes de inicio'),
-    to: z.string().regex(/^(\d{4}-\d{2})?$/, 'Mes no válido'),
+    from: monthField('Indica el mes de inicio'),
+    to: z.union([z.literal(''), monthField()]),
   })
   .superRefine((value, context) => {
     if (value.to && value.to < value.from) {

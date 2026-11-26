@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isIsoDate, isMonth, localTimeInTimeZone, zonedInstant } from '@/lib/core/dates'
+import { isIsoDate, isMonth, isTime, localTimeInTimeZone, zonedInstant } from '@/lib/core/dates'
 
 const madrid = (date: string, time: string) => zonedInstant(date, time, 'Europe/Madrid')
 
@@ -33,5 +33,15 @@ describe('date text checks', () => {
     expect(isIsoDate('')).toBe(false)
     expect(isMonth('2026-11')).toBe(true)
     expect(isMonth('2026-13')).toBe(false)
+  })
+})
+
+describe('isTime', () => {
+  it('accepts a time of day and refuses what only looks like one', () => {
+    expect(isTime('00:00')).toBe(true)
+    expect(isTime('23:59')).toBe(true)
+    expect(isTime('99:99')).toBe(false)
+    expect(isTime('24:00')).toBe(false)
+    expect(isTime('7:30')).toBe(false)
   })
 })

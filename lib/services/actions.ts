@@ -1,4 +1,5 @@
 import { cancellationReasons, type PaymentMethod } from '@/lib/core/types'
+import { isIsoDate, isMonth } from '@/lib/core/dates'
 import { mutations } from '@/lib/data/mutations'
 import type { AppData } from '@/lib/data/types'
 import type { ActionResult, Attendance, Principal } from '@/lib/services/types'
@@ -20,8 +21,6 @@ const fail = (status: number, error: string, code?: string): ActionResult<never>
 const ok = (data: AppData): ActionResult<AppData> => ({ ok: true, data })
 
 const PHONE = /^\+?[0-9][0-9 ]{5,18}$/
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 
 /** A teacher only works on classes they give (substitutions included). Other classes look like they do not exist. */
 function ownSession(data: AppData, principal: Staff, sessionId: string) {
@@ -168,9 +167,8 @@ export function payTeacherSettlement(
 ): ActionResult<AppData> {
   if (!data.teachers.some((t) => t.id === input.teacherId))
     return fail(404, 'No encontramos al profesor.', 'teacher_not_found')
-  if (!MONTH.test(input.month)) return fail(400, 'El mes no es válido.')
-  if (!ISO_DATE.test(input.paidOn) || input.paidOn > today)
-    return fail(400, 'La fecha del pago no es válida.')
+  if (!isMonth(input.month)) return fail(400, 'El mes no es válido.')
+  if (!isIsoDate(input.paidOn) || input.paidOn > today) return fail(400, 'La fecha del pago no es válida.')
   if (input.amountCents <= 0) return fail(409, 'No hay nada que liquidar este mes.', 'nothing_to_settle')
   if (data.teacherSettlements.some((s) => s.teacherId === input.teacherId && s.month === input.month)) {
     return fail(409, 'Este mes ya está liquidado.', 'settlement_already_paid')

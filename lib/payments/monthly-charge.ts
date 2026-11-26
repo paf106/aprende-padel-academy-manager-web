@@ -1,6 +1,5 @@
 import { allocateEqualSaving } from '@/lib/payments/account-billing'
 import { priceMembers, segmentForMonth } from '@/lib/payments/pricing'
-import { prorateFee } from '@/lib/payments/proration'
 import type { AppliedOffer, MemberPrice, RateCatalog } from '@/lib/payments/rates'
 import type { BillingSettings } from '@/lib/payments/settings'
 

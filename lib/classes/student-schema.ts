@@ -1,15 +1,13 @@
 import { z } from 'zod'
 import { localTodayInTimeZone } from '@/lib/core/dates'
+import { dateField } from '@/lib/core/validation'
 import { studentCategories, studentGenders, studentLevels } from '@/lib/core/types'
 
 const optionalEmail = z.union([z.literal(''), z.email('Introduce un email válido')])
-const isoDate = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Indica la fecha de nacimiento')
-  .refine(
-    (value) => !Number.isNaN(Date.parse(value)) && value <= localTodayInTimeZone('Europe/Madrid'),
-    'Fecha no válida',
-  )
+const isoDate = dateField('Indica la fecha de nacimiento').refine(
+  (value) => value <= localTodayInTimeZone('Europe/Madrid'),
+  'Fecha no válida',
+)
 
 export const studentSchema = z
   .object({

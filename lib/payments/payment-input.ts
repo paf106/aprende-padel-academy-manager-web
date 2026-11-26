@@ -1,7 +1,6 @@
+import { isIsoDate, isMonth } from '@/lib/core/dates'
 import type { PaymentMethod } from '@/lib/core/types'
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 export const MAX_PAYMENT_CENTS = 1_000_000
 
 export type PaymentInput = {
@@ -22,7 +21,7 @@ export function paymentInputError(
   allowedMethods: readonly PaymentMethod[],
   today: string,
 ): { status: number; message: string } | null {
-  if (!MONTH.test(input.month)) return { status: 400, message: 'El mes no es válido.' }
+  if (!isMonth(input.month)) return { status: 400, message: 'El mes no es válido.' }
   if (
     !Number.isSafeInteger(input.amountCents) ||
     input.amountCents <= 0 ||
@@ -31,7 +30,7 @@ export function paymentInputError(
     return { status: 400, message: 'El importe no es válido.' }
   }
   if (!allowedMethods.includes(input.method)) return { status: 400, message: 'Método de pago no permitido.' }
-  if (!ISO_DATE.test(input.paidOn) || input.paidOn > today)
+  if (!isIsoDate(input.paidOn) || input.paidOn > today)
     return { status: 400, message: 'La fecha del pago no es válida.' }
   return null
 }

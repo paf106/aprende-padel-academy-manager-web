@@ -153,5 +153,8 @@ export function isIsoDate(value: string) {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
 }
 
+/** A time of day written as HH:MM, 00:00 to 23:59. */
+export const isTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+
 /** A month written as YYYY-MM. */
 export const isMonth = (value: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
