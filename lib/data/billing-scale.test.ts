@@ -8,7 +8,7 @@ import { emptyGroupInput } from '@/lib/classes/group-schema'
 import { emptyStudentInput } from '@/lib/classes/student-schema'
 import { toRows } from '@/lib/db/mapping'
 
-const today = localTodayInTimeZone('Europe/Madrid')
+const today = `${localTodayInTimeZone('Europe/Madrid').slice(0, 7)}-01`
 
 /** A big academy: 300 students in 60 groups with a full season of classes. */
 function bigAcademy() {
