@@ -17,19 +17,16 @@ import {
   patchTournamentRoute,
   searchStudentsRoute,
 } from '@/lib/api/v1/tournaments'
+import { listCharges, getAccountCharge } from '@/lib/api/v1/charges'
+import { listPaymentGroups } from '@/lib/api/v1/payment-groups'
 import {
   createPayment,
   createReversal,
-  deleteSettlementPayment,
-  getAccountCharge,
   getPayment,
   listPaymentMethods,
-  listCharges,
-  listPaymentGroups,
   listPayments,
-  listSettlements,
-  putSettlementPayment,
 } from '@/lib/api/v1/payments'
+import { deleteSettlementPayment, listSettlements, putSettlementPayment } from '@/lib/api/v1/settlements'
 
 /** Every endpoint of the API. The OpenAPI document is generated from this list. */
 export const routes: DefinedRoute[] = [
