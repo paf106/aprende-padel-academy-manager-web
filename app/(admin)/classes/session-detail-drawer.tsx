@@ -210,7 +210,7 @@ export function SessionDetailDrawer({
                             onClick={() =>
                               update(selected.id, { attendance: { ...selected.attendance, [id]: option } })
                             }
-                            className={`h-8 cursor-pointer rounded-full px-3 text-xs font-medium disabled:opacity-40 ${value === option ? (option === 'present' ? 'bg-brand text-brand-foreground' : 'bg-danger text-danger-foreground') : 'bg-muted text-muted-foreground'}`}
+                            className={`h-8 max-sm:h-11 cursor-pointer rounded-full px-3 text-xs max-sm:text-sm font-medium disabled:opacity-40 ${value === option ? (option === 'present' ? 'bg-brand text-brand-foreground' : 'bg-danger text-danger-foreground') : 'bg-muted text-muted-foreground'}`}
                           >
                             {option === 'present' ? attendanceLabels.present : attendanceLabels.absent}
                           </button>
@@ -225,7 +225,7 @@ export function SessionDetailDrawer({
                           }
                           disabled={selected.kind === 'private' && selected.studentIds.length <= 1}
                           onClick={() => onRemoveStudent(selected.id, id)}
-                          className="grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
+                          className="grid size-8 max-sm:size-11 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <X size={14} aria-hidden="true" />
                         </button>
