@@ -49,10 +49,15 @@ export function Drawer({
       ref={ref}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
+      onKeyDown={(event) => {
+        // Cancelling `cancel` works once; the second Escape closes the dialog anyway. Stopping the key itself works every time.
+        if (!guard || event.key !== 'Escape') return
+        event.preventDefault()
+        onClose()
+      }}
       onCancel={(event) => {
         if (!guard) return
         event.preventDefault()
-        onClose()
       }}
       onClose={onClose}
       onClick={(event) => {
