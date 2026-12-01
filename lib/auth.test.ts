@@ -12,7 +12,11 @@ vi.mock('next/navigation', () => ({
   },
 }))
 vi.mock('@/lib/supabase/server', () => ({ getSupabaseServer: async () => ({ auth: { getClaims } }) }))
-vi.mock('@/lib/api/auth', () => ({ confirmStillAllowed: (...args: unknown[]) => confirm(...args) }))
+vi.mock('@/lib/security/identity', async (original) => ({
+  ...(await original<typeof import('@/lib/security/identity')>()),
+  confirmStillAllowed: (...args: unknown[]) => confirm(...args),
+}))
+const { IdentityChangedError } = await import('@/lib/security/identity')
 const { currentAdmin, requireAdminOrg } = await import('./auth')
 
 const ORG = '11111111-1111-4111-8111-111111111111'
@@ -42,8 +46,14 @@ describe('currentAdmin', () => {
 
   it('refuses an administrator whose role was taken away after the token was issued', async () => {
     signedIn({ role: 'admin', organization_id: ORG })
-    confirm.mockRejectedValue(new Error('unauthenticated'))
+    confirm.mockRejectedValue(new IdentityChangedError())
     expect(await currentAdmin()).toBeNull()
+  })
+
+  it('reports an outage of the check instead of treating it as a refusal', async () => {
+    signedIn({ role: 'admin', organization_id: ORG })
+    confirm.mockRejectedValue(new Error('auth is down'))
+    await expect(currentAdmin()).rejects.toThrow('auth is down')
   })
 
   it('refuses teachers, students and users without an organization without asking anyone', async () => {

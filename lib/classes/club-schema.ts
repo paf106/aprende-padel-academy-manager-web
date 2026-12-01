@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isOwnStorageUrl } from '@/lib/core/image'
 import { amenitiesSchema, openingHoursSchema } from '@/lib/classes/opening-hours'
 
 /** Warning and danger are kept for clubs that already use them: they mean "problem" elsewhere, so they are no longer offered. */
@@ -6,15 +7,13 @@ export const clubColors = ['brand', 'info', 'teal', 'indigo', 'pink', 'slate', '
 export type ClubColor = (typeof clubColors)[number]
 export const offeredClubColors = ['brand', 'info', 'teal', 'indigo', 'pink', 'slate'] as const
 
-const PHOTO_PATH = '/storage/v1/object/public/club-photos/'
 const MAX_INLINE_PHOTO = 1_000_000
 
 /** An empty photo, a small image still in the form, or a file of our own storage (never another site). */
 function isClubPhoto(value: string) {
   if (value === '') return true
   if (value.startsWith('data:image/')) return value.length <= MAX_INLINE_PHOTO
-  const own = process.env.NEXT_PUBLIC_SUPABASE_URL
-  return own ? value.startsWith(`${own}${PHOTO_PATH}`) : value.includes(PHOTO_PATH)
+  return isOwnStorageUrl(value, 'club-photos')
 }
 
 export const clubSchema = z.object({

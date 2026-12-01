@@ -1,7 +1,7 @@
 'use server'
 
 import { z } from 'zod'
-import { getCurrentClaims } from '@/lib/auth'
+import { currentAdmin } from '@/lib/auth'
 import { TABLES, tableName, type Changes, type Row } from '@/lib/db/mapping'
 import { buildSteps } from '@/lib/db/steps'
 import { getSupabaseServer } from '@/lib/supabase/server'
@@ -43,16 +43,16 @@ function friendlyError(code: string | undefined) {
  * signed-in user, so row level security decides what is allowed, and organization_id always comes from the session.
  */
 export async function persistChanges(input: Changes): Promise<PersistResult> {
-  const claims = await getCurrentClaims()
-  if (claims?.app_metadata?.role !== 'admin') {
-    return { ok: false, error: 'Tu sesión ha caducado.', expired: true }
-  }
+  // The current role, not just the token: a removed administrator must not keep saving for up to an hour.
+  const admin = await currentAdmin().catch((error: unknown) => {
+    console.error('apply_changes: the role could not be checked', error)
+    return undefined
+  })
+  if (admin === undefined) return { ok: false, error: 'No se pudo comprobar tu sesión. Inténtalo de nuevo.' }
+  if (!admin) return { ok: false, error: 'Tu sesión ha caducado.', expired: true }
   const shape = changesSchema.safeParse(input)
   if (!shape.success) return { ok: false, error: 'Los cambios no son válidos.' }
   const changes = shape.data as Changes
-  if (!claims.app_metadata?.organization_id) {
-    return { ok: false, error: 'Tu usuario no pertenece a ninguna organización.' }
-  }
 
   const known = new Set(TABLES.map(tableName))
   for (const name of [...Object.keys(changes.deletes), ...Object.keys(changes.upserts)]) {

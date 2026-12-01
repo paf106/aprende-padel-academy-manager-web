@@ -24,3 +24,13 @@ export function detectImageType(bytes: Uint8Array): (typeof IMAGE_TYPES)[number]
   if (startsWith([0x52, 0x49, 0x46, 0x46]) && startsWith([0x57, 0x45, 0x42, 0x50], 8)) return 'image/webp'
   return null
 }
+
+/**
+ * A file of our own public storage bucket, never another site. With no storage address configured (tests) only the shape
+ * of the address is checked.
+ */
+export function isOwnStorageUrl(value: string, bucket: string, base = process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  const path = `/storage/v1/object/public/${bucket}/`
+  if (base) return value.startsWith(`${base}${path}`)
+  return /^https:\/\/\S+$/.test(value) && value.includes(path)
+}

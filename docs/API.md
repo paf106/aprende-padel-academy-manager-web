@@ -104,3 +104,10 @@ informative (it is paid at the venue). Maximum and minimum count **people**, als
 `studentId`, `name`, `accountId`, `accountName`) and `others` (students who only had other classes that month). Payments are per
 billing account, so the same account shows up in every group where one of its students is; the status of each account is in
 `/charges`.
+
+## Sessions and failures
+
+- `401` means the token is no longer valid or the identity behind it changed (the role was taken away, the user is banned or
+  deleted, or moved). It is re-read at most once a minute (`lib/security/identity.ts`). A failure of that check or of the
+  database is a `500`, never a `401`: clients sign the user out on `401`, and an outage must not do that.
+- A tournament `poster` must be an image of the academy's own storage (`tournament-posters` bucket); the panel uploads it.

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { principalFromClaims, sameIdentity } from './auth'
+import { sameIdentity } from '@/lib/security/identity'
+import { principalFromClaims } from './auth'
 import { ApiProblem } from './problem'
 
 const ORG = '11111111-1111-4111-8111-111111111111'

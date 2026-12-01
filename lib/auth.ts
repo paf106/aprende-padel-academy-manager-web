@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
-import { confirmStillAllowed } from '@/lib/api/auth'
+import { IdentityChangedError, confirmStillAllowed } from '@/lib/security/identity'
 import { getSupabaseServer } from '@/lib/supabase/server'
 
 export const getCurrentClaims = cache(async () => {
@@ -40,8 +40,10 @@ export async function currentAdmin(): Promise<AdminIdentity | null> {
   }
   try {
     await confirmStillAllowed({ role: 'admin', ...identity })
-  } catch {
-    return null
+  } catch (error) {
+    // Only a changed identity means "not an admin"; an outage must be seen as one, not as a refusal.
+    if (error instanceof IdentityChangedError) return null
+    throw error
   }
   return identity
 }

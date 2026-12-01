@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const rpc = vi.fn()
-let claims: { app_metadata: Record<string, unknown> } | null = null
-vi.mock('@/lib/auth', () => ({ getCurrentClaims: async () => claims }))
+const currentAdmin = vi.fn()
+vi.mock('@/lib/auth', () => ({ currentAdmin: () => currentAdmin() }))
 vi.mock('@/lib/supabase/server', () => ({ getSupabaseServer: async () => ({ rpc }) }))
 const { persistChanges } = await import('./persist')
 
@@ -11,17 +11,27 @@ const invalid = { ok: false, error: 'Los cambios no son válidos.' }
 
 beforeEach(() => {
   rpc.mockReset()
-  claims = { app_metadata: { role: 'admin', organization_id: 'org' } }
+  currentAdmin.mockReset()
+  currentAdmin.mockResolvedValue({ organizationId: 'org', userId: 'u', email: 'a@b.es' })
 })
 
 describe('persistChanges', () => {
   it('says the session ended instead of redirecting, so the screen keeps what was typed', async () => {
-    claims = null
+    currentAdmin.mockResolvedValue(null)
     const result = await persistChanges({ deletes: {}, upserts: { 'core.clubs': [{ id: ID }] } })
     expect(result).toMatchObject({ ok: false, expired: true })
-    claims = { app_metadata: { role: 'teacher', organization_id: 'org' } }
     expect(await persistChanges({ deletes: {}, upserts: {} })).toMatchObject({ expired: true })
     expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it('does not take a failure of the role check for an ended session', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    currentAdmin.mockRejectedValue(new Error('auth is down'))
+    const result = await persistChanges({ deletes: {}, upserts: { 'core.clubs': [{ id: ID }] } })
+    expect(result).toMatchObject({ ok: false })
+    expect(result).not.toHaveProperty('expired')
+    expect(rpc).not.toHaveBeenCalled()
+    spy.mockRestore()
   })
 
   it('refuses a payload that is not a set of row lists', async () => {

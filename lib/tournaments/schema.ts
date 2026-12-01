@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isOwnStorageUrl } from '@/lib/core/image'
 import { dateField, timeField } from '@/lib/core/validation'
 import { tournamentFormats, tournamentKinds } from '@/lib/tournaments/types'
 
@@ -51,7 +52,8 @@ function refine(value: TournamentInput, context: z.RefinementCtx) {
   ) {
     add('deadlineDate', 'El plazo debe terminar antes de que empiece')
   }
-  if (value.poster && !/^https:\/\/[^\s]+$/.test(value.poster)) add('poster', 'El cartel no es válido')
+  if (value.poster && !isOwnStorageUrl(value.poster, 'tournament-posters'))
+    add('poster', 'El cartel no es válido')
 }
 
 export const tournamentSchema = base.superRefine(refine)

@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react'
-import { requireAdmin } from '@/lib/auth'
+import { requireAdmin, requireAdminOrg } from '@/lib/auth'
 import { getEnabledModules } from '@/lib/enabled-modules'
 import { AppShell } from '@/components/app-shell'
 import { AppDataProvider } from '@/lib/data/provider'
@@ -60,6 +60,8 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
       />
     )
   }
+  // The token alone is not enough: the role may have been taken away since it was issued.
+  await requireAdminOrg()
   // The data starts loading now but is not awaited here: the shell is sent as soon as the module list is known,
   // and the pages stream in behind a skeleton when the data arrives.
   const loading: Promise<Loaded> = loadAppData().then(

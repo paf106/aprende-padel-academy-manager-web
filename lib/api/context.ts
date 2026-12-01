@@ -1,5 +1,6 @@
 import { ApiProblem, problems } from '@/lib/api/problem'
 import { todayInOrg } from '@/lib/core/dates'
+import { dbError } from '@/lib/core/db-error'
 import { moduleLabels } from '@/lib/core/labels'
 import type { ModuleId } from '@/lib/core/types'
 import { activeModules } from '@/lib/modules'
@@ -100,13 +101,14 @@ export function createContext(principal: Principal, options: { shareRead?: boole
   const ownStudents = () =>
     (members ??= (async () => {
       if (principal.role !== 'student') return []
-      const { data: rows } = await getSupabaseService()
+      const { data: rows, error } = await getSupabaseService()
         .schema('core')
         .from('students')
         .select('id, first_name, active')
         .eq('organization_id', principal.organizationId)
         .eq('id', principal.studentId)
-      const found = (rows ?? []).filter((row) => row.active)
+      if (error) throw dbError('read the student of a login', error)
+      const found = rows.filter((row) => row.active)
       if (found.length === 0) throw problems.forbidden('Tu cuenta no está activa.')
       return found.map((row) => ({ id: row.id, firstName: row.first_name }))
     })())

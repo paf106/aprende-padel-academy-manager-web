@@ -132,7 +132,13 @@ describe('the tournament form', () => {
     expect(tournamentSchema.safeParse({ ...valid, priceCents: -1 }).success).toBe(false)
     expect(tournamentSchema.safeParse({ ...valid, startTime: '25:00' }).success).toBe(false)
     expect(tournamentSchema.safeParse({ ...valid, poster: 'javascript:alert(1)' }).success).toBe(false)
-    expect(tournamentSchema.safeParse({ ...valid, poster: 'https://x.test/a.webp' }).success).toBe(true)
+    expect(tournamentSchema.safeParse({ ...valid, poster: 'https://x.test/a.webp' }).success).toBe(false)
+    expect(
+      tournamentSchema.safeParse({
+        ...valid,
+        poster: 'https://p.supabase.co/storage/v1/object/public/tournament-posters/org/a.webp',
+      }).success,
+    ).toBe(true)
   })
 
   it('validates a patch together with the rest of the tournament', () => {

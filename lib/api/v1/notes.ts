@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { defineRoute, noContent, ok } from '@/lib/api/define'
 import { ApiProblem, problems } from '@/lib/api/problem'
+import { dbError } from '@/lib/core/db-error'
 import { idParam } from '@/lib/api/v1/schemas'
 import { NOTE_MAX_LENGTH, readNote, saveNote, sessionTeacher, type SessionNote } from '@/lib/services/notes'
 import { getSupabaseService } from '@/lib/supabase/service'
@@ -22,13 +23,14 @@ async function authorize(principal: Principal, sessionId: string) {
     throw problems.notFound('No encontramos la clase.', 'class_not_found')
   }
   if (principal.role === 'teacher') {
-    const { data } = await getSupabaseService()
+    const { data, error } = await getSupabaseService()
       .schema('core')
       .from('teachers')
       .select('active')
       .eq('organization_id', principal.organizationId)
       .eq('id', principal.teacherId)
       .maybeSingle()
+    if (error) throw dbError('read the teacher of a login', error)
     if (!data?.active) throw problems.forbidden('Tu cuenta no está activa.')
   }
   return principal
