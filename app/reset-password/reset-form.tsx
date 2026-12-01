@@ -1,0 +1,67 @@
+'use client'
+
+import Link from 'next/link'
+import { useActionState, useSyncExternalStore } from 'react'
+import { resetPassword } from '@/app/reset-password/actions'
+import { Button } from '@/components/ds/button'
+import { Card } from '@/components/ds/card'
+import { FormMessage } from '@/components/ds/form-message'
+import { Input, Label } from '@/components/ds/input'
+
+/** The email link brings the one-time token after the "#", which only the browser sees. */
+function tokenFromAddress() {
+  const params = new URLSearchParams(window.location.hash.slice(1))
+  return params.get('type') === 'recovery' ? (params.get('access_token') ?? '') : ''
+}
+const noop = () => () => {}
+
+export function ResetForm() {
+  const token = useSyncExternalStore(noop, tokenFromAddress, () => null)
+  const [state, action, pending] = useActionState(resetPassword, null)
+
+  return (
+    <Card className="w-full max-w-[420px] p-7 sm:p-9">
+      <h1 className="text-balance text-2xl font-semibold tracking-tight">Nueva contraseña</h1>
+      {token === null ? null : state?.done ? (
+        <div className="mt-4 grid gap-4">
+          <FormMessage tone="success">
+            Contraseña cambiada. Ya puedes entrar con la nueva, en el panel o en la app.
+          </FormMessage>
+          <Link href="/login" className="text-center text-sm underline underline-offset-4">
+            Ir a entrar
+          </Link>
+        </div>
+      ) : token === '' ? (
+        <div className="mt-4 grid gap-4">
+          <FormMessage>Este enlace no es válido o ha caducado. Pide uno nuevo.</FormMessage>
+          <Link href="/forgot-password" className="text-center text-sm underline underline-offset-4">
+            Pedir otro enlace
+          </Link>
+        </div>
+      ) : (
+        <form action={action} className="mt-4 grid gap-4">
+          <input type="hidden" name="token" value={token} />
+          <div>
+            <Label htmlFor="password">Contraseña nueva</Label>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="confirm">Repite la contraseña</Label>
+            <Input id="confirm" name="confirm" type="password" autoComplete="new-password" required />
+          </div>
+          {state?.error ? <FormMessage>{state.error}</FormMessage> : null}
+          <Button type="submit" disabled={pending} className="w-full">
+            {pending ? 'Guardando…' : 'Cambiar contraseña'}
+          </Button>
+        </form>
+      )}
+    </Card>
+  )
+}

@@ -1,6 +1,7 @@
 'use client'
 
 import { Eye, EyeOff } from 'lucide-react'
+import Link from 'next/link'
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { login } from '@/app/login/actions'
 import { Button } from '@/components/ds/button'
@@ -11,6 +12,7 @@ import { Input, Label } from '@/components/ds/input'
 export function LoginForm({ unauthorized = false }: { unauthorized?: boolean }) {
   const [error, action, pending] = useActionState(login, null)
   const emailRef = useRef<HTMLInputElement>(null)
+  const [email, setEmail] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   useEffect(() => {
     if (error) emailRef.current?.focus()
@@ -41,6 +43,8 @@ export function LoginForm({ unauthorized = false }: { unauthorized?: boolean }) 
             id="email"
             ref={emailRef}
             name="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             type="email"
             autoComplete="username"
             autoCapitalize="none"
@@ -74,6 +78,12 @@ export function LoginForm({ unauthorized = false }: { unauthorized?: boolean }) 
             </button>
           </div>
         </div>
+        <Link
+          href="/forgot-password"
+          className="-mt-1 text-sm text-muted-foreground underline underline-offset-4"
+        >
+          ¿Has olvidado la contraseña?
+        </Link>
         {error ? (
           <div id="login-error">
             <FormMessage>{error}</FormMessage>
