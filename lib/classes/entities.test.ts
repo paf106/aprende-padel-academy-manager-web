@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { clubDeletionBlockers, groupDeletionBlockers } from '@/lib/classes/deletion'
 import { clubSchema, emptyClubInput } from '@/lib/classes/club-schema'
-import { emptyGroupInput, groupConflicts, groupSchema } from '@/lib/classes/group-schema'
+import { checkGroup, emptyGroupInput, groupConflicts, groupSchema } from '@/lib/classes/group-schema'
 import { detectImageType, fitWithin, imageFileError } from '@/lib/core/image'
 import { validate } from '@/lib/core/validation'
 
@@ -144,5 +144,21 @@ describe('club colours', () => {
     for (const color of ['brand', 'info', 'teal', 'indigo', 'pink', 'slate', 'warning', 'danger'])
       expect(validate(clubSchema, { ...validClub, color }).ok).toBe(true)
     expect(validate(clubSchema, { ...validClub, color: 'purple' }).ok).toBe(false)
+  })
+})
+
+describe('checkGroup', () => {
+  it('asks the same rule as the form: the teacher cannot be in two groups at once, and the group itself is not a clash', () => {
+    const other = {
+      id: 'x',
+      teacherId: 't1',
+      weekday: 1,
+      start: '19:30',
+      duration: 60,
+      active: true,
+    } as never
+    const input = { ...emptyGroupInput, teacherId: 't1', weekday: 1, start: '19:00', duration: 60 as const }
+    expect(checkGroup({ students: [], groups: [other] }, input)).toHaveProperty('start')
+    expect(checkGroup({ students: [], groups: [other] }, input, 'x')).toEqual({})
   })
 })

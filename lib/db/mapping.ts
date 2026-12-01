@@ -1,3 +1,4 @@
+import { attendanceOf } from '@/lib/classes/sessions'
 import { defaultSeasonEnd } from '@/lib/classes/group-sessions'
 import { todayInOrg } from '@/lib/core/dates'
 import type { AppData, Session } from '@/lib/data/types'
@@ -147,7 +148,7 @@ function sessionRows(sessions: readonly Session[]) {
       [...new Set(s.studentIds)].map((studentId) => ({
         session_id: s.id,
         student_id: studentId,
-        attendance: s.attendance?.[studentId] ?? 'unmarked',
+        attendance: attendanceOf(s, studentId),
         origin: s.guests?.[studentId] ?? 'group',
       })),
     ),

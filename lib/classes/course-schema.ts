@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { durationSchema } from '@/lib/classes/durations'
 import { dateField, timeField } from '@/lib/core/validation'
 import { defaultCapacity } from '@/lib/classes/capacity'
+import { expandClosedDays } from '@/lib/classes/closures'
 import { slotsOverlap } from '@/lib/classes/sessions'
 import { addDays, isoWeekday } from '@/lib/core/calendar-nav'
 import { studentCategories, studentLevels, type StudentCategory, type ClassDuration } from '@/lib/core/types'
@@ -112,4 +113,24 @@ export function courseDeletionBlockers(usage: { completedSessions: number }) {
         `Tiene ${usage.completedSessions} ${usage.completedSessions === 1 ? 'clase terminada' : 'clases terminadas'}`,
       ]
     : []
+}
+
+/**
+ * Everything the data must allow before a course is saved, as messages by field (none: it can be saved). The panel and the
+ * API both ask this, so they never disagree.
+ */
+export function checkCourse(
+  data: Pick<AppData, 'closures' | 'students' | 'sessions'>,
+  input: CourseInput,
+  courseId?: string,
+): Record<string, string> {
+  const slots = generateCourseSlots(input, expandClosedDays(data.closures, input.clubId))
+  if (slots.length === 0) return { weekdays: 'Ningún día del curso cae en las fechas elegidas' }
+  return courseConflicts({
+    teacherId: input.teacherId,
+    category: input.category,
+    slots,
+    students: data.students.filter((s) => input.studentIds.includes(s.id)),
+    existing: data.sessions.filter((s) => s.courseId !== courseId),
+  })
 }

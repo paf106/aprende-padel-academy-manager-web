@@ -1,13 +1,6 @@
 import { z } from 'zod'
-import {
-  courseConflicts,
-  courseDeletionBlockers,
-  courseSchema,
-  courseUsage,
-  generateCourseSlots,
-} from '@/lib/classes/course-schema'
+import { checkCourse, courseDeletionBlockers, courseSchema, courseUsage } from '@/lib/classes/course-schema'
 import { clubSchema } from '@/lib/classes/club-schema'
-import { expandClosedDays } from '@/lib/classes/closures'
 import {
   clubDeletionBlockers,
   clubUsage,
@@ -18,7 +11,7 @@ import {
   teacherDeletionBlockers,
   teacherUsage,
 } from '@/lib/classes/deletion'
-import { groupConflicts, groupSchema } from '@/lib/classes/group-schema'
+import { checkGroup, groupSchema } from '@/lib/classes/group-schema'
 import { studentSchema } from '@/lib/classes/student-schema'
 import { teacherSchema } from '@/lib/classes/teacher-schema'
 import { created, defineRoute, noContent, ok, type DefinedRoute } from '@/lib/api/define'
@@ -328,19 +321,8 @@ export const adminRoutes: DefinedRoute[] = [
       ...unknownIds(d.students, (i.studentIds as string[]) ?? [], 'studentIds', 'El alumno'),
     ],
     conflicts: (d, i, id) => {
-      const input = i as z.infer<typeof groupSchema>
-      return Object.entries(
-        groupConflicts({
-          groupId: id,
-          teacherId: input.teacherId,
-          weekday: input.weekday,
-          start: input.start,
-          duration: input.duration,
-          category: input.category,
-          students: d.students.filter((s) => input.studentIds.includes(s.id)),
-          others: d.groups,
-        }),
-      ).map(([path, message]) => ({ path, message }))
+      const found = checkGroup(d, i as z.infer<typeof groupSchema>, id)
+      return Object.entries(found).map(([path, message]) => ({ path, message }))
     },
     create: (d, i) => mutations.createGroup(d, i),
     update: (d, id, i, extras) => {
@@ -370,19 +352,8 @@ export const adminRoutes: DefinedRoute[] = [
       ...unknownIds(d.students, (i.studentIds as string[]) ?? [], 'studentIds', 'El alumno'),
     ],
     conflicts: (d, i, id) => {
-      const input = i as z.infer<typeof courseSchema>
-      const slots = generateCourseSlots(input, expandClosedDays(d.closures, input.clubId))
-      if (slots.length === 0)
-        return [{ path: 'weekdays', message: 'Ningún día del curso cae en las fechas elegidas' }]
-      return Object.entries(
-        courseConflicts({
-          teacherId: input.teacherId,
-          category: input.category,
-          slots,
-          students: d.students.filter((s) => input.studentIds.includes(s.id)),
-          existing: d.sessions.filter((s) => s.courseId !== id),
-        }),
-      ).map(([path, message]) => ({ path, message }))
+      const found = checkCourse(d, i as z.infer<typeof courseSchema>, id)
+      return Object.entries(found).map(([path, message]) => ({ path, message }))
     },
     create: (d, i) => mutations.createCourse(d, i),
     update: (d, id, i) => mutations.updateCourse(d, id, i),

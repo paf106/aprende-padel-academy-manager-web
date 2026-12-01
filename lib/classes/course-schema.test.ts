@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  checkCourse,
   courseConflicts,
   courseDeletionBlockers,
   courseSchema,
@@ -71,5 +72,27 @@ describe('course deletion', () => {
   it('is blocked once classes were given', () => {
     expect(courseDeletionBlockers({ completedSessions: 0 })).toEqual([])
     expect(courseDeletionBlockers({ completedSessions: 2 })).toHaveLength(1)
+  })
+})
+
+describe('checkCourse', () => {
+  const empty = { closures: [], students: [], sessions: [] }
+  it('is empty when the course can be saved', () => expect(checkCourse(empty, valid)).toEqual({}))
+  it('says when no day of the course falls between its dates', () => {
+    expect(checkCourse(empty, { ...valid, weekdays: [7], endsOn: '2027-05-31' })).toHaveProperty('weekdays')
+  })
+  it('finds the teacher busy with another class, but not with the course itself', () => {
+    const busy = {
+      id: 's',
+      courseId: 'other',
+      teacherId: 't1',
+      date: '2027-06-01',
+      start: '19:30',
+      duration: 60,
+      status: 'pending',
+    }
+    const data = { ...empty, sessions: [busy] as never }
+    expect(checkCourse(data, valid)).toHaveProperty('start')
+    expect(checkCourse(data, valid, 'other')).toEqual({})
   })
 })

@@ -5,6 +5,8 @@ import { CalendarX, Plus } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { classStatusLabels } from '@/lib/core/labels'
 import { followingScope } from '@/lib/data/mutations'
+import { sessionsInScope } from '@/lib/classes/series'
+import { attendanceOf, sessionTitle } from '@/lib/classes/sessions'
 import { zonedInstant, type CalendarView, ORG_TIME_ZONE } from '@/lib/core/dates'
 import { classStatuses, type ClassDuration } from '@/lib/core/types'
 import {
@@ -75,7 +77,6 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
     activeClubs,
     clubById,
     groups,
-    groupById,
     studentLabel,
     courses,
     extras,
@@ -86,11 +87,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
     () =>
       storedSessions.map((s) => ({
         ...s,
-        attendance:
-          s.attendance ??
-          Object.fromEntries(
-            s.studentIds.map((id) => [id, s.status === 'completed' ? 'present' : 'unmarked']),
-          ),
+        attendance: Object.fromEntries(s.studentIds.map((id) => [id, attendanceOf(s, id)])),
       })),
     [storedSessions],
   )
@@ -148,15 +145,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
       ),
     [sessions, club, teacher, status, category],
   )
-  const sessionTitle = useCallback(
-    (s: Session) =>
-      s.kind === 'private'
-        ? 'Clase particular'
-        : s.courseId
-          ? (courses.find((c) => c.id === s.courseId)?.name ?? 'Curso')
-          : (groupById(s.groupId)?.name ?? 'Clase libre'),
-    [courses, groupById],
-  )
+  const titleOf = useCallback((s: Session) => sessionTitle(s, { groups, courses }), [groups, courses])
   const events: CalendarEvent[] = useMemo(
     () =>
       filtered.map((s) => {
@@ -164,7 +153,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
         const end = new Date(start.getTime() + s.duration * 60_000)
         return {
           id: s.id,
-          title: sessionTitle(s),
+          title: titleOf(s),
           subtitle: `${clubById(s.clubId)?.name} · ${teacherLabel(s.teacherId)}`,
           startsAt: start.toISOString(),
           endsAt: end.toISOString(),
@@ -178,7 +167,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
           statusLabel: classStatusLabels[s.status],
         }
       }),
-    [filtered, sessionTitle, clubById, teacherLabel],
+    [filtered, titleOf, clubById, teacherLabel],
   )
   const selected = sessions.find((s) => s.id === selectedId) ?? null
   const removingSession = removing ? sessions.find((s) => s.id === removing.sessionId) : undefined
@@ -192,11 +181,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
   const closeSelected = () => (noteDirty ? setAskDiscard(true) : setSelectedId(null))
   const deletedSessions = !deletingSession
     ? []
-    : deleteScope === 'following' && deletingSession.seriesId
-      ? sessions
-          .filter((s) => s.seriesId === deletingSession.seriesId && s.date >= deletingSession.date)
-          .sort((a, b) => a.date.localeCompare(b.date))
-      : [deletingSession]
+    : sessionsInScope(sessions, deletingSession, deleteScope).sort((a, b) => a.date.localeCompare(b.date))
   const deletedIds = deletedSessions.map((s) => s.id).join(',')
   useEffect(() => {
     let current = true
@@ -333,7 +318,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
 
       <SessionDetailDrawer
         selected={selected}
-        title={selected ? sessionTitle(selected) : ''}
+        title={selected ? titleOf(selected) : ''}
         today={today}
         noteDirty={noteDirty}
         onNoteDirtyChange={setNoteDirty}

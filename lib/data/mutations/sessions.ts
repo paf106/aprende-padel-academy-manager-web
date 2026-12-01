@@ -1,3 +1,4 @@
+import { sessionsInScope } from '@/lib/classes/series'
 import { expandClosedDays } from '@/lib/classes/closures'
 import { weeklyDates } from '@/lib/classes/series'
 import { creditApplies } from '@/lib/data/billing'
@@ -100,18 +101,7 @@ export const sessionMutations = {
   deleteSession(state: AppData, id: string, scope: 'one' | 'following' = 'one'): AppData {
     const session = state.sessions.find((s) => s.id === id)
     if (!session) return state
-    const removed = new Set(
-      state.sessions
-        .filter(
-          (s) =>
-            s.id === id ||
-            (scope === 'following' &&
-              session.seriesId &&
-              s.seriesId === session.seriesId &&
-              s.date >= session.date),
-        )
-        .map((s) => s.id),
-    )
+    const removed = new Set(sessionsInScope(state.sessions, session, scope).map((s) => s.id))
     return {
       ...state,
       sessions: state.sessions.filter((s) => !removed.has(s.id)),

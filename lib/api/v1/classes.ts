@@ -99,7 +99,7 @@ export const patchClass = defineRoute({
   operationId: 'updateClass',
   summary: 'Termina, cancela o reabre una clase',
   description:
-    '`completed` solo para clases que ya han llegado; `cancelled` con motivo (también días antes; con `single_attendee` hay que indicar al alumno que podía asistir); `pending` la reabre. Una clase cancelada o terminada debe reabrirse antes de cambiar su estado. Acepta `If-Match` con el `ETag` de la clase.',
+    '`completed` también vale para una clase que aún no ha llegado (las apps piden confirmación antes; cuenta para la liquidación del profesor); `cancelled` con motivo (también días antes; con `single_attendee` hay que indicar al alumno que podía asistir); `pending` la reabre. Una clase cancelada o terminada debe reabrirse antes de cambiar su estado. Acepta `If-Match` con el `ETag` de la clase.',
   tags: ['Clases'],
   roles: ['admin', 'teacher'],
   params: idParam,
@@ -117,7 +117,7 @@ export const patchClass = defineRoute({
             creditedStudentIds: body.cancellation.creditedStudentIds,
           }
         : body
-    const result = setStatus(before, principal, params.id, input, ctx.today)
+    const result = setStatus(before, principal, params.id, input)
     if (!result.ok) throw fromAction(result)
     await ctx.save(before, result.data)
     return ok(staffClassById(result.data, principal, params.id))

@@ -1,3 +1,4 @@
+import { attendanceOf, sessionTitle } from '@/lib/classes/sessions'
 import { buildCharges, buildSettlements, activePayments } from '@/lib/data/billing'
 import { fullName, type AppData, type Session } from '@/lib/data/types'
 import type {
@@ -22,7 +23,6 @@ function card(data: AppData, session: Session): ClassCard {
   const club = data.clubs.find((c) => c.id === session.clubId)
   const teacher = data.teachers.find((t) => t.id === session.teacherId)
   const group = data.groups.find((g) => g.id === session.groupId)
-  const course = data.courses.find((c) => c.id === session.courseId)
   return {
     id: session.id,
     date: session.date,
@@ -31,7 +31,7 @@ function card(data: AppData, session: Session): ClassCard {
     status: session.status,
     cancelReason: session.status === 'cancelled' ? (session.cancelReason ?? null) : null,
     kind: session.kind === 'private' ? 'private' : 'group',
-    title: session.kind === 'private' ? 'Clase particular' : (course?.name ?? group?.name ?? 'Clase'),
+    title: sessionTitle(session, { groups: data.groups, courses: data.courses }),
     level: session.level ?? group?.level ?? null,
     club: {
       name: club?.name ?? '',
@@ -67,7 +67,7 @@ function studentClass(data: AppData, principal: StudentPrincipal, session: Sessi
       return {
         studentId: id,
         name: member ? fullName(member) : '',
-        attendance: session.attendance?.[id] ?? 'unmarked',
+        attendance: attendanceOf(session, id),
       }
     }),
     classmates: [...new Set(classmates)].sort((a, b) => a.localeCompare(b, 'es')),
@@ -95,7 +95,7 @@ function teacherClass(data: AppData, session: Session): TeacherClass {
         id: student.id,
         name: fullName(student),
         phone: student.phone || student.guardianPhone,
-        attendance: session.attendance?.[student.id] ?? 'unmarked',
+        attendance: attendanceOf(session, student.id),
         guest: Boolean(session.guests?.[student.id]),
       }))
       .sort((a, b) => Number(a.guest) - Number(b.guest) || a.name.localeCompare(b.name, 'es')),

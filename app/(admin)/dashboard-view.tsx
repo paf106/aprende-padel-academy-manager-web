@@ -18,6 +18,7 @@ import {
   pendingSettlements,
 } from '@/lib/data/billing'
 import { categoryLabels } from '@/lib/core/labels'
+import { sessionTitle } from '@/lib/classes/sessions'
 import { useAppData } from '@/lib/data/provider'
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V']
@@ -25,7 +26,7 @@ const WEEKDAY_NAMES = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes']
 
 export function DashboardView({ today }: { today: string }) {
   const demo = useAppData()
-  const { clubs, groups, students, teachers, teacherLabel, groupById } = demo
+  const { clubs, groups, courses, students, teachers, teacherLabel } = demo
   const charges = useMemo(() => buildCharges(demo, today), [demo, today])
   const settlements = useMemo(() => buildSettlements(demo, today), [demo, today])
   const sessions = useMemo(() => monthSessions(demo, today), [demo, today])
@@ -163,7 +164,7 @@ export function DashboardView({ today }: { today: string }) {
                   >
                     <span className="min-w-0 truncate">
                       <span className="font-medium tabular-nums">{s.start}</span>{' '}
-                      {s.kind === 'private' ? 'Clase particular' : (groupById(s.groupId)?.name ?? 'Clase')}{' '}
+                      {sessionTitle(s, { groups, courses })}{' '}
                       <span className="text-xs text-muted-foreground">· {teacherLabel(s.teacherId)}</span>
                     </span>
                     <ClassStatusBadge status={s.status} />
@@ -206,9 +207,7 @@ export function DashboardView({ today }: { today: string }) {
             {upcoming.map((s) => (
               <li key={s.id} className="flex items-center justify-between gap-2 text-sm">
                 <div className="min-w-0">
-                  <p className="truncate font-medium">
-                    {s.kind === 'private' ? 'Clase particular' : (groupById(s.groupId)?.name ?? 'Clase')}
-                  </p>
+                  <p className="truncate font-medium">{sessionTitle(s, { groups, courses })}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {s.date.slice(8)}/{s.date.slice(5, 7)} · {s.start} · {teacherLabel(s.teacherId)}
                   </p>

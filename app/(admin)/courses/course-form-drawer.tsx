@@ -6,14 +6,7 @@ import { MultiSelectField, SelectField, TextField } from '@/components/ds/field'
 import { MultiComboboxField } from '@/components/ds/multi-combobox'
 import { useToast } from '@/components/ds/toast'
 import { defaultCapacity } from '@/lib/classes/capacity'
-import { expandClosedDays } from '@/lib/classes/closures'
-import {
-  courseConflicts,
-  courseSchema,
-  emptyCourseInput,
-  generateCourseSlots,
-  type CourseInput,
-} from '@/lib/classes/course-schema'
+import { checkCourse, courseSchema, emptyCourseInput, type CourseInput } from '@/lib/classes/course-schema'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { formatMoney } from '@/lib/core/money'
 import { studentCategories, studentLevels, type ClassDuration } from '@/lib/core/types'
@@ -84,18 +77,7 @@ export function CourseFormDrawer({ course, onClose }: { course?: Course; onClose
       setErrors(parsed.errors)
       return
     }
-    const slots = generateCourseSlots(parsed.data, expandClosedDays(closures, values.clubId))
-    if (slots.length === 0) {
-      setErrors({ weekdays: 'Ningún día del curso cae en las fechas elegidas' })
-      return
-    }
-    const conflicts = courseConflicts({
-      teacherId: values.teacherId,
-      category: values.category,
-      slots,
-      students: students.filter((s) => values.studentIds.includes(s.id)),
-      existing: sessions.filter((s) => s.courseId !== course?.id),
-    })
+    const conflicts = checkCourse({ closures, students, sessions }, parsed.data, course?.id)
     if (Object.keys(conflicts).length) {
       setErrors(conflicts)
       return

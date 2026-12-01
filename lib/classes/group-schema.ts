@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { AppData } from '@/lib/data/types'
 import { durationSchema } from '@/lib/classes/durations'
 import { dateField, timeField } from '@/lib/core/validation'
 import { defaultCapacity } from '@/lib/classes/capacity'
@@ -83,4 +84,22 @@ export function groupConflicts(input: {
   )
   if (clash) errors.start = 'El profesor ya imparte otro grupo a esa hora'
   return errors
+}
+
+/** Everything the data must allow before a group is saved, as messages by field (none: it can be saved). */
+export function checkGroup(
+  data: Pick<AppData, 'students' | 'groups'>,
+  input: GroupInput,
+  groupId?: string,
+): Record<string, string> {
+  return groupConflicts({
+    groupId,
+    teacherId: input.teacherId,
+    weekday: input.weekday,
+    start: input.start,
+    duration: input.duration,
+    category: input.category,
+    students: data.students.filter((s) => input.studentIds.includes(s.id)),
+    others: data.groups,
+  })
 }

@@ -178,15 +178,11 @@ describe('teacher actions', () => {
     )
   })
 
-  it('finishes a class that has already happened, but not one that has not', () => {
+  it('finishes a class, also one that has not happened yet (the panel and the app ask to confirm first)', () => {
     const { data, teacher } = setup()
     const future = teacherClasses(data, teacher, { from: addDays(today, 1), to: range.to })[0]
-    expect(setStatus(data, teacher, future.id, { status: 'completed' }, today)).toMatchObject({
-      ok: false,
-      status: 400,
-    })
     expect(
-      must(setStatus(data, teacher, future.id, { status: 'completed' }, future.date)).sessions.find(
+      must(setStatus(data, teacher, future.id, { status: 'completed' })).sessions.find(
         (s) => s.id === future.id,
       )?.status,
     ).toBe('completed')
@@ -195,37 +191,35 @@ describe('teacher actions', () => {
   it('cancels with any reason, also days before, and can reopen the class', () => {
     const { data, teacher } = setup()
     const session = teacherClasses(data, teacher, { from: addDays(today, 3), to: range.to })[0]
-    const cancelled = must(
-      setStatus(data, teacher, session.id, { status: 'cancelled', reason: 'rain' }, today),
-    )
+    const cancelled = must(setStatus(data, teacher, session.id, { status: 'cancelled', reason: 'rain' }))
     expect(cancelled.sessions.find((s) => s.id === session.id)).toMatchObject({
       status: 'cancelled',
       cancelReason: 'rain',
     })
-    const reopened = must(setStatus(cancelled, teacher, session.id, { status: 'pending' }, today))
+    const reopened = must(setStatus(cancelled, teacher, session.id, { status: 'pending' }))
     expect(reopened.sessions.find((s) => s.id === session.id)?.status).toBe('pending')
+    expect(setStatus(data, teacher, session.id, { status: 'cancelled', reason: 'inventado' })).toMatchObject({
+      ok: false,
+      status: 400,
+    })
     expect(
-      setStatus(data, teacher, session.id, { status: 'cancelled', reason: 'inventado' }, today),
+      setStatus(data, teacher, session.id, { status: 'cancelled', reason: 'single_attendee' }),
     ).toMatchObject({ ok: false, status: 400 })
-    expect(
-      setStatus(data, teacher, session.id, { status: 'cancelled', reason: 'single_attendee' }, today),
-    ).toMatchObject({ ok: false, status: 400 })
-    const single = setStatus(
-      data,
-      teacher,
-      session.id,
-      { status: 'cancelled', reason: 'single_attendee', creditedStudentIds: [session.students[0].id] },
-      today,
-    )
+    const single = setStatus(data, teacher, session.id, {
+      status: 'cancelled',
+      reason: 'single_attendee',
+      creditedStudentIds: [session.students[0].id],
+    })
     expect(single.ok).toBe(true)
   })
 
   it('treats a class that is not theirs as if it did not exist', () => {
     const { data, teacher, otherTeacher } = setup()
     const session = teacherClasses(data, teacher, range)[0]
-    expect(
-      setStatus(data, otherTeacher, session.id, { status: 'completed' }, addDays(today, 90)),
-    ).toMatchObject({ ok: false, status: 404 })
+    expect(setStatus(data, otherTeacher, session.id, { status: 'completed' })).toMatchObject({
+      ok: false,
+      status: 404,
+    })
   })
 })
 

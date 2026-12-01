@@ -6,7 +6,7 @@ import { SelectField, TextField } from '@/components/ds/field'
 import { MultiComboboxField } from '@/components/ds/multi-combobox'
 import { useToast } from '@/components/ds/toast'
 import { defaultCapacity } from '@/lib/classes/capacity'
-import { emptyGroupInput, groupConflicts, groupSchema, type GroupInput } from '@/lib/classes/group-schema'
+import { checkGroup, emptyGroupInput, groupSchema, type GroupInput } from '@/lib/classes/group-schema'
 import { todayInOrg } from '@/lib/core/dates'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { studentCategories, studentLevels, type ClassDuration } from '@/lib/core/types'
@@ -67,16 +67,7 @@ export function GroupFormDrawer({ group, onClose }: { group?: Group; onClose: ()
       setErrors(parsed.errors)
       return
     }
-    const conflicts = groupConflicts({
-      groupId: group?.id,
-      teacherId: values.teacherId,
-      weekday: values.weekday,
-      start: values.start,
-      duration: values.duration,
-      category: values.category,
-      students: students.filter((s) => values.studentIds.includes(s.id)),
-      others: groups,
-    })
+    const conflicts = checkGroup({ students, groups }, parsed.data, group?.id)
     if (Object.keys(conflicts).length) {
       setErrors(conflicts)
       return

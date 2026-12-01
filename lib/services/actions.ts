@@ -63,7 +63,6 @@ export function setStatus(
   principal: Staff,
   sessionId: string,
   input: StatusInput,
-  today: string,
 ): ActionResult<AppData> {
   const found = ownSession(data, principal, sessionId)
   if (found.error) return found.error
@@ -77,7 +76,6 @@ export function setStatus(
     return fail(409, 'Vuelve a poner la clase en pendiente antes de cambiar su estado.')
 
   if (input.status === 'completed') {
-    if (session.date > today) return fail(400, 'No se puede terminar una clase que aún no ha llegado.')
     return ok(mutations.updateSession(data, session.id, { status: 'completed' }))
   }
 
