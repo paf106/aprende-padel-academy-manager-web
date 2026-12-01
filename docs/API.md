@@ -111,3 +111,7 @@ billing account, so the same account shows up in every group where one of its st
   deleted, or moved). It is re-read at most once a minute (`lib/security/identity.ts`). A failure of that check or of the
   database is a `500`, never a `401`: clients sign the user out on `401`, and an outage must not do that.
 - A tournament `poster` must be an image of the academy's own storage (`tournament-posters` bucket); the panel uploads it.
+
+## Forgot password
+
+Not part of `/api/v1`: the web pages do it. `/forgot-password` asks Supabase for an email (always the same answer, whether the account exists or not, and rate limited per email and per address). The link opens `/reset-password`, where the new password is sent with the one-time token of the link, so no session is created. The app's login screen sends the same email; both origins must be listed in Supabase → Authentication → URL Configuration → Redirect URLs (`<web>/reset-password`).
