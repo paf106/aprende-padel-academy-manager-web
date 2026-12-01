@@ -1,7 +1,7 @@
 'use server'
 
 import { requireAdminOrg } from '@/lib/auth'
-import { detectImageType, IMAGE_TYPES, MAX_IMAGE_BYTES } from '@/lib/core/image'
+import { storeImage, type UploadResult } from '@/lib/db/store-image'
 import { getEnabledModules } from '@/lib/enabled-modules'
 import { tournamentSchema, validateMerged, type TournamentInput } from '@/lib/tournaments/schema'
 import {
@@ -21,7 +21,6 @@ import {
   type Who,
 } from '@/lib/tournaments/service'
 import type { EntryStatus } from '@/lib/tournaments/types'
-import { getSupabaseServer } from '@/lib/supabase/server'
 import { isUuid } from '@/lib/core/uuid'
 
 export type ActionResult<T = null> =
@@ -162,29 +161,9 @@ export async function setEntryStatusAction(
   return result.ok ? { ok: true, data: null } : fromFailure(result)
 }
 
-const extensions: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
-
 /** Stores a poster (already scaled down in the browser) and returns its public URL. */
-export async function uploadTournamentPoster(
-  dataUrl: string,
-): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+export async function uploadTournamentPoster(dataUrl: string): Promise<UploadResult> {
   const who = await admin()
   if (!who) return denied
-  const match = /^data:(image\/[a-z]+);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl)
-  if (!match || !(IMAGE_TYPES as readonly string[]).includes(match[1]))
-    return { ok: false, error: 'Usa una imagen JPG, PNG o WebP' }
-  const bytes = Buffer.from(match[2], 'base64')
-  if (bytes.byteLength > MAX_IMAGE_BYTES) return { ok: false, error: 'La imagen no puede superar los 5 MB' }
-  const type = detectImageType(bytes)
-  if (!type || type !== match[1]) return { ok: false, error: 'El archivo no es una imagen válida' }
-  const supabase = await getSupabaseServer()
-  const path = `${who.organizationId}/${crypto.randomUUID()}.${extensions[type]}`
-  const { error } = await supabase.storage
-    .from('tournament-posters')
-    .upload(path, bytes, { contentType: type })
-  if (error) {
-    console.error('uploadTournamentPoster failed', { message: error.message })
-    return { ok: false, error: 'No se pudo subir el cartel. Inténtalo de nuevo.' }
-  }
-  return { ok: true, url: supabase.storage.from('tournament-posters').getPublicUrl(path).data.publicUrl }
+  return storeImage('tournament-posters', who.organizationId, dataUrl, 'el cartel')
 }

@@ -34,3 +34,26 @@ export function isOwnStorageUrl(value: string, bucket: string, base = process.en
   if (base) return value.startsWith(`${base}${path}`)
   return /^https:\/\/\S+$/.test(value) && value.includes(path)
 }
+
+const FILE_EXTENSIONS: Record<(typeof IMAGE_TYPES)[number], string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+}
+
+/** An image sent as a data URL (already scaled down in the browser), checked down to its real bytes. */
+export function decodeImageDataUrl(
+  dataUrl: string,
+):
+  | { ok: true; bytes: Buffer; type: (typeof IMAGE_TYPES)[number]; extension: string }
+  | { ok: false; error: string } {
+  const match = /^data:(image\/[a-z]+);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl)
+  if (!match || !(IMAGE_TYPES as readonly string[]).includes(match[1])) {
+    return { ok: false, error: 'Usa una imagen JPG, PNG o WebP' }
+  }
+  const bytes = Buffer.from(match[2], 'base64')
+  if (bytes.byteLength > MAX_IMAGE_BYTES) return { ok: false, error: 'La imagen no puede superar los 5 MB' }
+  const type = detectImageType(bytes)
+  if (!type || type !== match[1]) return { ok: false, error: 'El archivo no es una imagen válida' }
+  return { ok: true, bytes, type, extension: FILE_EXTENSIONS[type] }
+}
