@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { buildOpenApi } from '@/lib/api/openapi'
+import { routes } from '@/lib/api/v1'
 import { classCard, studentClass, teacherClass } from '@/lib/api/v1/schemas'
 import { tournament } from '@/lib/api/v1/tournaments-shared'
 
@@ -62,5 +64,31 @@ describe('contract with the mobile app', () => {
         'mine',
       ]),
     )
+  })
+
+  it('every endpoint the app calls exists, with the method it uses', () => {
+    const { paths } = buildOpenApi(routes) as { paths: Record<string, Record<string, unknown>> }
+    const used: [string, string][] = [
+      ['get', '/me'],
+      ['get', '/me/stats'],
+      ['get', '/classes'],
+      ['get', '/classes/{id}'],
+      ['patch', '/classes/{id}'],
+      ['patch', '/classes/{id}/attendance'],
+      ['put', '/classes/{id}/attendance/{studentId}'],
+      ['get', '/clubs'],
+      ['get', '/clubs/{id}'],
+      ['get', '/payments'],
+      ['post', '/payments'],
+      ['get', '/payment-methods'],
+      ['get', '/tournaments'],
+      ['get', '/tournaments/{id}'],
+      ['get', '/tournaments/{id}/entries'],
+      ['post', '/tournaments/{id}/entries'],
+      ['delete', '/tournaments/{id}/players/{playerId}'],
+      ['get', '/students/search'],
+    ]
+    const missing = used.filter(([method, path]) => !paths[path]?.[method]).map(([m, p]) => m + ' ' + p)
+    expect(missing).toEqual([])
   })
 })
