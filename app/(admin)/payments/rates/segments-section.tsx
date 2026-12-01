@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { FormDrawer } from '@/components/crud/form-drawer'
-import { RowActionsMenu } from '@/components/crud/row-actions-menu'
+import { ActionsMenu } from '@/components/ds/actions-menu'
 import { DataTable } from '@/components/ds/data-table'
 import { TextField } from '@/components/ds/field'
 import { useToast } from '@/components/ds/toast'
@@ -123,7 +123,8 @@ export function SegmentsSection() {
             align: 'right',
             className: 'w-12',
             cell: (s) => (
-              <RowActionsMenu
+              <ActionsMenu
+                size="sm"
                 label={`Acciones de ${s.name}`}
                 actions={[
                   { label: 'Editar', onSelect: () => setForm({ segment: s }) },

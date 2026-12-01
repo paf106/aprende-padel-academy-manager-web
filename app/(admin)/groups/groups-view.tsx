@@ -74,6 +74,7 @@ export function GroupsView() {
         summary={`${rows.length} de ${groups.length}`}
         rows={rows}
         rowKey={(g) => g.id}
+        rowName={(g) => g.name}
         onCreate={() => setForm({})}
         columns={[
           { key: 'name', header: 'Grupo', cell: (g) => <span className="font-medium">{g.name}</span> },

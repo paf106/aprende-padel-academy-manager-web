@@ -67,6 +67,7 @@ export function ClubsView() {
         summary={`${rows.length} de ${clubs.length}`}
         rows={rows}
         rowKey={(c) => c.id}
+        rowName={(c) => c.name}
         columns={[]}
         onCreate={() => setForm({})}
         rowActions={(c) => [

@@ -74,6 +74,7 @@ export function StudentsView() {
         summary={`${rows.length} de ${students.length}`}
         rows={rows}
         rowKey={(s) => s.id}
+        rowName={fullName}
         onCreate={() => setForm({})}
         onRowClick={(s) => router.push(`/students/${s.id}`)}
         columns={[

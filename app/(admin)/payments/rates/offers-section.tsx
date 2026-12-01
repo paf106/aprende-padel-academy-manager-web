@@ -4,7 +4,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { FormDrawer } from '@/components/crud/form-drawer'
-import { RowActionsMenu } from '@/components/crud/row-actions-menu'
+import { ActionsMenu } from '@/components/ds/actions-menu'
 import { Badge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { DataTable } from '@/components/ds/data-table'
@@ -280,7 +280,8 @@ export function OffersSection({ scope = 'monthly' }: { scope?: OfferScope }) {
             align: 'right',
             className: 'w-12',
             cell: (o) => (
-              <RowActionsMenu
+              <ActionsMenu
+                size="sm"
                 label={`Acciones de ${o.name}`}
                 actions={[
                   { label: 'Editar', onSelect: () => setForm({ offer: o }) },

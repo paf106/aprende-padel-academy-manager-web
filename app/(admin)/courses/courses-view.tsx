@@ -63,6 +63,7 @@ export function CoursesView() {
         summary={`${rows.length} de ${courses.length}`}
         rows={rows}
         rowKey={(c) => c.id}
+        rowName={(c) => c.name}
         onCreate={() => setForm({})}
         columns={[
           { key: 'name', header: 'Curso', cell: (c) => <span className="font-medium">{c.name}</span> },

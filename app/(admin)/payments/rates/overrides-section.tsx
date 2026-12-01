@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { FormDrawer } from '@/components/crud/form-drawer'
-import { RowActionsMenu } from '@/components/crud/row-actions-menu'
+import { ActionsMenu } from '@/components/ds/actions-menu'
 import { DataTable } from '@/components/ds/data-table'
 import { Field, SelectField, TextField } from '@/components/ds/field'
 import { MoneyInput } from '@/components/ds/money-input'
@@ -163,7 +163,8 @@ export function OverridesSection({ month }: { month: string }) {
             align: 'right',
             className: 'w-12',
             cell: (o) => (
-              <RowActionsMenu
+              <ActionsMenu
+                size="sm"
                 label="Acciones del precio fijado"
                 actions={[{ label: 'Quitar', tone: 'danger', onSelect: () => setDeleting(o) }]}
               />

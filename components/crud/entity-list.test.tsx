@@ -23,6 +23,7 @@ const render = (total: number, rows: { id: string }[] = []) =>
       columns={[{ key: 'id', header: 'Id', cell: (r: { id: string }) => r.id }]}
       rows={rows}
       rowKey={(r) => r.id}
+      rowName={(r) => r.id}
       rowActions={() => []}
       onCreate={() => undefined}
       firstRunExtra={<a href="/import">Importar CSV</a>}

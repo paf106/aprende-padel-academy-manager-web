@@ -6,7 +6,7 @@ import { Button } from '@/components/ds/button'
 import { Drawer } from '@/components/ds/drawer'
 import { Dropdown } from '@/components/ds/dropdown'
 import { Label } from '@/components/ds/input'
-import { MenuButton } from '@/components/ds/menu-button'
+import { ActionsMenu } from '@/components/ds/actions-menu'
 import { useToast } from '@/components/ds/toast'
 import { formatDate } from '@/lib/core/format'
 import { attendanceLabels, cancellationReasonLabels, categoryLabels, levelLabels } from '@/lib/core/labels'
@@ -73,7 +73,7 @@ export function SessionDetailDrawer({
       size="lg"
       headerActions={
         selected ? (
-          <MenuButton
+          <ActionsMenu
             label="Más acciones de la clase"
             actions={[
               {

@@ -5,13 +5,12 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
-import { RowActionsMenu, type RowAction } from '@/components/crud/row-actions-menu'
+import { ActionsMenu, type MenuAction } from '@/components/ds/actions-menu'
 import { Badge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { Card } from '@/components/ds/card'
 import { Input, Label } from '@/components/ds/input'
 import { EntityHeader, PageContainer } from '@/components/ds/page-header'
-import { MenuButton } from '@/components/ds/menu-button'
 import { useToast } from '@/components/ds/toast'
 import { formatMoney } from '@/lib/core/money'
 import { useAppData } from '@/lib/data/provider'
@@ -93,7 +92,7 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
   const promoted = (n: number) =>
     n > 0 ? ` ${n === 1 ? 'Sube 1 de la lista de espera.' : `Suben ${n} de la lista de espera.`}` : ''
 
-  const entryActions = (entry: EntryRecord): RowAction[] => [
+  const entryActions = (entry: EntryRecord): MenuAction[] => [
     {
       label: 'Emparejar con…',
       hidden:
@@ -117,7 +116,7 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
           () => (entry.status === 'confirmed' ? 'Pasa a la lista de espera.' : 'Pasa a confirmados.'),
         ),
     },
-    ...entry.players.map((p): RowAction => ({
+    ...entry.players.map((p): MenuAction => ({
       label: entry.players.length > 1 ? `Quitar a ${p.name}` : 'Quitar del torneo',
       tone: 'danger',
       onSelect: () => setRemoving({ kind: 'player', id: p.id, title: p.name }),
@@ -169,7 +168,7 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
                   {seeking(entry) ? <Badge tone="warning">Busca pareja</Badge> : null}
                 </div>
               </div>
-              <RowActionsMenu label={`Acciones de ${namesOf(entry)}`} actions={entryActions(entry)} />
+              <ActionsMenu size="sm" label={`Acciones de ${namesOf(entry)}`} actions={entryActions(entry)} />
             </li>
           ))}
         </ul>
@@ -216,7 +215,7 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
                 Reabrir
               </Button>
             )}
-            <MenuButton
+            <ActionsMenu
               label="Más acciones del torneo"
               actions={[
                 { label: 'Editar torneo', onSelect: () => setEditing(true) },

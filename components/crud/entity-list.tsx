@@ -2,7 +2,7 @@
 
 import { Plus, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { RowActionsMenu, type RowAction } from '@/components/crud/row-actions-menu'
+import { ActionsMenu, type MenuAction } from '@/components/ds/actions-menu'
 import { Button } from '@/components/ds/button'
 import { Card } from '@/components/ds/card'
 import { DataTable, type Column } from '@/components/ds/data-table'
@@ -28,6 +28,7 @@ export function EntityList<T>({
   rows,
   rowKey,
   rowActions,
+  rowName,
   onCreate,
   onRowClick,
   layout = 'table',
@@ -52,7 +53,9 @@ export function EntityList<T>({
   columns: readonly Column<T>[]
   rows: readonly T[]
   rowKey: (row: T) => string
-  rowActions: (row: T) => readonly RowAction[]
+  rowActions: (row: T) => readonly MenuAction[]
+  /** Who the row is about, so each menu button has its own name ("Acciones de Ana Ruiz"). */
+  rowName: (row: T) => string
   onCreate: () => void
   onRowClick?: (row: T) => void
   layout?: 'table' | 'cards'
@@ -93,7 +96,9 @@ export function EntityList<T>({
       header: '',
       align: 'right',
       className: 'w-12',
-      cell: (row) => <RowActionsMenu label={`Acciones de ${singular}`} actions={rowActions(row)} />,
+      cell: (row) => (
+        <ActionsMenu size="sm" label={`Acciones de ${rowName(row)}`} actions={rowActions(row)} />
+      ),
     },
   ]
   return (
@@ -137,7 +142,7 @@ export function EntityList<T>({
               >
                 {renderCard(
                   row,
-                  <RowActionsMenu label={`Acciones de ${singular}`} actions={rowActions(row)} />,
+                  <ActionsMenu size="sm" label={`Acciones de ${rowName(row)}`} actions={rowActions(row)} />,
                 )}
               </div>
             ))}

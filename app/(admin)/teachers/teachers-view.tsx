@@ -61,6 +61,7 @@ export function TeachersView({ today }: { today: string }) {
         summary={`${rows.length} de ${teachers.length}`}
         rows={rows}
         rowKey={(t) => t.id}
+        rowName={teacherName}
         onCreate={() => setForm({})}
         onRowClick={(t) => router.push(`/teachers/${t.id}`)}
         columns={[
