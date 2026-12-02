@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { currentAdmin } from '@/lib/auth'
 import { TABLES, tableName, type Changes, type Row } from '@/lib/db/mapping'
+import { isClubPhoto } from '@/lib/classes/club-schema'
 import { buildSteps } from '@/lib/db/steps'
 import { getSupabaseServer } from '@/lib/supabase/server'
 import { isUuid } from '@/lib/core/uuid'
@@ -60,6 +61,13 @@ export async function persistChanges(input: Changes): Promise<PersistResult> {
   }
   for (const rows of [...Object.values(changes.upserts), ...Object.values(changes.deletes)]) {
     if (invalidId(rows)) return { ok: false, error: 'Los cambios no son válidos.' }
+  }
+
+  // The photo of a venue is a link the mobile app opens: only a file of this organization's own storage is accepted.
+  for (const row of changes.upserts['core.clubs'] ?? []) {
+    if (typeof row.photo === 'string' && !isClubPhoto(row.photo, admin.organizationId)) {
+      return { ok: false, error: 'La foto de la sede no es válida. Súbela de nuevo.' }
+    }
   }
 
   const steps = buildSteps(changes)

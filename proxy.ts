@@ -63,6 +63,11 @@ export async function proxy(request: NextRequest) {
   const allowed = appMetadata?.role === 'admin' || appMetadata?.is_platform_admin === true
 
   if (isLogin) {
+    // The page sent here because the role is gone: end the session instead of sending the person back to /.
+    if (request.nextUrl.searchParams.get('error') === 'unauthorized') {
+      await supabase.auth.signOut({ scope: 'local' })
+      return response
+    }
     return claims && !error && allowed ? NextResponse.redirect(new URL('/', request.url)) : response
   }
   if (error || !claims) {

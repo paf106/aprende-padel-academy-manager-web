@@ -29,8 +29,15 @@ export function detectImageType(bytes: Uint8Array): (typeof IMAGE_TYPES)[number]
  * A file of our own public storage bucket, never another site. With no storage address configured (tests) only the shape
  * of the address is checked.
  */
-export function isOwnStorageUrl(value: string, bucket: string, base = process.env.NEXT_PUBLIC_SUPABASE_URL) {
-  const path = `/storage/v1/object/public/${bucket}/`
+export function isOwnStorageUrl(
+  value: string,
+  bucket: string,
+  base = process.env.NEXT_PUBLIC_SUPABASE_URL,
+  /** The folder of the organization: files are stored under it, so a file of another organization is not ours. */
+  folder?: string,
+) {
+  if (/[?#]|\.\./.test(value)) return false
+  const path = `/storage/v1/object/public/${bucket}/${folder ? `${folder}/` : ''}`
   if (base) return value.startsWith(`${base}${path}`)
   return /^https:\/\/\S+$/.test(value) && value.includes(path)
 }

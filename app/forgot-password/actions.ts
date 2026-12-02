@@ -26,9 +26,6 @@ export async function forgotPassword(_: ForgotState, formData: FormData): Promis
   if (!byEmail.allowed || !byAddress.allowed) {
     return { error: 'Demasiados intentos. Espera unos minutos antes de volver a probar.' }
   }
-  const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host')
-  const protocol =
-    requestHeaders.get('x-forwarded-proto') ?? (host?.startsWith('localhost') ? 'http' : 'https')
   // Without a stored code verifier the link comes back with the tokens in the address (implicit flow), which is what
   // lets the same page serve a reset asked for from the app.
   const supabase = createClient(
@@ -39,7 +36,7 @@ export async function forgotPassword(_: ForgotState, formData: FormData): Promis
     },
   )
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${protocol}://${host}/reset-password`,
+    redirectTo: `${requireEnv('NEXT_PUBLIC_SITE_URL').replace(/\/$/, '')}/reset-password`,
   })
   if (error && error.status && error.status >= 500) {
     return { error: 'No se ha podido enviar el email. Inténtalo de nuevo en unos minutos.' }

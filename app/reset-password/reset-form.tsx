@@ -1,22 +1,31 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState, useSyncExternalStore } from 'react'
+import { useActionState, useEffect, useSyncExternalStore } from 'react'
 import { resetPassword } from '@/app/reset-password/actions'
 import { Button } from '@/components/ds/button'
 import { Card } from '@/components/ds/card'
 import { FormMessage } from '@/components/ds/form-message'
 import { Input, Label } from '@/components/ds/input'
+import { PASSWORD_HINT } from '@/lib/core/password'
 
-/** The email link brings the one-time token after the "#", which only the browser sees. */
+/** The email link brings the one-time token after the "#", which only the browser sees. It is read once and then
+ * removed from the address, so it does not stay in the history or in a screenshot. */
+let remembered: string | null = null
 function tokenFromAddress() {
-  const params = new URLSearchParams(window.location.hash.slice(1))
-  return params.get('type') === 'recovery' ? (params.get('access_token') ?? '') : ''
+  if (remembered === null) {
+    const params = new URLSearchParams(window.location.hash.slice(1))
+    remembered = params.get('type') === 'recovery' ? (params.get('access_token') ?? '') : ''
+  }
+  return remembered
 }
 const noop = () => () => {}
 
 export function ResetForm() {
   const token = useSyncExternalStore(noop, tokenFromAddress, () => null)
+  useEffect(() => {
+    if (window.location.hash) window.history.replaceState(null, '', window.location.pathname)
+  }, [])
   const [state, action, pending] = useActionState(resetPassword, null)
 
   return (
@@ -48,9 +57,13 @@ export function ResetForm() {
               name="password"
               type="password"
               autoComplete="new-password"
-              minLength={8}
+              minLength={10}
+              aria-describedby="password-hint"
               required
             />
+            <p id="password-hint" className="mt-1.5 text-xs text-muted-foreground">
+              {PASSWORD_HINT}
+            </p>
           </div>
           <div>
             <Label htmlFor="confirm">Repite la contraseña</Label>

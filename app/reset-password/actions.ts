@@ -1,13 +1,14 @@
 'use server'
 
 import { requireEnv } from '@/lib/core/env'
+import { passwordSchema } from '@/lib/core/password'
 import { z } from 'zod'
 
 export type ResetState = { error?: string; done?: boolean } | null
 
 const schema = z.object({
   token: z.string().min(20).max(4000),
-  password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres.').max(72),
+  password: passwordSchema,
 })
 
 /**
@@ -28,7 +29,18 @@ export async function resetPassword(_: ResetState, formData: FormData): Promise<
     body: JSON.stringify({ password: parsed.data.password }),
     cache: 'no-store',
   })
-  if (response.ok) return { done: true }
+  if (response.ok) {
+    // The recovery session served its purpose: the person signs in again with the new password.
+    await fetch(`${requireEnv('NEXT_PUBLIC_SUPABASE_URL')}/auth/v1/logout?scope=global`, {
+      method: 'POST',
+      headers: {
+        apikey: requireEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'),
+        Authorization: `Bearer ${parsed.data.token}`,
+      },
+      cache: 'no-store',
+    }).catch(() => undefined)
+    return { done: true }
+  }
   const body = (await response.json().catch(() => ({}))) as { error_code?: string; msg?: string }
   if (body.error_code === 'same_password')
     return { error: 'La contraseña nueva debe ser distinta de la anterior.' }

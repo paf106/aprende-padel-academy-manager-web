@@ -50,6 +50,7 @@ export async function currentAdmin(): Promise<AdminIdentity | null> {
 
 export async function requireAdminOrg(): Promise<AdminIdentity> {
   const admin = await currentAdmin()
-  if (!admin) redirect('/login')
+  // The proxy signs the person out when it sees this, so a removed administrator does not bounce between / and /login.
+  if (!admin) redirect('/login?error=unauthorized')
   return admin
 }
