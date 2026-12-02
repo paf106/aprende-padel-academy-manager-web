@@ -126,7 +126,7 @@ Controls 12px, cards 20px (`rounded-card`), buttons, badges, chips and tabs are 
 - **Touch targets**: controls are at least 44px tall below `sm`.
 - **Dropdown**: sizes to its longest option; keyboard operable.
 - **DataTable**: scrolls horizontally on narrow screens, has a default empty state.
-- **Drawer** (a centered modal): details and forms. `md` (560px) for forms, `lg` (896px, two columns) for the class detail; full screen on phones; header and footer stay fixed and only the body scrolls. A "more actions" menu (`MenuButton`) goes in the header, and the footer holds the one or two decisions of the moment.
+- **Drawer** (a centered modal): details and forms. `md` (560px) for forms, `lg` (896px, two columns) for the class detail; full screen on phones; header and footer stay fixed and only the body scrolls. A "more actions" menu (`ActionsMenu`, a native popover) goes in the header, and the footer holds the one or two decisions of the moment.
 - **Toast**: a persistent live region.
 
 ## Do's and Don'ts

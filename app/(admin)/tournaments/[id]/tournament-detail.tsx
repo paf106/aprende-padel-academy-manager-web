@@ -1,6 +1,7 @@
 'use client'
 
-import { ArrowLeft, Phone, Plus, TriangleAlert } from 'lucide-react'
+import { EntryList } from '@/app/(admin)/tournaments/[id]/entry-list'
+import { ArrowLeft, Plus, TriangleAlert } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
@@ -133,53 +134,6 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
     },
   ]
 
-  const list = (title: string, entries: EntryRecord[], empty: string) => (
-    <Card>
-      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
-        <h2 className="text-sm font-semibold">
-          {title}{' '}
-          <span className="font-normal text-muted-foreground">
-            ({entries.reduce((s, e) => s + e.players.length, 0)})
-          </span>
-        </h2>
-      </div>
-      {entries.length === 0 ? (
-        <p className="px-5 py-6 text-sm text-muted-foreground">{empty}</p>
-      ) : (
-        <ul className="divide-y divide-border">
-          {entries.map((entry, index) => (
-            <li key={entry.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
-              <div className="flex min-w-0 items-start gap-3">
-                <span className="mt-0.5 w-5 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-                  {index + 1}
-                </span>
-                <div className="grid min-w-0 gap-1">
-                  {entry.players.map((p) => (
-                    <div key={p.id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="font-medium">{p.name}</span>
-                      {p.guest ? <Badge tone="neutral">De fuera</Badge> : null}
-                      {p.phone ? (
-                        <a
-                          href={`tel:${p.phone.replace(/\s/g, '')}`}
-                          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-brand"
-                        >
-                          <Phone size={12} aria-hidden="true" />
-                          {p.phone}
-                        </a>
-                      ) : null}
-                    </div>
-                  ))}
-                  {seeking(entry) ? <Badge tone="warning">Busca pareja</Badge> : null}
-                </div>
-              </div>
-              <ActionsMenu size="sm" label={`Acciones de ${namesOf(entry)}`} actions={entryActions(entry)} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  )
-
   const pairOptions = pairing
     ? tournament.entries.filter((o) => o.id !== pairing.id && o.status === pairing.status && seeking(o))
     : []
@@ -271,8 +225,24 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid content-start gap-4">
-          {list('Confirmados', confirmed, 'Todavía no hay nadie apuntado.')}
-          {waiting.length > 0 ? list('Lista de espera', waiting, '') : null}
+          <EntryList
+            title="Confirmados"
+            entries={confirmed}
+            empty="Todavía no hay nadie apuntado."
+            seeking={seeking}
+            namesOf={namesOf}
+            actionsOf={entryActions}
+          />
+          {waiting.length > 0 ? (
+            <EntryList
+              title="Lista de espera"
+              entries={waiting}
+              empty=""
+              seeking={seeking}
+              namesOf={namesOf}
+              actionsOf={entryActions}
+            />
+          ) : null}
         </div>
         <div className="grid content-start gap-4">
           {tournament.poster ? (

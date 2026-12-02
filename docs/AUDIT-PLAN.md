@@ -2,7 +2,7 @@
 
 Origen: auditoría con `impeccable`, `modern-web-guidance`, `vercel-react-best-practices` y buenas prácticas de
 Supabase/Postgres, más un recorrido en navegador. Cada punto es un commit atómico y se verifica con tests
-(`bun run lint`, `bun run typecheck`, `bun run test`, y `bun run e2e` cuando toca la interfaz).
+(`bun run lint`, `bun run typecheck` y `bun run test`; la interfaz se revisa en el navegador).
 
 Leyenda: `[x]` hecho y verificado, `[ ]` pendiente, `[~]` hecho en parte o aplazado (con motivo).
 
@@ -113,12 +113,38 @@ skill `software-design`. Cada punto es un commit atómico. Leyenda igual que arr
 
 ## Fase 4. Un solo lugar para las reglas
 
-- [x] U1. Las reglas de liquidar un mes y de anular un pago están en un solo sitio (`lib/data/ledger-rules.ts`) y las usan el panel y la API. Terminar una clase futura sigue siendo distinto a propósito: el panel lo permite al administrador con confirmación y la API lo rechaza
+- [x] U1. Las reglas de liquidar un mes y de anular un pago están en un solo sitio (`lib/data/ledger-rules.ts`) y las usan el panel y la API. Terminar una clase futura se permite en el panel, en la API y en la app, siempre pidiendo confirmación
 
 ## Fase 5. Duplicación y estructura
 
 - [x] D1. `ORG_TIME_ZONE` y `todayInOrg()`
 - [x] D2. Una sola definición de UUID, duraciones, métodos de pago y días de la semana
 - [x] D3. Filtros y estado de listas compartidos en `components/crud`
-- [x] D4. Partidos por responsabilidad: los reductores de `lib/data/mutations/`, las rutas de la API de pagos y de torneos, la vista de clases (detalle, cancelar un día, textos) y el calendario. Siguen por encima de 400 líneas: el servicio de torneos, el detalle de torneo y las pestañas de pagos
+- [x] D4. Partidos por responsabilidad: los reductores de `lib/data/mutations/`, las rutas de la API de pagos y de torneos, la vista de clases (detalle, cancelar un día, textos) y el calendario. El servicio de torneos se partió después en `store` y `entries`; siguen por encima de 400 líneas `classes-view` y `tournament-detail` (ya menos) y las pestañas de pagos
 - [x] D5. Sacar de `lib/core` lo que usa React o el navegador
+
+# Plan de diciembre de 2026 (segunda pasada con todas las skills)
+
+Origen: cuatro revisiones en paralelo (código web, interfaz web, código de la app, interfaz nativa de la app) sobre el
+código ya mejorado. Notas: interfaz web 28 a 31 sobre 40, app nativa 26 a 31 sobre 40.
+
+## Web
+
+- [x] R1. Seguridad: el enlace de recuperación usa `NEXT_PUBLIC_SITE_URL` (no la cabecera Host), el token se borra de la
+      dirección y la sesión de recuperación se cierra, una sola regla de contraseña (10, con mayúsculas, minúsculas y
+      números), la foto de la sede se valida en el servidor y en la carpeta de la organización, y un administrador sin rol
+      no entra en un bucle entre `/login` y `/`
+- [x] R2. Menú de acciones colocado después de mostrarse y cerrado al hacer scroll, Escape que no se salta con cambios sin
+      guardar
+- [x] R3. Errores dentro de los diálogos en vez de toasts, errores de campo que se borran al editar, pestañas de la sede con
+      recuento de errores, `MoneyInput` que avisa, foco inicial, acciones de torneo sin doble disparo, aviso de notas
+      que no se pudieron contar
+- [x] R4. Desplegables en la capa superior, columnas que se ocultan en móvil, región `aria-live` en los diálogos,
+      resumen de lo que implica cancelar, etiquetas enlazadas, tema sincronizado entre pestañas
+- [x] R5. Un solo orden de inscripción y una sola regla de "busca pareja", enums de la API desde `core/types`,
+      `requireEnv` y opciones de cookies compartidas, código muerto fuera, `knip.json`
+- [~] R5b. Se dejó como estaba la barra lateral plegada (el ancho ya es CSS; solo parpadean las etiquetas un frame)
+
+## App
+
+- Ver el plan de la app en su repositorio (A1 a A4).

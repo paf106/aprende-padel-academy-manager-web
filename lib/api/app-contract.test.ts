@@ -87,6 +87,12 @@ describe('contract with the mobile app', () => {
       ['post', '/tournaments/{id}/entries'],
       ['delete', '/tournaments/{id}/players/{playerId}'],
       ['get', '/students/search'],
+      ['patch', '/me'],
+      ['get', '/settlements'],
+      ['get', '/payment-groups'],
+      ['get', '/accounts/{accountId}/charges/{month}'],
+      ['get', '/classes/{id}/note'],
+      ['put', '/classes/{id}/note'],
     ]
     const missing = used.filter(([method, path]) => !paths[path]?.[method]).map(([m, p]) => m + ' ' + p)
     expect(missing).toEqual([])

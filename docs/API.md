@@ -47,7 +47,7 @@ validation of path, query and body, idempotency, conditional requests and proble
 `lib/api/v1/*.ts`; the files under `app/api/v1` only point to them (`bun scripts/gen-api-routes.ts` writes them, and a
 test fails if one is missing).
 
-Business rules are the same as in the web panel: the pure reducers of `lib/data/mutations.ts`, the billing of
+Business rules are the same as in the web panel: the pure reducers of `lib/data/mutations/`, the billing of
 `lib/data/billing.ts` and the rules of `lib/services/actions.ts`. The API verifies the token, loads the data of the
 organization with the service role (always filtered by the organization of the token) and saves changes in one
 transaction with `public.apply_changes_as`, which only the service role can run and which never touches rows of another
@@ -114,4 +114,4 @@ billing account, so the same account shows up in every group where one of its st
 
 ## Forgot password
 
-Not part of `/api/v1`: the web pages do it. `/forgot-password` asks Supabase for an email (always the same answer, whether the account exists or not, and rate limited per email and per address). The link opens `/reset-password`, where the new password is sent with the one-time token of the link, so no session is created. The app's login screen sends the same email; both origins must be listed in Supabase → Authentication → URL Configuration → Redirect URLs (`<web>/reset-password`).
+Not part of `/api/v1`: the web pages do it. `/forgot-password` asks Supabase for an email (always the same answer, whether the account exists or not, and rate limited per email and per address). The link opens `/reset-password`, where the new password is sent with the one-time token of the link, so no session is created. The app's login screen sends the same email. The link is built from `NEXT_PUBLIC_SITE_URL` (never from the request headers, which anyone can forge); that address plus `/reset-password` must be listed in Supabase → Authentication → URL Configuration → Redirect URLs. The new password follows the project's rule (10 characters with upper case, lower case and digits, `lib/core/password.ts`), the token is removed from the address as soon as the page reads it, and the recovery session is closed once the password changes.

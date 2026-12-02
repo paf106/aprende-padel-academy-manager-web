@@ -4,22 +4,27 @@ Single Next.js app (App Router) at the repository root, backed by Supabase (Post
 No workspaces: modules are separated by folder convention, database schema and route guards, not by packages.
 
 ```
-app/            Routes. (admin)/ is the club panel, platform/ the superadmin panel, login/
+app/            Routes. (admin)/ is the club panel, platform/ the superadmin panel, login/, forgot-password/ and
+                reset-password/ (password recovery, outside the panel)
 components/
   ds/           Design system: button, card/bento, badge, dropdown, drawer, table, toast...
   calendar/     Shared calendar (day, week, month, year), reused by classes and court bookings
 lib/
   core/         Shared types, labels (Spanish UI text), dates, money, calendar math, cn
   classes/      Classes module logic: capacity, CSV student import
-  payments/     Payments module logic: proration, teacher pay, billing accounts
-  supabase/     Browser and server clients
+  payments/     Payments module logic: pricing and rates, teacher pay, billing accounts, cancellation policy
+  supabase/     Server client (cookie session) and service client (service role, for the API)
+  security/     Identity re-check (role taken away), login rate limit, CSP
+  tournaments/  Tournaments module: rules, views, store (events) and entries (sign-ups) over the service client
+  services/     Reads shared by the panel and the API (notes, stats, views)
   data/         App data types, billing views, ledger rules and the client data provider;
                 mutations/ holds the pure reducers split by aggregate (people, groups, sessions, courses, ledger)
-  db/           Row mapping, server loading and saving (server actions), club photo upload
+  db/           Row mapping (tables, to-rows, from-rows, diff; mapping.ts re-exports them), server loading and
+                saving (server actions), image upload (store-image.ts)
   ui/           Helpers that need React or the browser (focus, address bar state, CSV download, image resize)
   api/          REST API v1: defineRoute, one file per area under api/v1/
   modules.ts    Module registry: routes and navigation per module
-  auth.ts       requireAdmin, requirePlatformAdmin
+  auth.ts       requireAdmin, requirePlatformAdmin, currentAdmin and requireAdminOrg (re-check the current role)
 supabase/       Migrations (supabase/migrations), applied with bun run db:migrate
 docs/           Documentation
 ```
@@ -33,7 +38,7 @@ docs/           Documentation
 - **Dates and times:** see "Dates and times" below; the organization always works in `Europe/Madrid`.
 - **Security:** the Content-Security-Policy is built per request in `proxy.ts` with a nonce (no `unsafe-inline` for scripts); database errors are logged on the server and never shown to the user.
 - **Roles:** stored in `app_metadata` (`role`, `is_platform_admin`), never in `user_metadata`.
-- **Imports:** use the `@/` alias (`@/lib/payments/proration`).
+- **Imports:** use the `@/` alias (`@/lib/payments/pricing`).
 - **Tests:** next to the code (`*.test.ts`), run with Vitest. They run on a fixed day (`lib/test/setup.ts`), so they never depend on the day they run; a test that needs another day sets it itself.
 - **Hooks:** the commit hook only lints and formats the staged files; lint (no warnings), typecheck and the tests run before a push and in CI.
 - **One owner for each rule:** a business rule lives in one place and the panel and the API both call it (`lib/data/ledger-rules.ts`, `lib/payments/cancellation-policy.ts`, `lib/core/validation.ts`). Do not copy a rule into a view or a route.

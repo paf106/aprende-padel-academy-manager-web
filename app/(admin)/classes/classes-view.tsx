@@ -8,7 +8,7 @@ import { followingScope } from '@/lib/data/mutations'
 import { sessionsInScope } from '@/lib/classes/series'
 import { attendanceOf, sessionTitle } from '@/lib/classes/sessions'
 import { zonedInstant, type CalendarView, ORG_TIME_ZONE } from '@/lib/core/dates'
-import { classStatuses, type ClassDuration } from '@/lib/core/types'
+import { type ClassDuration } from '@/lib/core/types'
 import {
   Calendar,
   type CalendarDraft,
@@ -17,7 +17,9 @@ import {
 } from '@/components/calendar/calendar'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { Button } from '@/components/ds/button'
-import { FilterBar, type FilterDef } from '@/components/ds/filter-bar'
+import { FilterBar } from '@/components/ds/filter-bar'
+import { rememberManyInUrl } from '@/lib/ui/url-state'
+import { classFilters } from '@/app/(admin)/classes/class-filters'
 import { PageContainer, PageToolbar } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
 import type { SessionInput } from '@/lib/classes/session-schema'
@@ -27,8 +29,8 @@ import { MassCancelDrawer } from './mass-cancel-drawer'
 import { SessionDetailDrawer, type SessionState } from './session-detail-drawer'
 import { fetchNoteCount } from '@/lib/db/notes-client'
 import { notesWarning } from '@/lib/db/use-note-count'
-import { categoryLabels } from '@/lib/core/labels'
 import { teacherName, type Session } from '@/lib/data/types'
+import { RadioChoice } from '@/components/ds/radio-choice'
 import { cancellationSummary, reasonOf } from '@/lib/payments/cancellation-policy'
 import { dropInPrice } from '@/lib/payments/extras'
 import { Notice } from '@/components/ds/notice'
@@ -123,17 +125,15 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
 
   // Date, view, filters and the open class live in the address, so a reload or a shared link brings you back here.
   useEffect(() => {
-    const url = new URL(window.location.href)
-    const set = (key: string, value: string | null) =>
-      value ? url.searchParams.set(key, value) : url.searchParams.delete(key)
-    set('date', date === today ? null : date)
-    set('view', chosenView)
-    set('club', club)
-    set('teacher', teacher)
-    set('status', status)
-    set('category', category)
-    set('session', selectedId)
-    window.history.replaceState(null, '', url)
+    rememberManyInUrl({
+      date: date === today ? null : date,
+      view: chosenView,
+      club,
+      teacher,
+      status,
+      category,
+      session: selectedId,
+    })
   }, [date, today, chosenView, club, teacher, status, category, selectedId])
 
   const filtered = useMemo(
@@ -197,35 +197,10 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
       current = false
     }
   }, [deletedIds])
-  const filters: FilterDef[] = [
-    {
-      key: 'club',
-      label: 'Sede',
-      allLabel: 'Todas las sedes',
-      options: activeClubs.map((c) => ({ value: c.id, label: c.name })),
-    },
-    {
-      key: 'teacher',
-      label: 'Profesor',
-      allLabel: 'Todos los profesores',
-      options: teachers.filter((t) => t.active).map((t) => ({ value: t.id, label: teacherName(t) })),
-    },
-    {
-      key: 'status',
-      label: 'Estado',
-      allLabel: 'Todos los estados',
-      options: classStatuses.map((s) => ({ value: s, label: classStatusLabels[s] })),
-    },
-    {
-      key: 'category',
-      label: 'Categoría',
-      allLabel: 'Todas las categorías',
-      options: [
-        { value: 'adult', label: categoryLabels.adult },
-        { value: 'child', label: categoryLabels.child },
-      ],
-    },
-  ]
+  const filters = classFilters(
+    activeClubs,
+    teachers.filter((t) => t.active).map((t) => ({ id: t.id, label: teacherName(t) })),
+  )
 
   const update = (id: string, patch: Partial<SessionState>) => actions.updateSession(id, patch)
 
@@ -406,31 +381,21 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
         }}
       >
         {removeFollowing ? (
-          <fieldset className="mt-4 grid gap-2 text-sm">
-            <legend className="sr-only">De qué clases quitarlo</legend>
-            {(
+          <RadioChoice
+            legend="De qué clases quitarlo"
+            name="remove-scope"
+            value={removeScope}
+            onChange={setRemoveScope}
+            options={[
+              ['one', 'Solo de esta clase'],
               [
-                ['one', 'Solo de esta clase'],
-                [
-                  'following',
-                  removeFollowing === 'group'
-                    ? 'De esta y las siguientes (sale del grupo desde esta fecha)'
-                    : 'De esta y las siguientes de la repetición',
-                ],
-              ] as const
-            ).map(([value, label]) => (
-              <label key={value} className="flex cursor-pointer items-center gap-2">
-                <input
-                  type="radio"
-                  name="remove-scope"
-                  className="size-4 accent-[var(--brand)]"
-                  checked={removeScope === value}
-                  onChange={() => setRemoveScope(value)}
-                />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+                'following',
+                removeFollowing === 'group'
+                  ? 'De esta y las siguientes (sale del grupo desde esta fecha)'
+                  : 'De esta y las siguientes de la repetición',
+              ],
+            ]}
+          />
         ) : null}
       </ConfirmDialog>
       <ConfirmDialog
@@ -454,26 +419,16 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
         }}
       >
         {deletingSession?.seriesId ? (
-          <fieldset className="mt-4 grid gap-2 text-sm">
-            <legend className="sr-only">Qué clases eliminar</legend>
-            {(
-              [
-                ['one', 'Solo esta clase'],
-                ['following', 'Esta y las siguientes de la repetición'],
-              ] as const
-            ).map(([value, label]) => (
-              <label key={value} className="flex cursor-pointer items-center gap-2">
-                <input
-                  type="radio"
-                  name="delete-scope"
-                  className="size-4 accent-[var(--brand)]"
-                  checked={deleteScope === value}
-                  onChange={() => setDeleteScope(value)}
-                />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+          <RadioChoice
+            legend="Qué clases eliminar"
+            name="delete-scope"
+            value={deleteScope}
+            onChange={setDeleteScope}
+            options={[
+              ['one', 'Solo esta clase'],
+              ['following', 'Esta y las siguientes de la repetición'],
+            ]}
+          />
         ) : null}
       </ConfirmDialog>
       {cancelling ? (

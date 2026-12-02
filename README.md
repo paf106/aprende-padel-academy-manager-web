@@ -44,7 +44,7 @@ bun run db:verify    # row level security and API exposure checks (refuses a rem
 ## Status
 
 The admin panel reads and writes the Supabase database. The layout loads the organization's data on the server
-(`lib/db/load.ts`), screens read it through `useAppData()` and actions are pure reducers (`lib/data/mutations.ts`)
+(`lib/db/load.ts`), screens read it through `useAppData()` and actions are pure reducers (`lib/data/mutations/`)
 applied optimistically; the changed rows are saved by a server action (`lib/db/persist.ts`). See
 [docs/DATABASE.md](docs/DATABASE.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
