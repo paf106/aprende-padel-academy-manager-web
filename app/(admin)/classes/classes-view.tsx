@@ -26,6 +26,7 @@ import { deleteDescription, removeText } from './copy'
 import { MassCancelDrawer } from './mass-cancel-drawer'
 import { SessionDetailDrawer, type SessionState } from './session-detail-drawer'
 import { fetchNoteCount } from '@/lib/db/notes-client'
+import { notesWarning } from '@/lib/db/use-note-count'
 import { categoryLabels } from '@/lib/core/labels'
 import { teacherName, type Session } from '@/lib/data/types'
 import { dropInPrice } from '@/lib/payments/extras'
@@ -106,7 +107,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
   const [mass, setMass] = useState<{ date: string; clubId: string } | null>(null)
   const [noteDirty, setNoteDirty] = useState(false)
   const [askDiscard, setAskDiscard] = useState(false)
-  const [notesToLose, setNotesToLose] = useState(0)
+  const [notesToLose, setNotesToLose] = useState<number | null>(0)
   const [cancelling, setCancelling] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
   const [deleteScope, setDeleteScope] = useState<'one' | 'following'>('one')
@@ -434,7 +435,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
       <ConfirmDialog
         open={deleting !== null}
         title="Eliminar clase"
-        description={`${deleteDescription(deletedSessions, extraCharges)}${notesToLose > 0 ? ` ${notesToLose === 1 ? 'Se perderá 1 nota de clase.' : `Se perderán ${notesToLose} notas de clase.`}` : ''}`}
+        description={`${deleteDescription(deletedSessions, extraCharges)}${notesWarning(notesToLose)}`}
         confirmLabel={deletedSessions.length > 1 ? 'Eliminar clases' : 'Eliminar'}
         onClose={() => {
           setDeleting(null)

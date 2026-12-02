@@ -1,5 +1,6 @@
 'use client'
 
+import { Notice } from '@/components/ds/notice'
 import { formatDate, plural } from '@/lib/core/format'
 import { CalendarOff, MapPin, Plus } from 'lucide-react'
 import { useState } from 'react'
@@ -38,10 +39,19 @@ export function ClubsView() {
     match: (c, v) => matchesState(v.state, c.active),
   })
   const [closure, setClosure] = useState({ clubId: '', from: '', to: '', reason: '' })
+  const [closureError, setClosureError] = useState('')
+  const editClosure = (change: Partial<typeof closure>) => {
+    setClosure((c) => ({ ...c, ...change }))
+    setClosureError('')
+  }
 
   const addClosure = () => {
     if (!closure.from || !closure.to || !closure.reason.trim() || closure.to < closure.from) {
-      toast('Indica un rango de fechas válido y el motivo.', 'error')
+      setClosureError(
+        closure.to && closure.from && closure.to < closure.from
+          ? 'La fecha final no puede ser anterior a la inicial.'
+          : 'Indica las fechas de inicio y fin y el motivo.',
+      )
       return
     }
     actions.addClosure({ id: crypto.randomUUID(), ...closure, reason: closure.reason.trim() })
@@ -158,7 +168,7 @@ export function ClubsView() {
                 aria-label="Sede"
                 allLabel="Todas las sedes"
                 value={closure.clubId}
-                onChange={(clubId) => setClosure((c) => ({ ...c, clubId }))}
+                onChange={(clubId) => editClosure({ clubId })}
                 options={activeClubs.map((c) => ({ value: c.id, label: c.name }))}
               />
               <div className="grid grid-cols-2 gap-2">
@@ -168,7 +178,7 @@ export function ClubsView() {
                     id="closure-from"
                     type="date"
                     value={closure.from}
-                    onChange={(e) => setClosure((c) => ({ ...c, from: e.target.value }))}
+                    onChange={(e) => editClosure({ from: e.target.value })}
                   />
                 </div>
                 <div>
@@ -177,7 +187,7 @@ export function ClubsView() {
                     id="closure-to"
                     type="date"
                     value={closure.to}
-                    onChange={(e) => setClosure((c) => ({ ...c, to: e.target.value }))}
+                    onChange={(e) => editClosure({ to: e.target.value })}
                   />
                 </div>
               </div>
@@ -187,9 +197,10 @@ export function ClubsView() {
                   id="closure-reason"
                   placeholder="Festivo, vacaciones…"
                   value={closure.reason}
-                  onChange={(e) => setClosure((c) => ({ ...c, reason: e.target.value }))}
+                  onChange={(e) => editClosure({ reason: e.target.value })}
                 />
               </div>
+              {closureError ? <Notice tone="error">{closureError}</Notice> : null}
               <Button onClick={addClosure}>
                 <Plus size={16} aria-hidden="true" />
                 Añadir cierre

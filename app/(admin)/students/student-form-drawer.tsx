@@ -1,5 +1,6 @@
 'use client'
 
+import { withoutError } from '@/lib/ui/field-errors'
 import { useState } from 'react'
 import { FormDrawer } from '@/components/crud/form-drawer'
 import { MultiSelectField, SelectField, TextField } from '@/components/ds/field'
@@ -50,8 +51,10 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
       : emptyStudentInput,
   )
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const set = <K extends keyof StudentInput>(key: K, value: StudentInput[K]) =>
+  const set = <K extends keyof StudentInput>(key: K, value: StudentInput[K]) => {
     setValues((current) => ({ ...current, [key]: value }))
+    setErrors((current) => withoutError(current, key))
+  }
 
   const submit = () => {
     const result = validate(studentSchema, values)

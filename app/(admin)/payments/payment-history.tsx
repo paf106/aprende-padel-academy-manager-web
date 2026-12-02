@@ -20,6 +20,7 @@ export function PaymentHistory({ accountId, month }: { accountId: string; month:
   const { payments, actions } = useAppData()
   const [voiding, setVoiding] = useState<string[] | null>(null)
   const [reason, setReason] = useState('')
+  const [refusal, setRefusal] = useState('')
 
   const mine = payments.filter((p) => p.accountId === accountId && p.month === month && !p.reversesId)
   const active = new Set(activePayments(payments).map((p) => p.id))
@@ -29,11 +30,12 @@ export function PaymentHistory({ accountId, month }: { accountId: string; month:
   const close = () => {
     setVoiding(null)
     setReason('')
+    setRefusal('')
   }
   const confirm = () => {
     if (!voiding) return
     const refused = voiding.map((id) => voidError({ payments }, id, reason)).find(Boolean)
-    if (refused) return toast(refused.message, 'error')
+    if (refused) return setRefusal(refused.message)
     for (const id of voiding) actions.voidPayment(id, reason)
     toast(voiding.length > 1 ? 'Pagos anulados. El mes vuelve a no pagado.' : 'Pago anulado.')
     close()
@@ -82,6 +84,7 @@ export function PaymentHistory({ accountId, month }: { accountId: string; month:
         title={voiding && voiding.length > 1 ? 'Anular todos los pagos del mes' : 'Anular pago'}
         description={`Se anulará ${voidingPayments.length > 1 ? `${voidingPayments.length} pagos por un total de` : 'el pago de'} ${formatMoney(voidingTotal)}. No se borra: queda en el historial como anulado y deja de contar, y el mes vuelve a quedar pendiente de cobro.`}
         confirmLabel="Anular"
+        error={refusal}
         onClose={close}
         onConfirm={confirm}
       >
@@ -91,7 +94,10 @@ export function PaymentHistory({ accountId, month }: { accountId: string; month:
             id="void-reason"
             value={reason}
             placeholder="Por ejemplo, me equivoqué de cuenta"
-            onChange={(e) => setReason(e.target.value)}
+            onChange={(e) => {
+              setReason(e.target.value)
+              setRefusal('')
+            }}
           />
         </div>
       </ConfirmDialog>

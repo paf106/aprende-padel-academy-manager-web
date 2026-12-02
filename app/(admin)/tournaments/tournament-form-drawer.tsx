@@ -1,5 +1,7 @@
 'use client'
 
+import { withoutError } from '@/lib/ui/field-errors'
+import { Notice } from '@/components/ds/notice'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { FormDrawer } from '@/components/crud/form-drawer'
@@ -57,8 +59,10 @@ export function TournamentFormDrawer({
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [deadlineEdited, setDeadlineEdited] = useState(Boolean(tournament))
   const [busy, setBusy] = useState(false)
-  const set = <K extends keyof TournamentInput>(key: K, value: TournamentInput[K]) =>
+  const set = <K extends keyof TournamentInput>(key: K, value: TournamentInput[K]) => {
     setValues((current) => ({ ...current, [key]: value }))
+    setErrors((current) => withoutError(current, key))
+  }
 
   const changeDate = (date: string) =>
     setValues((current) => ({
@@ -82,7 +86,6 @@ export function TournamentFormDrawer({
     }
     if (!result.ok) {
       setErrors(result.errors ?? { _: result.error })
-      if (!result.errors) toast(result.error, 'error')
       return
     }
     toast(tournament ? 'Torneo actualizado.' : 'Torneo creado.')
@@ -100,6 +103,7 @@ export function TournamentFormDrawer({
       onSubmit={submit}
       onClose={onClose}
     >
+      {errors._ ? <Notice tone="error">{errors._}</Notice> : null}
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <SelectField
           label="Tipo"

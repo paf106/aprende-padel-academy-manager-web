@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useFieldControl } from '@/components/ds/field-context'
 import { Input } from '@/components/ds/input'
+import { inputToCents } from '@/lib/core/money'
 
 const euros = (cents: number) => (cents / 100).toFixed(2).replace('.', ',')
 
@@ -24,38 +25,60 @@ export function MoneyInput({
 }) {
   const control = useFieldControl()
   const [text, setText] = useState<string | null>(null)
+  const [invalid, setInvalid] = useState(false)
+  const messageId = useId()
   const shown = text ?? (valueCents === null ? '' : euros(valueCents))
 
   const commit = () => {
     if (text === null) return
     const trimmed = text.trim()
-    setText(null)
     if (trimmed === '') {
+      setText(null)
+      setInvalid(false)
       onCommit(null)
       return
     }
-    const cents = Math.round(Number(trimmed.replace(',', '.')) * 100)
-    if (Number.isFinite(cents) && cents >= 0) onCommit(cents)
+    const cents = inputToCents(trimmed)
+    // What was typed stays on screen with the reason, instead of silently going back to the old amount.
+    if (cents === null) {
+      setInvalid(true)
+      return
+    }
+    setText(null)
+    setInvalid(false)
+    onCommit(cents)
   }
 
   return (
-    <Input
-      id={id ?? control?.controlId}
-      aria-label={ariaLabel}
-      aria-invalid={control?.invalid || undefined}
-      aria-describedby={control?.describedBy}
-      inputMode="decimal"
-      placeholder={placeholder}
-      className={className}
-      value={shown}
-      onChange={(event) => setText(event.target.value)}
-      onBlur={commit}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault()
-          commit()
+    <>
+      <Input
+        id={id ?? control?.controlId}
+        aria-label={ariaLabel}
+        aria-invalid={invalid || control?.invalid || undefined}
+        aria-describedby={
+          [invalid ? messageId : null, control?.describedBy].filter(Boolean).join(' ') || undefined
         }
-      }}
-    />
+        inputMode="decimal"
+        placeholder={placeholder}
+        className={className}
+        value={shown}
+        onChange={(event) => {
+          setText(event.target.value)
+          setInvalid(false)
+        }}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            commit()
+          }
+        }}
+      />
+      {invalid ? (
+        <p id={messageId} role="alert" className="mt-1 text-[0.8125rem] text-danger">
+          Escribe un importe como 12,50.
+        </p>
+      ) : null}
+    </>
   )
 }

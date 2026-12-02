@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { Notice } from '@/components/ds/notice'
 import { Button } from '@/components/ds/button'
 import { useRestoreFocus } from '@/lib/ui/focus'
 
@@ -11,6 +12,8 @@ export function ConfirmDialog({
   confirmLabel,
   tone = 'danger',
   onConfirm,
+  error,
+  confirmDisabled,
   onClose,
   children,
 }: {
@@ -20,6 +23,9 @@ export function ConfirmDialog({
   confirmLabel: string
   tone?: 'danger' | 'primary'
   onConfirm: () => void
+  /** Why the action was refused: shown here, in the dialog, where the person is looking. */
+  error?: string
+  confirmDisabled?: boolean
   onClose: () => void
   children?: ReactNode
 }) {
@@ -39,7 +45,7 @@ export function ConfirmDialog({
       ref={ref}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
-      onClose={onClose}
+      onClose={() => open && onClose()}
       onClick={(event) => {
         if (event.target === ref.current) onClose()
       }}
@@ -52,11 +58,16 @@ export function ConfirmDialog({
         {description}
       </p>
       {children}
+      {error ? (
+        <Notice tone="error" className="mt-4">
+          {error}
+        </Notice>
+      ) : null}
       <div className="mt-6 flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>
           Volver
         </Button>
-        <Button variant={tone} onClick={onConfirm}>
+        <Button variant={tone} onClick={onConfirm} disabled={confirmDisabled}>
           {confirmLabel}
         </Button>
       </div>

@@ -40,7 +40,17 @@ export function Drawer({
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // With a mouse the first field of a form (or the one marked data-autofocus) is ready to type in. On a phone
+      // that would raise the keyboard over the form, so there the dialog keeps its own focus.
+      if (matchMedia('(pointer: fine)').matches) {
+        const target =
+          dialog.querySelector<HTMLElement>('[data-autofocus]') ??
+          dialog.querySelector<HTMLElement>('form input:not([type="hidden"]):not([disabled]), form textarea')
+        target?.focus()
+      }
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 
@@ -58,8 +68,17 @@ export function Drawer({
       onCancel={(event) => {
         if (!guard) return
         event.preventDefault()
+        onClose()
       }}
-      onClose={onClose}
+      onClose={() => {
+        // The dialog closed by itself (Escape with focus nowhere, say) while the parent still shows it: with unsaved
+        // changes it is opened again and the parent asks, instead of asking over a form that is gone. A close the
+        // parent asked for (open is already false) is not reported twice.
+        if (!open) return
+        if (guard) ref.current?.showModal()
+        onClose()
+      }}
+      tabIndex={-1}
       onClick={(event) => {
         if (event.target === ref.current) onClose()
       }}

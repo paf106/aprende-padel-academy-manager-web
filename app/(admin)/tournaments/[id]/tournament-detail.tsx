@@ -3,7 +3,7 @@
 import { ArrowLeft, Phone, Plus, TriangleAlert } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { ActionsMenu, type MenuAction } from '@/components/ds/actions-menu'
 import { Badge } from '@/components/ds/badge'
@@ -71,12 +71,16 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
   const pairs = tournament.format === 'pairs'
   const seeking = (e: EntryRecord) => pairs && e.players.length === 1
 
-  /** Runs a change, tells the result and reloads the page data. */
+  const running = useRef(false)
+
+  /** Runs a change, tells the result and reloads the page data. One at a time: a second tap waits for the first. */
   async function run<T>(
     action: () => Promise<ActionResult<T>>,
     message: (data: T) => string,
     after?: () => void,
   ) {
+    if (running.current) return
+    running.current = true
     try {
       const result = await action()
       if (!result.ok) return toast(result.error, 'error')
@@ -86,6 +90,8 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
     } catch (error) {
       console.error('tournament action failed', error)
       toast('No se pudo completar la acción. Inténtalo de nuevo.', 'error')
+    } finally {
+      running.current = false
     }
   }
 
@@ -349,11 +355,12 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
         title="Emparejar"
         description={pairing ? `${namesOf(pairing)} juega con…` : ''}
         confirmLabel="Emparejar"
+        confirmDisabled={!partner}
         tone="primary"
         onClose={() => setPairing(null)}
         onConfirm={() => {
           const first = pairing
-          if (!first || !partner) return toast('Elige con quién se empareja.', 'error')
+          if (!first || !partner) return
           setPairing(null)
           void run(
             () => pairEntriesAction(tournament.id, first.id, partner),

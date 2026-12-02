@@ -14,6 +14,9 @@ export type MenuAction = {
 const GAP = 4
 const MARGIN = 8
 
+type Move = 'next' | 'previous' | 'first' | 'last'
+const KEYS: Record<string, Move> = { ArrowDown: 'next', ArrowUp: 'previous', Home: 'first', End: 'last' }
+
 /**
  * A "more actions" button with its menu. The menu is a native popover: it is drawn in the top layer (so no table,
  * card or modal clips it and it also works inside a <dialog>), closes with Escape or a click outside, and gives the
@@ -32,35 +35,39 @@ export function ActionsMenu({
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
+  const listeners = useRef<AbortController | null>(null)
   const visible = actions.filter((action) => !action.hidden)
   if (visible.length === 0) return null
 
+  // The menu has no size while it is hidden, so it is placed one frame later, before the browser paints it.
   const place = () => {
     const button = trigger.current?.getBoundingClientRect()
     const box = menu.current
     if (!button || !box) return
     const { width, height } = box.getBoundingClientRect()
     const below = button.bottom + GAP + height <= window.innerHeight - MARGIN
-    box.style.top = `${below ? button.bottom + GAP : Math.max(MARGIN, button.top - GAP - height)}px`
-    box.style.left = `${Math.min(Math.max(MARGIN, button.right - width), window.innerWidth - width - MARGIN)}px`
+    const top = below ? button.bottom + GAP : Math.max(MARGIN, button.top - GAP - height)
+    const left = Math.min(Math.max(MARGIN, button.right - width), window.innerWidth - width - MARGIN)
+    box.style.top = `${top}px`
+    box.style.left = `${left}px`
+    box.style.visibility = ''
     // A menu that follows the button when the page moves is worse than one that goes away.
+    listeners.current?.abort()
+    const controller = new AbortController()
+    listeners.current = controller
     const dismiss = () => box.hidePopover()
-    window.addEventListener('resize', dismiss, { once: true })
-    window.addEventListener('scroll', dismiss, { once: true, capture: true })
-    box.addEventListener(
-      'toggle',
-      () => {
-        window.removeEventListener('resize', dismiss)
-        window.removeEventListener('scroll', dismiss, true)
-      },
-      { once: true },
-    )
+    window.addEventListener('resize', dismiss, { signal: controller.signal })
+    window.addEventListener('scroll', dismiss, { signal: controller.signal, capture: true })
   }
 
-  const move = (delta: number) => {
-    const items = Array.from(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
-    const index = items.indexOf(document.activeElement as HTMLElement)
-    items[(index + delta + items.length) % items.length]?.focus()
+  const items = () => Array.from(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+  const move = (to: Move) => {
+    const list = items()
+    const index = list.indexOf(document.activeElement as HTMLElement)
+    const step = to === 'next' ? 1 : -1
+    const target =
+      to === 'first' ? 0 : to === 'last' ? list.length - 1 : (index + step + list.length) % list.length
+    list[target]?.focus()
   }
 
   return (
@@ -86,30 +93,36 @@ export function ActionsMenu({
         role="menu"
         aria-label={label}
         onBeforeToggle={(event) => {
-          if (event.newState === 'open') place()
+          if (event.newState !== 'open' || !menu.current) return
+          menu.current.style.visibility = 'hidden'
+          requestAnimationFrame(place)
         }}
         onToggle={(event) => {
-          if (event.newState === 'open')
-            menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+          if (event.newState === 'open') items()[0]?.focus()
+          else listeners.current?.abort()
         }}
+        onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => {
-          if (event.key === 'ArrowDown') {
+          const to = KEYS[event.key]
+          if (to) {
             event.preventDefault()
-            move(1)
-          } else if (event.key === 'ArrowUp') {
-            event.preventDefault()
-            move(-1)
+            move(to)
+          } else if (event.key === 'Escape') {
+            // The browser closes the menu; the dialog behind it must not also react to the key.
+            event.stopPropagation()
+          } else if (event.key === 'Tab') {
+            menu.current?.hidePopover()
           }
         }}
         className="m-0 w-max min-w-48 max-w-[calc(100vw-1rem)] rounded-xl border border-border bg-card p-1.5 text-foreground shadow-xl"
       >
-        {visible.map((action) => (
+        {visible.map((action, index) => (
           <button
-            key={action.label}
+            key={index}
+            tabIndex={-1}
             type="button"
             role="menuitem"
-            onClick={(event) => {
-              event.stopPropagation()
+            onClick={() => {
               menu.current?.hidePopover()
               action.onSelect()
             }}

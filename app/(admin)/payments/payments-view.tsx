@@ -64,6 +64,7 @@ export function PaymentsView({
     hours: number
   } | null>(null)
   const [paidOn, setPaidOn] = useState(today)
+  const [settleError, setSettleError] = useState('')
   const [undoing, setUndoing] = useState<string | null>(null)
   const undoingRecord = demo.teacherSettlements.find((r) => r.id === undoing)
   const [month, setMonth] = useState(initialMonth)
@@ -341,11 +342,16 @@ export function PaymentsView({
         }
         confirmLabel="Marcar pagada"
         tone="primary"
-        onClose={() => setSettling(null)}
+        error={settleError}
+        onClose={() => {
+          setSettling(null)
+          setSettleError('')
+        }}
         onConfirm={() => {
           if (!settling) return
           const refused = settlementError(demo, { ...settling, month, paidOn }, today)
-          if (refused) return toast(refused.message, 'error')
+          if (refused) return setSettleError(refused.message)
+          setSettleError('')
           demo.actions.markSettlementPaid(settling.teacherId, month, paidOn, {
             amountCents: settling.amountCents,
             sessions: settling.sessions,
@@ -361,7 +367,10 @@ export function PaymentsView({
             id="settlement-date"
             type="date"
             value={paidOn}
-            onChange={(e) => setPaidOn(e.target.value)}
+            onChange={(e) => {
+              setPaidOn(e.target.value)
+              setSettleError('')
+            }}
           />
         </div>
       </ConfirmDialog>

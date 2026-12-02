@@ -1,5 +1,6 @@
 'use client'
 
+import { withoutError } from '@/lib/ui/field-errors'
 import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ds/button'
@@ -26,6 +27,13 @@ import { validate } from '@/lib/core/validation'
 import type { Club } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 
+/** How many fields with an error each tab has, so the person knows where to look. */
+function errorCounts(errors: Record<string, string>) {
+  const keys = Object.keys(errors)
+  const info = keys.filter((k) => k.startsWith('openingHours') || k === 'amenities').length
+  return { data: keys.length - info, info }
+}
+
 export function ClubFormDrawer({ club, onClose }: { club?: Club; onClose: () => void }) {
   const toast = useToast()
   const { actions } = useAppData()
@@ -50,15 +58,20 @@ export function ClubFormDrawer({ club, onClose }: { club?: Club; onClose: () => 
   )
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [tab, setTab] = useState('data')
-  const set = <K extends keyof ClubInput>(key: K, value: ClubInput[K]) =>
+  const set = <K extends keyof ClubInput>(key: K, value: ClubInput[K]) => {
     setValues((current) => ({ ...current, [key]: value }))
+    setErrors((current) => withoutError(current, key))
+  }
+
+  const counts = errorCounts(errors)
+  const withCount = (label: string, count: number) => (count > 0 ? `${label} (${count})` : label)
 
   const submit = () => {
     const result = validate(clubSchema, values)
     if (!result.ok) {
       setErrors(result.errors)
-      if (Object.keys(result.errors).some((k) => k.startsWith('openingHours') || k === 'amenities'))
-        setTab('info')
+      // The first tab that has something to fix, not always the second one.
+      setTab(errorCounts(result.errors).data > 0 ? 'data' : 'info')
       return
     }
     if (club) actions.updateClub(club.id, result.data)
@@ -79,8 +92,8 @@ export function ClubFormDrawer({ club, onClose }: { club?: Club; onClose: () => 
         label="Secciones de la sede"
         panelId="club-panel"
         tabs={[
-          { value: 'data', label: 'Datos' },
-          { value: 'info', label: 'Instalaciones y horario' },
+          { value: 'data', label: withCount('Datos', counts.data) },
+          { value: 'info', label: withCount('Instalaciones y horario', counts.info) },
         ]}
         value={tab}
         onChange={setTab}

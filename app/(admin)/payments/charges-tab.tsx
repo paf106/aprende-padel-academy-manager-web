@@ -7,7 +7,7 @@ import { PaymentStatusBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { BentoCard, BentoGrid, Card, Stat } from '@/components/ds/card'
 import { Drawer } from '@/components/ds/drawer'
-import { Dropdown } from '@/components/ds/dropdown'
+import { SelectField, TextField } from '@/components/ds/field'
 import { FilterBar, type FilterDef } from '@/components/ds/filter-bar'
 import { Input, Label } from '@/components/ds/input'
 import { useToast } from '@/components/ds/toast'
@@ -76,6 +76,7 @@ export function ChargesTab({
   const [open, setOpen] = useState<string | null>(null)
   const [payFor, setPayFor] = useState<string | null>(null)
   const [amount, setAmount] = useState('')
+  const [amountError, setAmountError] = useState('')
   const [method, setMethod] = useState<PaymentMethod>(billing.allowedPaymentMethods[0] ?? 'cash')
   const [paidOn, setPaidOn] = useState(today)
   const [fixPriceFor, setFixPriceFor] = useState<string | null>(null)
@@ -98,6 +99,7 @@ export function ChargesTab({
   const registering = useRef(false)
   const startPayment = (charge: Charge) => {
     setPayFor(charge.account.id)
+    setAmountError('')
     setAmount(centsToInput(charge.balanceCents))
     setMethod(billing.allowedPaymentMethods[0] ?? 'cash')
   }
@@ -122,7 +124,8 @@ export function ChargesTab({
     if (registering.current) return
     const cents = inputToCents(amount)
     if (!payTarget || cents === null || cents <= 0) {
-      toast('Introduce un importe válido.', 'error')
+      setAmountError('Introduce un importe mayor que cero, por ejemplo 25,50.')
+      document.getElementById('pay-amount')?.focus()
       return
     }
     const invalid = paymentInputError(
@@ -131,9 +134,11 @@ export function ChargesTab({
       today,
     )
     if (invalid) {
-      toast(invalid.message, 'error')
+      setAmountError(invalid.message)
+      document.getElementById('pay-amount')?.focus()
       return
     }
+    setAmountError('')
     const surplus = Math.max(0, payTarget.paidCents + cents - payTarget.dueCents)
     // A second tap on a phone must not enter the same payment twice: the ledger cannot be edited, only voided.
     registering.current = true
@@ -252,7 +257,9 @@ export function ChargesTab({
                         {charge.debtCents > 0 ? (
                           <span className={charge.monthsOverdue > 0 ? 'font-semibold text-danger' : ''}>
                             {formatMoney(charge.debtCents)}
-                            {charge.monthsOverdue > 0 ? ` · ${charge.monthsOverdue} m.` : ''}
+                            {charge.monthsOverdue > 0
+                              ? ` · ${charge.monthsOverdue} ${charge.monthsOverdue === 1 ? 'mes' : 'meses'}`
+                              : ''}
                           </span>
                         ) : (
                           '—'
@@ -352,27 +359,27 @@ export function ChargesTab({
         }
       >
         <div className="grid gap-5">
-          <div>
-            <Label htmlFor="pay-amount">Importe (€)</Label>
-            <Input
-              id="pay-amount"
-              inputMode="decimal"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-            />
-          </div>
-          <div>
-            <Label>Método</Label>
-            <Dropdown
-              aria-label="Método de pago"
-              value={method}
-              onChange={(v) => setMethod(v as PaymentMethod)}
-              options={billing.allowedPaymentMethods.map((value) => ({
-                value,
-                label: paymentMethodLabels[value],
-              }))}
-            />
-          </div>
+          <TextField
+            label="Importe (€)"
+            id="pay-amount"
+            inputMode="decimal"
+            data-autofocus
+            value={amount}
+            error={amountError}
+            onChange={(e) => {
+              setAmount(e.target.value)
+              setAmountError('')
+            }}
+          />
+          <SelectField
+            label="Método"
+            value={method}
+            onChange={(v) => setMethod(v as PaymentMethod)}
+            options={billing.allowedPaymentMethods.map((value) => ({
+              value,
+              label: paymentMethodLabels[value],
+            }))}
+          />
           <div>
             <Label htmlFor="pay-date">Fecha</Label>
             <Input id="pay-date" type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
@@ -380,7 +387,7 @@ export function ChargesTab({
           {sameDayPayment ? (
             <Notice tone="warning">
               Ya hay un pago de {formatMoney(sameDayPayment.amountCents)} de esta cuenta con la misma fecha.
-              Si es otro, sigue; si no, cancela para no duplicarlo.
+              Si es otro, sigue; si no, pulsa Volver para no duplicarlo.
             </Notice>
           ) : null}
           <Notice>
