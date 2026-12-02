@@ -35,7 +35,7 @@ export function registrationOpen(
 export const isPast = (event: Pick<TournamentEvent, 'date' | 'endDate'>, today: string) =>
   (event.endDate ?? event.date) < today
 
-export const peopleIn = (entries: readonly EntryRecord[], status: EntryRecord['status']) =>
+const peopleIn = (entries: readonly EntryRecord[], status: EntryRecord['status']) =>
   entries.filter((e) => e.status === status).reduce((sum, e) => sum + e.players.length, 0)
 
 export function counts(
@@ -48,15 +48,20 @@ export function counts(
     waitlist: entries.filter((e) => e.status === 'waitlist').length,
     spotsLeft: Math.max(0, event.maxParticipants - confirmed),
     missingForMinimum: Math.max(0, event.minParticipants - confirmed),
-    seekingPartner: entries.filter((e) => e.players.length === 1).length,
   }
 }
 
+/** First come, first served: the order of sign-up, with the id to break a tie. The one order every list uses. */
+export const bySignupOrder = (a: EntryRecord, b: EntryRecord) =>
+  a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)
+
+/** A pairs entry with a single player is waiting for a partner. */
+export const isSeeking = (event: Pick<TournamentEvent, 'format'>, entry: EntryRecord) =>
+  event.format === 'pairs' && entry.players.length === 1
+
 /** The position in the waiting list (1 is next), or null when the entry is confirmed. */
 export function waitlistPosition(entries: readonly EntryRecord[], entryId: string) {
-  const waiting = entries
-    .filter((e) => e.status === 'waitlist')
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
+  const waiting = entries.filter((e) => e.status === 'waitlist').sort(bySignupOrder)
   const index = waiting.findIndex((e) => e.id === entryId)
   return index === -1 ? null : index + 1
 }

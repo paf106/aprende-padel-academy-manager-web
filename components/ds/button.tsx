@@ -17,7 +17,7 @@ const sizes: Record<Size, string> = {
   'icon-sm': 'size-8 max-sm:size-11',
 }
 
-export function buttonClasses(variant: Variant = 'primary', size: Size = 'md', className?: string) {
+function buttonClasses(variant: Variant = 'primary', size: Size = 'md', className?: string) {
   return cn(
     'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full font-semibold transition-[background-color,color,border-color,box-shadow,transform,opacity] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50',
     variants[variant],

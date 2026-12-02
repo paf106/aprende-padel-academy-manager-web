@@ -1,4 +1,4 @@
-import { counts, registrationOpen, waitlistPosition } from '@/lib/tournaments/rules'
+import { bySignupOrder, counts, isSeeking, registrationOpen, waitlistPosition } from '@/lib/tournaments/rules'
 import type { EntryRecord, TournamentWithEntries } from '@/lib/tournaments/types'
 
 export type ClubInfo = { name: string; address: string; city: string; photo: string; color: string }
@@ -36,7 +36,7 @@ export function tournamentView(
           status: entry.status,
           waitlistPosition: waitlistPosition(event.entries, entry.id),
           partner: other?.firstName ?? null,
-          seeking: event.format === 'pairs' && entry.players.length === 1,
+          seeking: isSeeking(event, entry),
         }
       }),
   )
@@ -71,10 +71,7 @@ export function tournamentView(
 
 const order = (entries: readonly EntryRecord[]) =>
   [...entries].sort(
-    (a, b) =>
-      Number(a.status === 'waitlist') - Number(b.status === 'waitlist') ||
-      a.createdAt.localeCompare(b.createdAt) ||
-      a.id.localeCompare(b.id),
+    (a, b) => Number(a.status === 'waitlist') - Number(b.status === 'waitlist') || bySignupOrder(a, b),
   )
 
 /** The list students see: first names only, and the ids only of their own players. */
@@ -83,7 +80,7 @@ export function publicEntries(event: TournamentWithEntries, memberIds: ReadonlyS
     id: entry.id,
     status: entry.status,
     waitlistPosition: waitlistPosition(event.entries, entry.id),
-    seeking: event.format === 'pairs' && entry.players.length === 1,
+    seeking: isSeeking(event, entry),
     players: entry.players.map((p) => ({
       firstName: p.firstName,
       mine: Boolean(p.studentId && memberIds.has(p.studentId)),
@@ -98,7 +95,7 @@ export function adminEntries(event: TournamentWithEntries) {
     id: entry.id,
     status: entry.status,
     waitlistPosition: waitlistPosition(event.entries, entry.id),
-    seeking: event.format === 'pairs' && entry.players.length === 1,
+    seeking: isSeeking(event, entry),
     createdAt: entry.createdAt,
     players: entry.players.map((p) => ({
       id: p.id,

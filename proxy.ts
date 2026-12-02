@@ -1,14 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isModuleRoute } from '@/lib/modules'
+import { authCookieOptions } from '@/lib/supabase/cookie-options'
 import { buildCsp, newNonce } from '@/lib/security/csp'
-
-const authCookieOptions = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax' as const,
-  path: '/',
-}
 
 /** Gives the request a nonce and the matching Content-Security-Policy, which Next uses to sign its own inline scripts. */
 function withCsp(request: NextRequest) {

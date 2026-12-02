@@ -118,25 +118,3 @@ export async function searchStudents(
       name: `${s.first_name}${s.last_name ? ` ${s.last_name[0]}.` : ''}`,
     }))
 }
-
-/** The venues of the organization by id, for showing where a tournament is. */
-export async function clubInfoMap(organizationId: string) {
-  const { data, error } = await getSupabaseService()
-    .schema('core')
-    .from('clubs')
-    .select('id, name, address, city, photo, color')
-    .eq('organization_id', organizationId)
-  if (error) throw dbError('read the clubs', error)
-  return new Map(
-    (data ?? []).map((c) => [
-      c.id,
-      {
-        name: c.name,
-        address: (c.address as string) ?? '',
-        city: (c.city as string) ?? '',
-        photo: (c.photo as string) ?? '',
-        color: (c.color as string) ?? 'brand',
-      },
-    ]),
-  )
-}

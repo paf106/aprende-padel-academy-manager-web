@@ -32,7 +32,7 @@ export function segmentForMonth(segments: readonly AgeSegment[], birthDate: stri
   return segmentForAge(segments, ageOn(birthDate, addDays(`${month}-01`, -1)))
 }
 
-export function findRate(rates: readonly IndividualRate[], segmentId: string | null, classesPerWeek: number) {
+function findRate(rates: readonly IndividualRate[], segmentId: string | null, classesPerWeek: number) {
   if (!segmentId) return null
   return (
     rates.find((r) => r.segmentId === segmentId && r.classesPerWeek === classesPerWeek)?.monthlyCents ?? null

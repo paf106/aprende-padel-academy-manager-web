@@ -20,7 +20,7 @@ function newSession(group: Group, slot: GeneratedSlot): Session {
 }
 
 /** Students of the group on a given day: those who had not joined yet are left out. */
-export function membersOn(group: Pick<Group, 'studentIds' | 'memberSince'>, date: string) {
+function membersOn(group: Pick<Group, 'studentIds' | 'memberSince'>, date: string) {
   return group.studentIds.filter((id) => !group.memberSince?.[id] || group.memberSince[id] <= date)
 }
 

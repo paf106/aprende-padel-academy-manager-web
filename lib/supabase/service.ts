@@ -1,5 +1,6 @@
 import 'server-only'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { requireEnv } from '@/lib/core/env'
 import type { Database } from '@/lib/supabase/database.types'
 
 let client: SupabaseClient<Database> | null = null
@@ -10,9 +11,8 @@ let client: SupabaseClient<Database> | null = null
  */
 export function getSupabaseService() {
   if (client) return client
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SECRET_KEY
-  if (!url || !key) throw new Error('Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY')
-  client = createClient<Database>(url, key, { auth: { autoRefreshToken: false, persistSession: false } })
+  client = createClient<Database>(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('SUPABASE_SECRET_KEY'), {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
   return client
 }

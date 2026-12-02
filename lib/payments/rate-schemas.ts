@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { monthField } from '@/lib/core/validation'
-import type { AgeSegment, IndividualRate, PackOffer, RateCatalog } from '@/lib/payments/rates'
+import type { AgeSegment, PackOffer, RateCatalog } from '@/lib/payments/rates'
 import { packSize } from '@/lib/payments/rates'
 
 export const segmentSchema = z
@@ -78,10 +78,6 @@ export const overrideSchema = z
     }
   })
 export type OverrideInput = z.infer<typeof overrideSchema>
-
-export function rateInUse(rates: readonly IndividualRate[], segmentId: string, classesPerWeek: number) {
-  return rates.some((r) => r.segmentId === segmentId && r.classesPerWeek === classesPerWeek)
-}
 
 /** Reasons (shown to the user) why a segment cannot be deleted. */
 export function segmentDeletionBlockers(catalog: RateCatalog, segmentId: string) {

@@ -16,9 +16,6 @@ type StudentPrincipal = Extract<Principal, { role: 'student' }>
 type TeacherPrincipal = Extract<Principal, { role: 'teacher' }>
 type AdminPrincipal = Extract<Principal, { role: 'admin' }>
 
-export const membersOfAccount = (data: AppData, accountId: string) =>
-  data.students.filter((s) => s.accountId === accountId)
-
 function card(data: AppData, session: Session): ClassCard {
   const club = data.clubs.find((c) => c.id === session.clubId)
   const teacher = data.teachers.find((t) => t.id === session.teacherId)

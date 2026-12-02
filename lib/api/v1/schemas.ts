@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { addDays } from '@/lib/core/calendar-nav'
 import { isIsoDate, isMonth } from '@/lib/core/dates'
-import { cancellationReasons, paymentMethods } from '@/lib/core/types'
+import { attendanceStatuses, cancellationReasons, classStatuses, paymentMethods } from '@/lib/core/types'
 import { oldestMonth } from '@/lib/api/context'
 import { ApiProblem } from '@/lib/api/problem'
 
@@ -15,8 +15,8 @@ export const month = z.string().refine(isMonth, 'Mes no válido (AAAA-MM)').desc
 export const idParam = z.object({ id: uuid })
 
 export const paymentMethod = z.enum(paymentMethods)
-export const attendanceStatus = z.enum(['unmarked', 'present', 'absent'])
-export const classStatus = z.enum(['pending', 'completed', 'cancelled'])
+export const attendanceStatus = z.enum(attendanceStatuses)
+export const classStatus = z.enum(classStatuses)
 
 /** Money is always an integer number of cents; the currency is EUR. */
 export const cents = z.number().int().describe('Importe en céntimos de euro.')
@@ -28,7 +28,7 @@ export function assertMonthInRange(value: string, now: string) {
   }
 }
 
-export const MAX_RANGE_DAYS = 400
+const MAX_RANGE_DAYS = 400
 
 /** `from` and `to` with defaults (a month back, two ahead) and a maximum span. */
 export function resolveRange(query: { from?: string; to?: string }, now: string) {
@@ -42,7 +42,7 @@ export function resolveRange(query: { from?: string; to?: string }, now: string)
   return { from, to }
 }
 
-export const cancellationBody = z.object({
+const cancellationBody = z.object({
   reason: z.enum(cancellationReasons).describe('Motivo de la cancelación.'),
   creditedStudentIds: z
     .array(uuid)

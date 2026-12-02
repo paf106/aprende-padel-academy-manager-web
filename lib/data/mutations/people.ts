@@ -99,7 +99,7 @@ function dropAccountIfUnused(state: AppData, accountId: string): AppData {
 }
 
 /** An account with a single student is named after that student: their full name. */
-export function withIndividualNames(state: AppData): AppData {
+function withIndividualNames(state: AppData): AppData {
   let changed = false
   const accounts = state.accounts.map((account) => {
     const members = state.students.filter((s) => s.accountId === account.id)

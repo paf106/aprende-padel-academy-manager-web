@@ -53,14 +53,6 @@ export function isoWeekday(date: string) {
   return ((parse(date).getUTCDay() + 6) % 7) + 1
 }
 
-/** Every date (YYYY-MM-DD) of a month (YYYY-MM). */
-export function monthDates(month: string) {
-  const { from, to } = visibleRange(`${month}-01`, 'month')
-  const dates: string[] = []
-  for (let date = from; date <= to; date = addDays(date, 1)) dates.push(date)
-  return dates
-}
-
 export function addMonths(month: string, delta: number) {
   const [year, number] = month.split('-').map(Number)
   const value = new Date(Date.UTC(year, number - 1 + delta, 1))

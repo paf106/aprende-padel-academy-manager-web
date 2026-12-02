@@ -5,8 +5,6 @@ import { peopleMutations } from '@/lib/data/mutations/people'
 import { sessionMutations } from '@/lib/data/mutations/sessions'
 import type { AppData } from '@/lib/data/types'
 
-export { membersOn } from '@/lib/data/mutations/group-calendar'
-export { withIndividualNames } from '@/lib/data/mutations/people'
 export { followingScope } from '@/lib/data/mutations/sessions'
 
 /** Pure reducers: each takes the current data and returns the next. The provider applies and persists them. */

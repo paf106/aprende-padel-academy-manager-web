@@ -23,7 +23,7 @@ import {
   deleteTournamentAction,
   type ActionResult,
 } from '@/lib/tournaments/actions'
-import { counts, isPast, registrationOpen } from '@/lib/tournaments/rules'
+import { bySignupOrder, counts, isPast, isSeeking, registrationOpen } from '@/lib/tournaments/rules'
 import {
   formatLabels,
   kindLabels,
@@ -63,13 +63,11 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
   const state = tournamentState(tournament, now)
   const c = counts(tournament, tournament.entries)
   const live = tournament.status === 'open' && !isPast(tournament, now.date)
-  const sorted = [...tournament.entries].sort(
-    (a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
-  )
+  const sorted = [...tournament.entries].sort(bySignupOrder)
   const confirmed = sorted.filter((e) => e.status === 'confirmed')
   const waiting = sorted.filter((e) => e.status === 'waitlist')
   const pairs = tournament.format === 'pairs'
-  const seeking = (e: EntryRecord) => pairs && e.players.length === 1
+  const seeking = (e: EntryRecord) => isSeeking(tournament, e)
 
   const running = useRef(false)
 

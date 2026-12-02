@@ -3,7 +3,7 @@ import { isOwnStorageUrl } from '@/lib/core/image'
 import { amenitiesSchema, openingHoursSchema } from '@/lib/classes/opening-hours'
 
 /** Warning and danger are kept for clubs that already use them: they mean "problem" elsewhere, so they are no longer offered. */
-export const clubColors = ['brand', 'info', 'teal', 'indigo', 'pink', 'slate', 'warning', 'danger'] as const
+const clubColors = ['brand', 'info', 'teal', 'indigo', 'pink', 'slate', 'warning', 'danger'] as const
 export type ClubColor = (typeof clubColors)[number]
 export const offeredClubColors = ['brand', 'info', 'teal', 'indigo', 'pink', 'slate'] as const
 

@@ -162,7 +162,7 @@ export function memberMonths(state: AppData, accountId: string, month: string): 
   })
 }
 
-export type MonthStatement = {
+type MonthStatement = {
   month: string
   result: ChargeResult
   extraCharges: ExtraCharge[]
@@ -187,7 +187,7 @@ export function seasonMonths(state: AppData, currentMonth: string) {
 }
 
 /** Month by month statements of an account, carrying overpayments forward. */
-export function accountHistory(state: AppData, account: Account, currentMonth: string): MonthStatement[] {
+function accountHistory(state: AppData, account: Account, currentMonth: string): MonthStatement[] {
   let surplus = 0
   const paymentsOf = byAccountMonth(cachedActivePayments(state.payments))
   const extraChargesOf = byAccountMonth(state.extraCharges)

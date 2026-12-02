@@ -9,15 +9,6 @@ function getDateTimeFormatter(locale: string, options: Intl.DateTimeFormatOption
   return formatter
 }
 
-export function formatInClubTime(value: string, timeZone: string, options?: { timeOnly?: boolean }) {
-  return getDateTimeFormatter(
-    'es-ES',
-    options?.timeOnly
-      ? { timeZone, hour: '2-digit', minute: '2-digit' }
-      : { timeZone, dateStyle: 'medium', timeStyle: 'short' },
-  ).format(new Date(value))
-}
-
 export function localDateInTimeZone(value: string | Date, timeZone: string) {
   const parts = getDateTimeFormatter('en-CA', {
     timeZone,

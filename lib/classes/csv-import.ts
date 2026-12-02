@@ -3,8 +3,8 @@ import type { StudentCategory, StudentLevel } from '@/lib/core/types'
 import { validate } from '@/lib/core/validation'
 
 /** Columns the file must have; the others are optional. */
-export const studentCsvRequired = ['nombre', 'nacimiento', 'categoria', 'nivel', 'sede'] as const
-export const studentCsvHeader = [
+const studentCsvRequired = ['nombre', 'nacimiento', 'categoria', 'nivel', 'sede'] as const
+const studentCsvHeader = [
   'nombre',
   'apellidos',
   'nacimiento',

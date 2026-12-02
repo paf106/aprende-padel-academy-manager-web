@@ -1,0 +1,5 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignore": [".agents/**", "scripts/tmp-*.ts", "lib/supabase/database.types.ts"],
+  "ignoreDependencies": ["supabase"]
+}

@@ -13,7 +13,7 @@ export type GeneratedSlot = { date: string; start: string; duration: ClassDurati
 type ExistingSession = { id: string; groupId: string; date: string; status: string; manual?: boolean }
 
 /** Weekly classes of a group are generated from its start date until the end of the season. */
-export const SEASON_MONTH_DAY = '06-30'
+const SEASON_MONTH_DAY = '06-30'
 
 /**
  * The season runs from 1 September to 30 June. July and August belong to no season: classes are generated for the one

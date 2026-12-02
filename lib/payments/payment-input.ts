@@ -1,7 +1,7 @@
 import { isIsoDate, isMonth } from '@/lib/core/dates'
 import type { PaymentMethod } from '@/lib/core/types'
 
-export const MAX_PAYMENT_CENTS = 1_000_000
+const MAX_PAYMENT_CENTS = 1_000_000
 
 export type PaymentInput = {
   accountId: string

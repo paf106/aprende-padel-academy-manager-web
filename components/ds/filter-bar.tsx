@@ -16,7 +16,7 @@ export type FilterDef = {
 }
 
 /** Filters with three or more choices (including "all") render as a select, fewer render as chips. */
-export function isSelectFilter(filter: FilterDef) {
+function isSelectFilter(filter: FilterDef) {
   return filter.options.length + (filter.allLabel ? 1 : 0) >= 3
 }
 

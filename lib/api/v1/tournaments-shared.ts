@@ -10,7 +10,7 @@ import { tournamentView } from '@/lib/tournaments/views'
 export const kind = z.enum(tournamentKinds)
 export const status = z.enum(['open', 'cancelled'])
 
-export const club = z.object({
+const club = z.object({
   name: z.string(),
   address: z.string(),
   city: z.string(),

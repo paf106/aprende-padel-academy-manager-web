@@ -6,7 +6,7 @@ import { tournamentFormats, tournamentKinds } from '@/lib/tournaments/types'
 const isoDate = dateField()
 const time = timeField('Hora no válida (HH:MM)')
 
-export const TITLE_MAX = 120
+const TITLE_MAX = 120
 export const RULES_MAX = 4000
 
 const base = z.object({

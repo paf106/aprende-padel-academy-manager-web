@@ -85,7 +85,6 @@ describe('places', () => {
       waitlist: 2,
       spotsLeft: 3,
       missingForMinimum: 1,
-      seekingPartner: 2,
     })
   })
 

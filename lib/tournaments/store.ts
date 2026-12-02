@@ -1,3 +1,4 @@
+import type { AdminIdentity } from '@/lib/auth'
 import { dbError } from '@/lib/core/db-error'
 import { getSupabaseService } from '@/lib/supabase/service'
 import type { TournamentInput } from '@/lib/tournaments/schema'
@@ -11,7 +12,8 @@ import type {
   TournamentWithEntries,
 } from '@/lib/tournaments/types'
 
-export type Who = { organizationId: string; userId: string; email: string }
+/** The administrator that acts: the same identity the panel reads from the session. */
+export type Who = AdminIdentity
 
 export type Failure = {
   ok: false
@@ -339,4 +341,26 @@ export async function deleteTournament(who: Who, id: string): Promise<Result<nul
   }
   await audit(who, 'delete', 'tournaments.events', id)
   return { ok: true, data: null }
+}
+
+/** The venues of the organization by id, for showing where a tournament is. */
+export async function clubInfoMap(organizationId: string) {
+  const { data, error } = await getSupabaseService()
+    .schema('core')
+    .from('clubs')
+    .select('id, name, address, city, photo, color')
+    .eq('organization_id', organizationId)
+  if (error) throw dbError('read the clubs', error)
+  return new Map(
+    (data ?? []).map((c) => [
+      c.id,
+      {
+        name: c.name,
+        address: (c.address as string) ?? '',
+        city: (c.city as string) ?? '',
+        photo: (c.photo as string) ?? '',
+        color: (c.color as string) ?? 'brand',
+      },
+    ]),
+  )
 }

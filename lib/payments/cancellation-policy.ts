@@ -31,7 +31,7 @@ export const configurableCreditReasons = cancellationReasons.filter(
 )
 
 /** A class cancelled without a stored reason is treated as rain, as it always was. */
-export const DEFAULT_CANCELLATION_REASON: CancellationReason = 'rain'
+const DEFAULT_CANCELLATION_REASON: CancellationReason = 'rain'
 
 /** What the cancellation means for the money, in a sentence for the person who just cancelled. */
 export function cancellationSummary(reason: CancellationReason) {

@@ -16,7 +16,9 @@
     "db:migrate": "bun scripts/db-migrate.ts",
     "db:seed": "bun scripts/seed-aprendepadel.ts",
     "db:verify": "bun scripts/db-verify.ts",
-    "app-user": "bun scripts/create-app-user.ts"
+    "app-user": "bun scripts/create-app-user.ts",
+    "api:routes": "bun scripts/gen-api-routes.ts",
+    "knip": "knip"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",
