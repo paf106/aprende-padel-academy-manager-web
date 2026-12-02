@@ -120,6 +120,7 @@
   html {
     min-height: 100%;
     accent-color: var(--brand);
+    scrollbar-gutter: stable;
     scroll-behavior: smooth;
     scroll-padding-block: 5rem 6rem;
   }

@@ -78,13 +78,13 @@ export function GroupsView() {
         onCreate={() => setForm({})}
         columns={[
           { key: 'name', header: 'Grupo', cell: (g) => <span className="font-medium">{g.name}</span> },
-          { key: 'club', header: 'Sede', cell: (g) => clubLabel(g.clubId) },
+          { key: 'club', hideOnPhone: true, header: 'Sede', cell: (g) => clubLabel(g.clubId) },
           {
             key: 'schedule',
             header: 'Horario',
             cell: (g) => `${WEEKDAY_OPTIONS[g.weekday - 1]?.label} ${g.start} · ${g.duration} min`,
           },
-          { key: 'teacher', header: 'Profesor', cell: (g) => teacherLabel(g.teacherId) },
+          { key: 'teacher', hideOnPhone: true, header: 'Profesor', cell: (g) => teacherLabel(g.teacherId) },
           {
             key: 'level',
             header: 'Categoría',

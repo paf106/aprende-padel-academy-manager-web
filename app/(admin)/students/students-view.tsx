@@ -91,9 +91,14 @@ export function StudentsView() {
               </Link>
             ),
           },
-          { key: 'category', header: 'Categoría', cell: (s) => categoryLabels[s.category] },
-          { key: 'level', header: 'Nivel', cell: (s) => levelLabels[s.level] },
-          { key: 'club', header: 'Sede habitual', cell: (s) => clubLabel(s.clubId) },
+          {
+            key: 'category',
+            hideOnPhone: true,
+            header: 'Categoría',
+            cell: (s) => categoryLabels[s.category],
+          },
+          { key: 'level', hideOnPhone: true, header: 'Nivel', cell: (s) => levelLabels[s.level] },
+          { key: 'club', hideOnPhone: true, header: 'Sede habitual', cell: (s) => clubLabel(s.clubId) },
           {
             key: 'status',
             header: 'Estado',

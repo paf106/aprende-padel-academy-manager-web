@@ -67,14 +67,19 @@ export function CoursesView() {
         onCreate={() => setForm({})}
         columns={[
           { key: 'name', header: 'Curso', cell: (c) => <span className="font-medium">{c.name}</span> },
-          { key: 'club', header: 'Sede', cell: (c) => clubLabel(c.clubId) },
+          { key: 'club', hideOnPhone: true, header: 'Sede', cell: (c) => clubLabel(c.clubId) },
           {
             key: 'dates',
             header: 'Fechas',
             cell: (c) => `${shortDate(c.startsOn)} – ${shortDate(c.endsOn)} · ${dayNames(c.weekdays)}`,
           },
-          { key: 'time', header: 'Horario', cell: (c) => `${c.start} · ${c.duration} min` },
-          { key: 'teacher', header: 'Profesor', cell: (c) => teacherLabel(c.teacherId) },
+          {
+            key: 'time',
+            hideOnPhone: true,
+            header: 'Horario',
+            cell: (c) => `${c.start} · ${c.duration} min`,
+          },
+          { key: 'teacher', hideOnPhone: true, header: 'Profesor', cell: (c) => teacherLabel(c.teacherId) },
           {
             key: 'students',
             header: 'Inscritos',

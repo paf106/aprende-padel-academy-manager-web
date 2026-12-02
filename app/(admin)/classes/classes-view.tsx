@@ -29,6 +29,7 @@ import { fetchNoteCount } from '@/lib/db/notes-client'
 import { notesWarning } from '@/lib/db/use-note-count'
 import { categoryLabels } from '@/lib/core/labels'
 import { teacherName, type Session } from '@/lib/data/types'
+import { cancellationSummary, reasonOf } from '@/lib/payments/cancellation-policy'
 import { dropInPrice } from '@/lib/payments/extras'
 import { Notice } from '@/components/ds/notice'
 import dynamic from 'next/dynamic'
@@ -297,7 +298,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
           onClear={() => setFilterValues(defaultFilters)}
         />
       </PageToolbar>
-      {view === 'day' && !events.some((e) => e.startsAt.startsWith(date)) ? (
+      {view === 'day' && !filtered.some((s) => s.date === date) ? (
         <Notice live>
           No hay clases el {formatDate(date)}
           {club || teacher || status || category ? ' con estos filtros' : ''}.
@@ -482,11 +483,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
           onConfirm={(cancelReason, credited) => {
             actions.cancelSessions([cancelling], cancelReason, credited)
             setCancelling(null)
-            toast(
-              cancelReason === 'no_show'
-                ? 'Clase cancelada. Se cobra a los alumnos y se paga al profesor.'
-                : 'Clase cancelada. No se paga al profesor y los descuentos se recalculan.',
-            )
+            toast(`Clase cancelada. ${cancellationSummary(reasonOf(cancelReason))}`)
           }}
         />
       ) : null}

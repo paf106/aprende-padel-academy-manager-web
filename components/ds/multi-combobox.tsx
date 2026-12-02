@@ -4,6 +4,7 @@ import { Check, ChevronDown, Search, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Field } from '@/components/ds/field'
 import { cn } from '@/lib/core/cn'
+import { useAnchoredPopover } from '@/lib/ui/anchored-popover'
 
 export type ComboOption = {
   value: string
@@ -37,6 +38,8 @@ export function MultiComboboxField({
   const [activeIndex, setActiveIndex] = useState(0)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  useAnchoredPopover(open, trigger, panel)
   const baseId = useId()
   const controlId = `${baseId}-control`
   const messageId = `${baseId}-message`
@@ -155,7 +158,11 @@ export function MultiComboboxField({
           />
         </button>
         {open ? (
-          <div className="absolute z-40 mt-2 w-full overflow-hidden rounded-card border border-border bg-card p-1.5 shadow-xl">
+          <div
+            ref={panel}
+            popover="manual"
+            className="fixed m-0 flex w-max max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-card border border-border bg-card p-1.5 text-foreground shadow-xl"
+          >
             <div className="relative mb-1">
               <Search
                 size={14}

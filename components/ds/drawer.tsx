@@ -112,6 +112,7 @@ export function Drawer({
         </div>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+      <div data-toast-host aria-live="polite" />
       {footer ? (
         <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-border px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-4 max-sm:[&>button]:flex-1">
           {footer}

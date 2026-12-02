@@ -138,7 +138,11 @@ export function TournamentsView({ tournaments, now }: { tournaments: TournamentW
               header: 'Torneo',
               cell: (t) => (
                 <span className="grid gap-0.5">
-                  <Link href={`/tournaments/${t.id}`} className="font-medium hover:text-brand">
+                  <Link
+                    href={`/tournaments/${t.id}`}
+                    onClick={(event) => event.stopPropagation()}
+                    className="font-medium hover:text-brand"
+                  >
                     {t.title}
                   </Link>
                   <span className="text-xs text-muted-foreground">
@@ -156,7 +160,7 @@ export function TournamentsView({ tournaments, now }: { tournaments: TournamentW
                 </span>
               ),
             },
-            { key: 'club', header: 'Sede', cell: (t) => clubLabel(t.clubId) },
+            { key: 'club', hideOnPhone: true, header: 'Sede', cell: (t) => clubLabel(t.clubId) },
             {
               key: 'places',
               header: 'Plazas',

@@ -1,7 +1,7 @@
 'use client'
 
 import { SlidersHorizontal, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ds/button'
 import { Dropdown, FilterChips, type Option } from '@/components/ds/dropdown'
 import { SearchInput } from '@/components/ds/input'
@@ -39,6 +39,7 @@ export function FilterBar({
   extraActive?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const panelId = useId()
   const activeFilters = filters.filter((f) => f.allLabel !== undefined && (values[f.key] ?? '') !== '').length
   const active = activeFilters > 0 || Boolean(search?.value) || extraActive
   return (
@@ -57,7 +58,7 @@ export function FilterBar({
           variant="secondary"
           size="sm"
           aria-expanded={open}
-          aria-controls="page-filters"
+          aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
           className="sm:hidden"
         >
@@ -66,7 +67,7 @@ export function FilterBar({
         </Button>
       ) : null}
       <div
-        id="page-filters"
+        id={panelId}
         className={cn('w-full flex-wrap items-center gap-2 sm:contents', open ? 'flex' : 'hidden')}
       >
         {filters.map((filter) =>

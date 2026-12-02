@@ -6,6 +6,8 @@ export type Column<T> = {
   header: string
   className?: string
   align?: 'left' | 'right'
+  /** Hidden on phones: for what is worth having on a desktop but not worth scrolling sideways for. */
+  hideOnPhone?: boolean
   cell: (row: T) => ReactNode
 }
 
@@ -41,6 +43,7 @@ export function DataTable<T>({
                 className={cn(
                   'px-4 py-3 font-medium',
                   column.align === 'right' && 'text-right',
+                  column.hideOnPhone && 'max-md:hidden',
                   column.className,
                 )}
               >
@@ -65,6 +68,7 @@ export function DataTable<T>({
                   className={cn(
                     'px-4 py-3',
                     column.align === 'right' && 'text-right tabular-nums',
+                    column.hideOnPhone && 'max-md:hidden',
                     column.className,
                   )}
                 >

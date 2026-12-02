@@ -33,6 +33,19 @@ export const configurableCreditReasons = cancellationReasons.filter(
 /** A class cancelled without a stored reason is treated as rain, as it always was. */
 export const DEFAULT_CANCELLATION_REASON: CancellationReason = 'rain'
 
+/** What the cancellation means for the money, in a sentence for the person who just cancelled. */
+export function cancellationSummary(reason: CancellationReason) {
+  const rule = cancellationPolicy[reason]
+  const teacher = rule.teacherPaid ? 'Se paga al profesor.' : 'No se paga al profesor.'
+  const students =
+    rule.studentCredit === 'never'
+      ? 'Se cobra a los alumnos.'
+      : rule.studentCredit === 'creditedOnly'
+        ? 'El alumno que podía venir no paga; los demás sí.'
+        : 'Los descuentos se recalculan.'
+  return `${teacher} ${students}`
+}
+
 export const reasonOf = (cancelReason: string | undefined): CancellationReason =>
   (cancellationReasons as readonly string[]).includes(cancelReason ?? '')
     ? (cancelReason as CancellationReason)

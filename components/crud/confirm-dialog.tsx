@@ -58,6 +58,7 @@ export function ConfirmDialog({
         {description}
       </p>
       {children}
+      <div data-toast-host aria-live="polite" />
       {error ? (
         <Notice tone="error" className="mt-4">
           {error}

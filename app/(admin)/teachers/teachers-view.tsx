@@ -80,17 +80,20 @@ export function TeachersView({ today }: { today: string }) {
           },
           {
             key: 'clubs',
+            hideOnPhone: true,
             header: 'Sedes',
             cell: (t) => t.clubIds.map((id) => clubLabel(id)).join(', '),
           },
           {
             key: 'groups',
+            hideOnPhone: true,
             header: 'Grupos',
             align: 'right',
             cell: (t) => groups.filter((g) => g.teacherId === t.id).length,
           },
           {
             key: 'month',
+            hideOnPhone: true,
             header: 'Liquidación del mes',
             align: 'right',
             cell: (t) => formatMoney(settlements.find((s) => s.teacherId === t.id)?.totalCents ?? 0),

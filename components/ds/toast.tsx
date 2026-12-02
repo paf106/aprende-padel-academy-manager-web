@@ -24,9 +24,12 @@ const ToastContext = createContext<{
  * A modal dialog makes everything outside it inert, so a toast that lives in the page would be hidden behind it and
  * unreachable. While a dialog is open the toast is rendered inside the innermost one instead.
  */
-const openDialog = () => {
+const openDialog = (): HTMLElement | null => {
   const open = document.querySelectorAll<HTMLDialogElement>('dialog[open]')
-  return open.length > 0 ? open[open.length - 1] : null
+  const dialog = open.length > 0 ? open[open.length - 1] : null
+  // A dialog keeps an empty live region mounted (data-toast-host): a message put in it is read out, one in a region
+  // created at the same time often is not.
+  return dialog?.querySelector<HTMLElement>('[data-toast-host]') ?? dialog
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -71,7 +74,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({ showToast }), [showToast])
   const region = (
     <div
-      aria-live="polite"
+      aria-live={host?.hasAttribute('data-toast-host') ? undefined : 'polite'}
       className="pointer-events-none fixed inset-x-0 bottom-20 z-[100] flex justify-center px-4 md:bottom-6"
     >
       {toast ? (

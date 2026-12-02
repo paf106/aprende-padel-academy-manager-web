@@ -37,7 +37,7 @@ export function Field({
       </label>
       <FieldControlContext.Provider value={control}>{children}</FieldControlContext.Provider>
       {error ? (
-        <p id={messageKey} className="mt-1 text-xs text-danger">
+        <p id={messageKey} className="mt-1 text-[0.8125rem] text-danger">
           {error}
         </p>
       ) : hint ? (

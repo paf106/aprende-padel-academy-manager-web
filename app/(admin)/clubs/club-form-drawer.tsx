@@ -247,7 +247,7 @@ function InfoTab({
                 aria-pressed={on}
                 onClick={() => toggle(id)}
                 className={cn(
-                  'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm',
+                  'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm max-sm:min-h-11',
                   on
                     ? 'border-brand bg-brand-soft font-medium text-brand-strong'
                     : 'border-border bg-card hover:border-foreground/50',
@@ -307,7 +307,11 @@ function InfoTab({
                     className="min-h-10 rounded-xl border border-input bg-card px-3 text-base sm:text-sm"
                   />
                   {index === 1 ? (
-                    <Button variant="ghost" onClick={() => setDay(day, ranges.slice(0, 1))}>
+                    <Button
+                      variant="ghost"
+                      aria-label={`Quitar el segundo tramo del ${weekdayLabels[day].toLowerCase()}`}
+                      onClick={() => setDay(day, ranges.slice(0, 1))}
+                    >
                       Quitar
                     </Button>
                   ) : null}

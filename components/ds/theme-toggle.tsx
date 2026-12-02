@@ -16,10 +16,29 @@ function apply(choice: Choice) {
   const dark =
     choice === 'dark' || (choice === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   document.documentElement.classList.toggle('dark', dark)
+  // The color of the browser bar follows the chosen theme, not only the device one.
+  const bars = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')]
+  for (const meta of bars) meta.dataset.original ??= meta.content
+  const original = (forDark: boolean) =>
+    bars.find((meta) => meta.media.includes('dark') === forDark)?.dataset.original
+  for (const meta of bars) {
+    const chosen = choice === 'system' ? undefined : original(choice === 'dark')
+    meta.content = chosen ?? meta.dataset.original ?? meta.content
+  }
 }
 function subscribe(onChange: () => void) {
   listeners.add(onChange)
-  return () => void listeners.delete(onChange)
+  // Another tab changed the theme: this one follows.
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== 'theme') return
+    apply(stored())
+    onChange()
+  }
+  window.addEventListener('storage', onStorage)
+  return () => {
+    listeners.delete(onChange)
+    window.removeEventListener('storage', onStorage)
+  }
 }
 
 /** Three choices: follow the device, always light, always dark. The device one keeps following it while the page is open. */

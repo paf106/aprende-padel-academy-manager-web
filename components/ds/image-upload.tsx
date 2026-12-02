@@ -1,5 +1,6 @@
 'use client'
 
+import { useFieldControl } from '@/components/ds/field-context'
 import { ImagePlus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ds/button'
@@ -44,6 +45,7 @@ export function ImageUpload({
     }
   }
 
+  const control = useFieldControl()
   const message = localError || error
   return (
     <div>
@@ -53,7 +55,8 @@ export function ImageUpload({
         tabIndex={-1}
         accept="image/jpeg,image/png,image/webp"
         className="sr-only"
-        aria-label="Subir foto"
+        id={control?.controlId}
+        aria-label={control ? undefined : 'Subir foto'}
         onChange={(event) => {
           void handleFile(event.target.files?.[0])
           event.target.value = ''

@@ -4,6 +4,7 @@ import { Check, ChevronDown, Search } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useFieldControl } from '@/components/ds/field-context'
 import { cn } from '@/lib/core/cn'
+import { useAnchoredPopover } from '@/lib/ui/anchored-popover'
 
 export type Option = { value: string; label: string; hint?: string }
 
@@ -32,6 +33,8 @@ export function Dropdown({
   const [activeIndex, setActiveIndex] = useState(0)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  useAnchoredPopover(open, trigger, panel)
   const typed = useRef({ text: '', at: 0 })
   const baseId = useId()
   const listId = `${baseId}-list`
@@ -176,7 +179,11 @@ export function Dropdown({
         />
       </button>
       {open ? (
-        <div className="absolute z-40 mt-2 w-full min-w-48 overflow-hidden rounded-card border border-border bg-card p-1.5 shadow-xl">
+        <div
+          ref={panel}
+          popover="manual"
+          className="fixed m-0 flex w-max max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-card border border-border bg-card p-1.5 text-foreground shadow-xl"
+        >
           {searchable ? (
             <div className="relative mb-1">
               <Search
