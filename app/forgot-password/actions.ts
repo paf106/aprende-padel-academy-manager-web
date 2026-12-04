@@ -38,6 +38,9 @@ export async function forgotPassword(_: ForgotState, formData: FormData): Promis
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${requireEnv('NEXT_PUBLIC_SITE_URL').replace(/\/$/, '')}/reset-password`,
   })
+  if (error?.status === 429) {
+    return { error: 'Se han enviado demasiados correos. Espera unos minutos antes de pedir otro.' }
+  }
   if (error && error.status && error.status >= 500) {
     return { error: 'No se ha podido enviar el email. Inténtalo de nuevo en unos minutos.' }
   }

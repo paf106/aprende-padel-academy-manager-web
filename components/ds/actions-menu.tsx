@@ -1,7 +1,7 @@
 'use client'
 
 import { MoreHorizontal } from 'lucide-react'
-import { useId, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { cn } from '@/lib/core/cn'
 
 export type MenuAction = {
@@ -37,6 +37,8 @@ export function ActionsMenu({
   const menu = useRef<HTMLDivElement>(null)
   const listeners = useRef<AbortController | null>(null)
   const visible = actions.filter((action) => !action.hidden)
+  // An open menu that is removed from the page fires no toggle event: its listeners go with the component.
+  useEffect(() => () => listeners.current?.abort(), [])
   if (visible.length === 0) return null
 
   // The menu has no size while it is hidden, so it is placed one frame later, before the browser paints it.
@@ -51,6 +53,8 @@ export function ActionsMenu({
     box.style.top = `${top}px`
     box.style.left = `${left}px`
     box.style.visibility = ''
+    // Only now can it take focus: while it was hidden the browser refused it.
+    items()[0]?.focus()
     // A menu that follows the button when the page moves is worse than one that goes away.
     listeners.current?.abort()
     const controller = new AbortController()
@@ -98,8 +102,7 @@ export function ActionsMenu({
           requestAnimationFrame(place)
         }}
         onToggle={(event) => {
-          if (event.newState === 'open') items()[0]?.focus()
-          else listeners.current?.abort()
+          if (event.newState !== 'open') listeners.current?.abort()
         }}
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => {

@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import { currentAdmin } from '@/lib/auth'
 import { TABLES, tableName, type Changes, type Row } from '@/lib/db/mapping'
-import { isClubPhoto } from '@/lib/classes/club-schema'
+import { isUploadedClubPhoto } from '@/lib/classes/club-schema'
 import { buildSteps } from '@/lib/db/steps'
 import { getSupabaseServer } from '@/lib/supabase/server'
 import { isUuid } from '@/lib/core/uuid'
@@ -65,7 +65,7 @@ export async function persistChanges(input: Changes): Promise<PersistResult> {
 
   // The photo of a venue is a link the mobile app opens: only a file of this organization's own storage is accepted.
   for (const row of changes.upserts['core.clubs'] ?? []) {
-    if (typeof row.photo === 'string' && !isClubPhoto(row.photo, admin.organizationId)) {
+    if (typeof row.photo === 'string' && !isUploadedClubPhoto(row.photo, admin.organizationId)) {
       return { ok: false, error: 'La foto de la sede no es válida. Súbela de nuevo.' }
     }
   }

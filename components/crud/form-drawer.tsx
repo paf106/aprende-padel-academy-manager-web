@@ -39,6 +39,12 @@ export function FormDrawer({
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (pending) return
+    // A money field holding text that is not an amount would be saved as the previous value: stop and show it.
+    const unparsed = formRef.current?.querySelector<HTMLElement>('[data-unparsed]')
+    if (unparsed) {
+      unparsed.focus()
+      return
+    }
     setPending(true)
     try {
       await onSubmit()

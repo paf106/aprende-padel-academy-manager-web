@@ -1,6 +1,7 @@
 'use server'
 
-import { requireAdminOrg } from '@/lib/auth'
+import { currentAdmin } from '@/lib/auth'
+import { SESSION_EXPIRED } from '@/lib/security/identity'
 import { storeImage, type UploadResult } from '@/lib/db/store-image'
 import { getEnabledModules } from '@/lib/enabled-modules'
 import { tournamentSchema, validateMerged, type TournamentInput } from '@/lib/tournaments/schema'
@@ -28,13 +29,15 @@ export type ActionResult<T = null> =
   | { ok: false; error: string; /** Messages by form field. */ errors?: Record<string, string> }
 
 /** The signed-in admin, if the organization has the module. */
-async function admin(): Promise<Who | null> {
-  const admin = await requireAdminOrg()
-  if (!(await getEnabledModules()).includes('tournaments')) return null
-  return admin
+async function admin(): Promise<Who | typeof expired | typeof denied> {
+  const who = await currentAdmin()
+  if (!who) return expired
+  if (!(await getEnabledModules()).includes('tournaments')) return denied
+  return who
 }
 
 const denied = { ok: false, error: 'El módulo de torneos no está activado.' } as const
+const expired = { ok: false, error: SESSION_EXPIRED } as const
 const invalidValue = { ok: false, error: 'El valor no es válido.' } as const
 const invalidId = { ok: false, error: 'El identificador no es válido.' } as const
 
@@ -52,7 +55,7 @@ function fieldErrors(issues: readonly { path: PropertyKey[]; message: string }[]
 
 export async function createTournamentAction(input: TournamentInput): Promise<ActionResult<{ id: string }>> {
   const who = await admin()
-  if (!who) return denied
+  if ('ok' in who) return who
   const parsed = tournamentSchema.safeParse(input)
   if (!parsed.success)
     return { ok: false, error: 'Revisa los datos del torneo.', errors: fieldErrors(parsed.error.issues) }
@@ -65,7 +68,7 @@ export async function updateTournamentAction(
   patch: Partial<TournamentInput>,
 ): Promise<ActionResult> {
   const who = await admin()
-  if (!who) return denied
+  if ('ok' in who) return who
   if (!isUuid(id)) return invalidId
   const current = await getTournament(who.organizationId, id)
   if (!current) return { ok: false, error: 'No encontramos el torneo.' }
@@ -82,7 +85,7 @@ export async function setTournamentStatusAction(
   reason?: string,
 ): Promise<ActionResult> {
   const who = await admin()
-  if (!who) return denied
+  if ('ok' in who) return who
   if (!isUuid(id)) return invalidId
   if (status !== 'open' && status !== 'cancelled') return invalidValue
   if (reason !== undefined && (typeof reason !== 'string' || reason.length > 500)) return invalidValue
@@ -92,7 +95,7 @@ export async function setTournamentStatusAction(
 
 export async function deleteTournamentAction(id: string): Promise<ActionResult> {
   const who = await admin()
-  if (!who) return denied
+  if ('ok' in who) return who
   if (!isUuid(id)) return invalidId
   const result = await deleteTournament(who, id)
   return result.ok ? { ok: true, data: null } : fromFailure(result)
@@ -104,7 +107,7 @@ export async function addEntryAction(
   players: NewPlayer[],
 ): Promise<ActionResult<{ status: EntryStatus }>> {
   const who = await admin()
-  if (!who) return denied
+  if ('ok' in who) return who
   if (!isUuid(id) || players.length < 1 || players.length > 2) return invalidId
   const clean = players.map((p) => ({
     studentId: p.studentId && isUuid(p.studentId) ? p.studentId : undefined,
@@ -123,7 +126,7 @@ export async function removePlayerAction(
   playerId: string,
 ): Promise<ActionResult<{ promoted: number }>> {
   const who = await admin()
-  if (!who) return denied
+  if ('ok' in who) return who
   if (!isUuid(id) || !isUuid(playerId)) return invalidId
   const result = await removePlayer(who, id, playerId)
   return result.ok ? { ok: true, data: result.data } : fromFailure(result)
@@ -134,7 +137,7 @@ export async function removeEntryAction(
   entryId: string,
 ): Promise<ActionResult<{ promoted: number }>> {
   const who = await admin()
-  if (!who) return denied
+  if ('ok' in who) return who
   if (!isUuid(id) || !isUuid(entryId)) return invalidId
   const result = await removeEntry(who, id, entryId)
   return result.ok ? { ok: true, data: result.data } : fromFailure(result)
@@ -142,7 +145,7 @@ export async function removeEntryAction(
 
 export async function pairEntriesAction(id: string, a: string, b: string): Promise<ActionResult> {
   const who = await admin()
-  if (!who) return denied
+  if ('ok' in who) return who
   if (!isUuid(id) || !isUuid(a) || !isUuid(b)) return invalidId
   const result = await pairEntries(who, id, a, b)
   return result.ok ? { ok: true, data: null } : fromFailure(result)
@@ -154,7 +157,7 @@ export async function setEntryStatusAction(
   status: EntryStatus,
 ): Promise<ActionResult> {
   const who = await admin()
-  if (!who) return denied
+  if ('ok' in who) return who
   if (!isUuid(id) || !isUuid(entryId)) return invalidId
   if (status !== 'confirmed' && status !== 'waitlist') return invalidValue
   const result = await setEntryStatus(who, id, entryId, status)
@@ -164,6 +167,6 @@ export async function setEntryStatusAction(
 /** Stores a poster (already scaled down in the browser) and returns its public URL. */
 export async function uploadTournamentPoster(dataUrl: string): Promise<UploadResult> {
   const who = await admin()
-  if (!who) return denied
+  if ('ok' in who) return who
   return storeImage('tournament-posters', who.organizationId, dataUrl, 'el cartel')
 }

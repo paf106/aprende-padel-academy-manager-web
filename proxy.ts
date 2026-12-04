@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isModuleRoute } from '@/lib/modules'
+import { verifyRevocation } from '@/lib/security/revocation'
 import { authCookieOptions } from '@/lib/supabase/cookie-options'
 import { buildCsp, newNonce } from '@/lib/security/csp'
 
@@ -57,12 +58,19 @@ export async function proxy(request: NextRequest) {
   const allowed = appMetadata?.role === 'admin' || appMetadata?.is_platform_admin === true
 
   if (isLogin) {
-    // The page sent here because the role is gone: end the session instead of sending the person back to /.
-    if (request.nextUrl.searchParams.get('error') === 'unauthorized') {
+    // The page sent here because the role is gone: end the session instead of sending the person back to /. Only with
+    // the proof the server adds, so a link from another site cannot sign anyone out.
+    if (
+      request.nextUrl.searchParams.get('error') === 'unauthorized' &&
+      claims?.sub &&
+      verifyRevocation(claims.sub, request.nextUrl.searchParams.get('r'))
+    ) {
       await supabase.auth.signOut({ scope: 'local' })
       return response
     }
-    return claims && !error && allowed ? NextResponse.redirect(new URL('/', request.url)) : response
+    if (!claims || error || !allowed) return response
+    // A platform administrator who is not an administrator of an academy has no panel at /: sending them there would loop.
+    return NextResponse.redirect(new URL(appMetadata?.role === 'admin' ? '/' : '/platform', request.url))
   }
   if (error || !claims) {
     // A server action fired after the session ended must answer "session expired" to the screen that is waiting for it

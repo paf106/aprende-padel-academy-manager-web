@@ -20,17 +20,18 @@ export function paymentInputError(
   input: Pick<PaymentInput, 'month' | 'amountCents' | 'method' | 'paidOn'>,
   allowedMethods: readonly PaymentMethod[],
   today: string,
-): { status: number; message: string } | null {
-  if (!isMonth(input.month)) return { status: 400, message: 'El mes no es válido.' }
+): { status: number; message: string; field: 'month' | 'amount' | 'method' | 'date' } | null {
+  if (!isMonth(input.month)) return { status: 400, message: 'El mes no es válido.', field: 'month' }
   if (
     !Number.isSafeInteger(input.amountCents) ||
     input.amountCents <= 0 ||
     input.amountCents > MAX_PAYMENT_CENTS
   ) {
-    return { status: 400, message: 'El importe no es válido.' }
+    return { status: 400, message: 'El importe no es válido.', field: 'amount' }
   }
-  if (!allowedMethods.includes(input.method)) return { status: 400, message: 'Método de pago no permitido.' }
+  if (!allowedMethods.includes(input.method))
+    return { status: 400, message: 'Método de pago no permitido.', field: 'method' }
   if (!isIsoDate(input.paidOn) || input.paidOn > today)
-    return { status: 400, message: 'La fecha del pago no es válida.' }
+    return { status: 400, message: 'La fecha del pago no es válida.', field: 'date' }
   return null
 }

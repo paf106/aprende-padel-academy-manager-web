@@ -55,6 +55,8 @@ export function MoneyInput({
         id={id ?? control?.controlId}
         aria-label={ariaLabel}
         aria-invalid={invalid || control?.invalid || undefined}
+        // The text on screen is not an amount: the form must not be sent with the old value behind it.
+        data-unparsed={invalid || undefined}
         aria-describedby={
           [invalid ? messageId : null, control?.describedBy].filter(Boolean).join(' ') || undefined
         }

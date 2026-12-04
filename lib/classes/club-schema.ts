@@ -10,10 +10,15 @@ export const offeredClubColors = ['brand', 'info', 'teal', 'indigo', 'pink', 'sl
 const MAX_INLINE_PHOTO = 1_000_000
 
 /** An empty photo, a small image still in the form, or a file of our own storage (never another site). */
-export function isClubPhoto(value: string, organizationId?: string) {
+/** The panel always uploads a photo before saving the venue: what is stored is empty or a file of the academy's storage. */
+export function isUploadedClubPhoto(value: string, organizationId: string) {
+  return value === '' || isOwnStorageUrl(value, 'club-photos', undefined, organizationId)
+}
+
+function isClubPhoto(value: string) {
   if (value === '') return true
   if (value.startsWith('data:image/')) return value.length <= MAX_INLINE_PHOTO
-  return isOwnStorageUrl(value, 'club-photos', undefined, organizationId)
+  return isOwnStorageUrl(value, 'club-photos')
 }
 
 export const clubSchema = z.object({

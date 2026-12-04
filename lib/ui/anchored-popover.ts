@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, type RefObject } from 'react'
+import { useLayoutEffect, type RefObject } from 'react'
 
 const GAP = 8
 const MARGIN = 8
@@ -27,11 +27,14 @@ export function useAnchoredPopover(
   anchor: RefObject<HTMLElement | null>,
   panel: RefObject<HTMLElement | null>,
 ) {
-  useEffect(() => {
+  // Before the first paint: the panel is hidden until it is shown, so it never flashes in the wrong place.
+  useLayoutEffect(() => {
     const box = panel.current
     const trigger = anchor.current
     if (!open || !box || !trigger) return
     box.showPopover()
+    // A search box inside takes the keyboard at once.
+    box.querySelector<HTMLElement>('input')?.focus()
     const follow = () => place(trigger, box)
     follow()
     const controller = new AbortController()

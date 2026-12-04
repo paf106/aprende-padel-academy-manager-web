@@ -47,7 +47,9 @@ export function Drawer({
       if (matchMedia('(pointer: fine)').matches) {
         const target =
           dialog.querySelector<HTMLElement>('[data-autofocus]') ??
-          dialog.querySelector<HTMLElement>('form input:not([type="hidden"]):not([disabled]), form textarea')
+          dialog.querySelector<HTMLElement>(
+            'form input:not([type="hidden"], [type="file"], [tabindex="-1"], [disabled]), form textarea',
+          )
         target?.focus()
       }
     }

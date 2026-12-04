@@ -22,3 +22,11 @@ describe('paymentInputError', () => {
     expect(paymentInputError({ ...ok, paidOn: 'ayer' }, methods, today)).not.toBeNull()
   })
 })
+
+describe('paymentInputError field', () => {
+  it('says which field of the form is wrong', () => {
+    expect(paymentInputError({ ...ok, amountCents: 0 }, methods, today)?.field).toBe('amount')
+    expect(paymentInputError({ ...ok, paidOn: '2027-01-01' }, methods, today)?.field).toBe('date')
+    expect(paymentInputError({ ...ok, method: 'transfer' }, methods, today)?.field).toBe('method')
+  })
+})

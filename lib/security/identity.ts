@@ -58,3 +58,6 @@ export function sameIdentity(principal: Principal, meta: Record<string, unknown>
   }
   return true
 }
+
+/** What a server action answers when the session ended: the screen keeps what was typed and says so (it is not a redirect). */
+export const SESSION_EXPIRED = 'Tu sesión ha caducado. Vuelve a entrar y repite la acción.'

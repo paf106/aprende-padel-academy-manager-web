@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+process.env.SUPABASE_SECRET_KEY = 'test-secret'
 const getClaims = vi.fn()
 const confirm = vi.fn()
 vi.mock('react', async (original) => ({
@@ -66,6 +67,6 @@ describe('currentAdmin', () => {
 
   it('sends a refused administrator to the login page', async () => {
     signedIn({ role: 'teacher', organization_id: ORG })
-    await expect(requireAdminOrg()).rejects.toThrow('redirect:/login')
+    await expect(requireAdminOrg()).rejects.toThrow('redirect:/login?error=unauthorized&r=')
   })
 })

@@ -9,7 +9,6 @@ import { BentoCard, BentoGrid, Card, Stat } from '@/components/ds/card'
 import { Drawer } from '@/components/ds/drawer'
 import { SelectField, TextField } from '@/components/ds/field'
 import { FilterBar, type FilterDef } from '@/components/ds/filter-bar'
-import { Input, Label } from '@/components/ds/input'
 import { useToast } from '@/components/ds/toast'
 import { ChargeBreakdown } from './charge-breakdown'
 import { PaymentHistory } from './payment-history'
@@ -76,7 +75,8 @@ export function ChargesTab({
   const [open, setOpen] = useState<string | null>(null)
   const [payFor, setPayFor] = useState<string | null>(null)
   const [amount, setAmount] = useState('')
-  const [amountError, setAmountError] = useState('')
+  // One message per field of the payment form, so each error is under the field that has it.
+  const [paymentErrors, setPaymentErrors] = useState<{ amount?: string; method?: string; date?: string }>({})
   const [method, setMethod] = useState<PaymentMethod>(billing.allowedPaymentMethods[0] ?? 'cash')
   const [paidOn, setPaidOn] = useState(today)
   const [fixPriceFor, setFixPriceFor] = useState<string | null>(null)
@@ -99,7 +99,7 @@ export function ChargesTab({
   const registering = useRef(false)
   const startPayment = (charge: Charge) => {
     setPayFor(charge.account.id)
-    setAmountError('')
+    setPaymentErrors({})
     setAmount(centsToInput(charge.balanceCents))
     setMethod(billing.allowedPaymentMethods[0] ?? 'cash')
   }
@@ -124,7 +124,7 @@ export function ChargesTab({
     if (registering.current) return
     const cents = inputToCents(amount)
     if (!payTarget || cents === null || cents <= 0) {
-      setAmountError('Introduce un importe mayor que cero, por ejemplo 25,50.')
+      setPaymentErrors({ amount: 'Introduce un importe mayor que cero, por ejemplo 25,50.' })
       document.getElementById('pay-amount')?.focus()
       return
     }
@@ -134,11 +134,12 @@ export function ChargesTab({
       today,
     )
     if (invalid) {
-      setAmountError(invalid.message)
-      document.getElementById('pay-amount')?.focus()
+      const field = invalid.field === 'month' ? 'amount' : invalid.field
+      setPaymentErrors({ [field]: invalid.message })
+      if (field !== 'method') document.getElementById(field === 'date' ? 'pay-date' : 'pay-amount')?.focus()
       return
     }
-    setAmountError('')
+    setPaymentErrors({})
     const surplus = Math.max(0, payTarget.paidCents + cents - payTarget.dueCents)
     // A second tap on a phone must not enter the same payment twice: the ledger cannot be edited, only voided.
     registering.current = true
@@ -365,25 +366,36 @@ export function ChargesTab({
             inputMode="decimal"
             data-autofocus
             value={amount}
-            error={amountError}
+            error={paymentErrors.amount}
             onChange={(e) => {
               setAmount(e.target.value)
-              setAmountError('')
+              setPaymentErrors(({ amount: _edited, ...rest }) => rest)
             }}
           />
           <SelectField
             label="Método"
+            error={paymentErrors.method}
             value={method}
-            onChange={(v) => setMethod(v as PaymentMethod)}
+            onChange={(v) => {
+              setMethod(v as PaymentMethod)
+              setPaymentErrors(({ method: _edited, ...rest }) => rest)
+            }}
             options={billing.allowedPaymentMethods.map((value) => ({
               value,
               label: paymentMethodLabels[value],
             }))}
           />
-          <div>
-            <Label htmlFor="pay-date">Fecha</Label>
-            <Input id="pay-date" type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
-          </div>
+          <TextField
+            label="Fecha"
+            id="pay-date"
+            type="date"
+            value={paidOn}
+            error={paymentErrors.date}
+            onChange={(e) => {
+              setPaidOn(e.target.value)
+              setPaymentErrors(({ date: _edited, ...rest }) => rest)
+            }}
+          />
           {sameDayPayment ? (
             <Notice tone="warning">
               Ya hay un pago de {formatMoney(sameDayPayment.amountCents)} de esta cuenta con la misma fecha.

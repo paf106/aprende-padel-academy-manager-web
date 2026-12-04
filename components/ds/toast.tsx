@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -58,6 +59,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       timer.current = null
     }
   }, [toast, paused, dismiss])
+  // Callers often show a toast and close their dialog in the same update. A dialog that is removed from the page fires
+  // no `close` event, so once the update is on screen the place of the toast is chosen again: if its dialog is gone
+  // it goes to the next open one, or back to the page.
+  useLayoutEffect(() => {
+    if (!toast) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the DOM that decides it only exists after the commit
+    setHost((current) => (current?.isConnected ? current : openDialog()))
+  }, [toast])
   useEffect(() => {
     if (!toast) return
     // When the dialog that holds the toast closes, the toast moves to the next open dialog or back to the page.

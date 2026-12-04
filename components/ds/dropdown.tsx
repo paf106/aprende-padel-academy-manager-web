@@ -182,7 +182,7 @@ export function Dropdown({
         <div
           ref={panel}
           popover="manual"
-          className="fixed m-0 flex w-max max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-card border border-border bg-card p-1.5 text-foreground shadow-xl"
+          className="fixed m-0 w-max [&:popover-open]:flex max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-card border border-border bg-card p-1.5 text-foreground shadow-xl"
         >
           {searchable ? (
             <div className="relative mb-1">
@@ -192,7 +192,6 @@ export function Dropdown({
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
               />
               <input
-                autoFocus
                 role="combobox"
                 aria-expanded="true"
                 aria-controls={listId}

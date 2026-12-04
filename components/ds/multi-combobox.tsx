@@ -143,12 +143,14 @@ export function MultiComboboxField({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={listId}
-          disabled={full && !open}
+          // Not `disabled`: after the last place is chosen and Escape is pressed the focus must have somewhere to land.
+          aria-disabled={full && !open ? true : undefined}
           onClick={() => {
+            if (full && !open) return
             setActiveIndex(0)
             setOpen((v) => !v)
           }}
-          className="flex h-10 w-full max-sm:h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border border-input bg-card px-3 text-base sm:text-sm text-muted-foreground hover:border-foreground/50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-10 w-full max-sm:h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border border-input bg-card px-3 text-base sm:text-sm text-muted-foreground hover:border-foreground/50 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
         >
           {full ? 'Aforo completo' : placeholder}
           <ChevronDown
@@ -161,7 +163,7 @@ export function MultiComboboxField({
           <div
             ref={panel}
             popover="manual"
-            className="fixed m-0 flex w-max max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-card border border-border bg-card p-1.5 text-foreground shadow-xl"
+            className="fixed m-0 w-max [&:popover-open]:flex max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-card border border-border bg-card p-1.5 text-foreground shadow-xl"
           >
             <div className="relative mb-1">
               <Search
@@ -170,7 +172,6 @@ export function MultiComboboxField({
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
               />
               <input
-                autoFocus
                 role="combobox"
                 aria-expanded="true"
                 aria-controls={listId}

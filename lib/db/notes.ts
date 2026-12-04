@@ -1,6 +1,7 @@
 'use server'
 
-import { requireAdminOrg } from '@/lib/auth'
+import { currentAdmin } from '@/lib/auth'
+import { SESSION_EXPIRED } from '@/lib/security/identity'
 import { NOTE_MAX_LENGTH, saveNote, type SessionNote } from '@/lib/services/notes'
 import { isUuid } from '@/lib/core/uuid'
 
@@ -13,7 +14,8 @@ export async function saveSessionNote(
   body: string,
   expectedUpdatedAt: string | null,
 ): Promise<NoteSave> {
-  const who = await requireAdminOrg()
+  const who = await currentAdmin()
+  if (!who) return { ok: false, error: SESSION_EXPIRED }
   if (!isUuid(sessionId)) return { ok: false, error: 'La clase no es válida.' }
   if (typeof body !== 'string' || (expectedUpdatedAt !== null && typeof expectedUpdatedAt !== 'string'))
     return { ok: false, error: 'La nota no es válida.' }

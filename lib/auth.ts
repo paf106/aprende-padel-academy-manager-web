@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
+import { signRevocation } from '@/lib/security/revocation'
 import { IdentityChangedError, confirmStillAllowed } from '@/lib/security/identity'
 import { getSupabaseServer } from '@/lib/supabase/server'
 
@@ -51,6 +52,10 @@ export async function currentAdmin(): Promise<AdminIdentity | null> {
 export async function requireAdminOrg(): Promise<AdminIdentity> {
   const admin = await currentAdmin()
   // The proxy signs the person out when it sees this, so a removed administrator does not bounce between / and /login.
-  if (!admin) redirect('/login?error=unauthorized')
+  if (!admin) {
+    const claims = await getCurrentClaims()
+    const proof = claims?.sub ? `&r=${signRevocation(claims.sub)}` : ''
+    redirect(`/login?error=unauthorized${proof}`)
+  }
   return admin
 }
