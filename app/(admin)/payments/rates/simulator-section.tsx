@@ -1,8 +1,8 @@
 'use client'
 
+import { Notice } from '@/components/ds/notice'
+import { SelectField } from '@/components/ds/field'
 import { useMemo, useState } from 'react'
-import { Dropdown } from '@/components/ds/dropdown'
-import { Label } from '@/components/ds/input'
 import { addMonths } from '@/lib/core/calendar-nav'
 import { formatMoney } from '@/lib/core/money'
 import { memberMonths, seasonMonths, simulateMonth } from '@/lib/data/billing'
@@ -42,31 +42,24 @@ export function SimulatorSection({ month }: { month: string }) {
     >
       <div className="grid gap-6 p-5 lg:grid-cols-[18rem_1fr]">
         <div className="grid content-start gap-4">
-          <div>
-            <Label>Cuenta de cobro</Label>
-            <Dropdown
-              aria-label="Cuenta de cobro"
-              searchable
-              value={accountId}
-              onChange={(v) => {
-                setAccountId(v)
-                setExcluded([])
-              }}
-              options={demo.accounts.map((a) => ({ value: a.id, label: a.name }))}
-            />
-          </div>
-          <div>
-            <Label>Mes</Label>
-            <Dropdown
-              aria-label="Mes"
-              value={selectedMonth}
-              onChange={(v) => {
-                setSelectedMonth(v)
-                setExcluded([])
-              }}
-              options={months.map((m) => ({ value: m, label: monthName(m) }))}
-            />
-          </div>
+          <SelectField
+            label="Cuenta de cobro"
+            value={accountId}
+            onChange={(v) => {
+              setAccountId(v)
+              setExcluded([])
+            }}
+            options={demo.accounts.map((a) => ({ value: a.id, label: a.name }))}
+          />
+          <SelectField
+            label="Mes"
+            value={selectedMonth}
+            onChange={(v) => {
+              setSelectedMonth(v)
+              setExcluded([])
+            }}
+            options={months.map((m) => ({ value: m, label: monthName(m) }))}
+          />
           <fieldset>
             <legend className="mb-1.5 text-[0.8125rem] font-medium text-muted-foreground">
               Miembros que vienen este mes
@@ -105,7 +98,7 @@ export function SimulatorSection({ month }: { month: string }) {
             {formatMoney(result.totalCents)}
           </p>
           {excluded.length > 0 ? (
-            <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">
+            <Notice>
               Con todos los miembros serían {formatMoney(full.totalCents)}. Sin{' '}
               {excluded.length === 1 ? 'ese miembro' : 'esos miembros'}{' '}
               {result.totalCents === full.totalCents
@@ -113,7 +106,7 @@ export function SimulatorSection({ month }: { month: string }) {
                 : result.totalCents < full.totalCents
                   ? `se cobran ${formatMoney(full.totalCents - result.totalCents)} menos.`
                   : `se cobran ${formatMoney(result.totalCents - full.totalCents)} más porque se pierde la oferta combinada.`}
-            </p>
+            </Notice>
           ) : null}
           <ChargeBreakdown
             data={{

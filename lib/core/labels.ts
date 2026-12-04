@@ -71,3 +71,15 @@ export const weekdayNames = [
   'Sábado',
   'Domingo',
 ] as const
+
+/** The options of a select from a list of values and their labels. */
+export const optionsOf = <T extends string>(values: readonly T[], labels: Record<T, string>) =>
+  values.map((value) => ({ value, label: labels[value] }))
+
+/** The words for how an account stands in a month. Shared by the badge, the filters and the CSV. */
+export const paymentStatusLabels = {
+  paid: 'Pagado',
+  partial: 'Parcial',
+  pending: 'No pagado',
+  none: 'Sin importe',
+} as const

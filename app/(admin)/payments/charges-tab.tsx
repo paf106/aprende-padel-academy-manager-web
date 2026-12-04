@@ -1,27 +1,23 @@
 'use client'
 
+import { RegisterPaymentDrawer } from './register-payment-drawer'
+import { paymentStatusLabels } from '@/lib/core/labels'
 import { formatDate } from '@/lib/core/format'
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { Fragment, useDeferredValue, useMemo, useRef, useState } from 'react'
+import { Fragment, useDeferredValue, useMemo, useState } from 'react'
 import { PaymentStatusBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { BentoCard, BentoGrid, Card, Stat } from '@/components/ds/card'
-import { Drawer } from '@/components/ds/drawer'
-import { SelectField, TextField } from '@/components/ds/field'
 import { FilterBar, type FilterDef } from '@/components/ds/filter-bar'
-import { useToast } from '@/components/ds/toast'
 import { ChargeBreakdown } from './charge-breakdown'
 import { PaymentHistory } from './payment-history'
 import { monthLabel } from './month-picker'
 import { OverrideFormDrawer } from './rates/overrides-section'
 import { paymentMethodLabels } from '@/lib/core/labels'
-import { centsToInput, formatMoney, inputToCents } from '@/lib/core/money'
+import { formatMoney } from '@/lib/core/money'
 import { rememberInUrl } from '@/lib/ui/url-state'
-import { paymentInputError } from '@/lib/payments/payment-input'
-import type { PaymentMethod } from '@/lib/core/types'
-import type { Charge } from '@/lib/data/billing'
+import { chargeTotals, type Charge } from '@/lib/data/billing'
 import { useAppData } from '@/lib/data/provider'
-import { Notice } from '@/components/ds/notice'
 
 const statusFilters: FilterDef[] = [
   {
@@ -29,9 +25,9 @@ const statusFilters: FilterDef[] = [
     label: 'Estado',
     allLabel: 'Todos los estados',
     options: [
-      { value: 'pending', label: 'No pagado' },
-      { value: 'partial', label: 'Parcial' },
-      { value: 'paid', label: 'Pagado' },
+      { value: 'pending', label: paymentStatusLabels.pending },
+      { value: 'partial', label: paymentStatusLabels.partial },
+      { value: 'paid', label: paymentStatusLabels.paid },
     ],
   },
 ]
@@ -59,8 +55,7 @@ export function ChargesTab({
   initialQuery?: string
   initialStatus?: string
 }) {
-  const toast = useToast()
-  const { billing, catalog, actions, payments } = useAppData()
+  const { catalog } = useAppData()
   const [query, setQueryState] = useState(initialQuery)
   const [status, setStatusState] = useState(initialStatus)
   const deferredQuery = useDeferredValue(query)
@@ -74,11 +69,6 @@ export function ChargesTab({
   }
   const [open, setOpen] = useState<string | null>(null)
   const [payFor, setPayFor] = useState<string | null>(null)
-  const [amount, setAmount] = useState('')
-  // One message per field of the payment form, so each error is under the field that has it.
-  const [paymentErrors, setPaymentErrors] = useState<{ amount?: string; method?: string; date?: string }>({})
-  const [method, setMethod] = useState<PaymentMethod>(billing.allowedPaymentMethods[0] ?? 'cash')
-  const [paidOn, setPaidOn] = useState(today)
   const [fixPriceFor, setFixPriceFor] = useState<string | null>(null)
 
   const rows = useMemo(
@@ -90,73 +80,14 @@ export function ChargesTab({
       ),
     [charges, deferredQuery, status],
   )
-  const totals = {
-    due: charges.reduce((s, c) => s + c.dueCents, 0),
-    paid: charges.reduce((s, c) => s + c.paidCents, 0),
-    debt: charges.reduce((s, c) => s + c.debtCents, 0),
-  }
+  const totals = chargeTotals(charges)
   const payTarget = charges.find((c) => c.account.id === payFor)
-  const registering = useRef(false)
-  const startPayment = (charge: Charge) => {
-    setPayFor(charge.account.id)
-    setPaymentErrors({})
-    setAmount(centsToInput(charge.balanceCents))
-    setMethod(billing.allowedPaymentMethods[0] ?? 'cash')
-  }
   // The next account with something left to collect, in the order of the list, for "Registrar y siguiente".
   const nextCharge = payTarget
     ? rows
         .slice(rows.findIndex((c) => c.account.id === payTarget.account.id) + 1)
         .find((c) => c.balanceCents > 0)
     : undefined
-  const sameDayPayment = payTarget
-    ? payments.find(
-        (p) =>
-          p.accountId === payTarget.account.id &&
-          p.month === month &&
-          p.paidOn === paidOn &&
-          !p.reversesId &&
-          p.amountCents === inputToCents(amount),
-      )
-    : undefined
-
-  const registerPayment = (andNext = false) => {
-    if (registering.current) return
-    const cents = inputToCents(amount)
-    if (!payTarget || cents === null || cents <= 0) {
-      setPaymentErrors({ amount: 'Introduce un importe mayor que cero, por ejemplo 25,50.' })
-      document.getElementById('pay-amount')?.focus()
-      return
-    }
-    const invalid = paymentInputError(
-      { month, amountCents: cents, method, paidOn },
-      billing.allowedPaymentMethods,
-      today,
-    )
-    if (invalid) {
-      const field = invalid.field === 'month' ? 'amount' : invalid.field
-      setPaymentErrors({ [field]: invalid.message })
-      if (field !== 'method') document.getElementById(field === 'date' ? 'pay-date' : 'pay-amount')?.focus()
-      return
-    }
-    setPaymentErrors({})
-    const surplus = Math.max(0, payTarget.paidCents + cents - payTarget.dueCents)
-    // A second tap on a phone must not enter the same payment twice: the ledger cannot be edited, only voided.
-    registering.current = true
-    setTimeout(() => {
-      registering.current = false
-    }, 800)
-    actions.addPayment({ accountId: payTarget.account.id, month, amountCents: cents, method, paidOn })
-    if (andNext && nextCharge) startPayment(nextCharge)
-    else setPayFor(null)
-    if (!(andNext && nextCharge)) setAmount('')
-    toast(
-      surplus > 0
-        ? `Pago registrado. ${formatMoney(surplus)} quedan como saldo a favor para el mes siguiente.`
-        : `Pago de ${monthLabel(month)} registrado.`,
-    )
-  }
-
   return (
     <>
       <BentoGrid>
@@ -242,7 +173,7 @@ export function ChargesTab({
                             size="sm"
                             variant="secondary"
                             className="mt-2 md:hidden"
-                            onClick={() => startPayment(charge)}
+                            onClick={() => setPayFor(charge.account.id)}
                           >
                             Cobrar {formatMoney(charge.balanceCents)}
                           </Button>
@@ -280,7 +211,11 @@ export function ChargesTab({
                             Fijar precio
                           </Button>
                           {charge.balanceCents > 0 ? (
-                            <Button size="sm" variant="secondary" onClick={() => startPayment(charge)}>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => setPayFor(charge.account.id)}
+                            >
                               Registrar pago
                             </Button>
                           ) : null}
@@ -311,7 +246,11 @@ export function ChargesTab({
                                 Fijar precio
                               </Button>
                               {charge.balanceCents > 0 ? (
-                                <Button size="sm" variant="secondary" onClick={() => startPayment(charge)}>
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() => setPayFor(charge.account.id)}
+                                >
                                   Registrar pago
                                 </Button>
                               ) : null}
@@ -336,78 +275,17 @@ export function ChargesTab({
         />
       ) : null}
 
-      <Drawer
-        open={payTarget !== undefined && payFor !== null}
-        onClose={() => setPayFor(null)}
-        title="Registrar pago"
-        description={
-          payTarget
-            ? `${payTarget.account.name} · pendiente ${formatMoney(payTarget.balanceCents)}`
-            : undefined
-        }
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setPayFor(null)}>
-              Volver
-            </Button>
-            {nextCharge ? (
-              <Button variant="secondary" onClick={() => registerPayment(true)}>
-                Registrar y siguiente
-              </Button>
-            ) : null}
-            <Button onClick={() => registerPayment()}>Registrar pago</Button>
-          </>
-        }
-      >
-        <div className="grid gap-5">
-          <TextField
-            label="Importe (€)"
-            id="pay-amount"
-            inputMode="decimal"
-            data-autofocus
-            value={amount}
-            error={paymentErrors.amount}
-            onChange={(e) => {
-              setAmount(e.target.value)
-              setPaymentErrors(({ amount: _edited, ...rest }) => rest)
-            }}
-          />
-          <SelectField
-            label="Método"
-            error={paymentErrors.method}
-            value={method}
-            onChange={(v) => {
-              setMethod(v as PaymentMethod)
-              setPaymentErrors(({ method: _edited, ...rest }) => rest)
-            }}
-            options={billing.allowedPaymentMethods.map((value) => ({
-              value,
-              label: paymentMethodLabels[value],
-            }))}
-          />
-          <TextField
-            label="Fecha"
-            id="pay-date"
-            type="date"
-            value={paidOn}
-            error={paymentErrors.date}
-            onChange={(e) => {
-              setPaidOn(e.target.value)
-              setPaymentErrors(({ date: _edited, ...rest }) => rest)
-            }}
-          />
-          {sameDayPayment ? (
-            <Notice tone="warning">
-              Ya hay un pago de {formatMoney(sameDayPayment.amountCents)} de esta cuenta con la misma fecha.
-              Si es otro, sigue; si no, pulsa Volver para no duplicarlo.
-            </Notice>
-          ) : null}
-          <Notice>
-            Los pagos son un registro inmutable: no se pueden editar ni borrar. Si te pasas, el excedente
-            queda como saldo a favor.
-          </Notice>
-        </div>
-      </Drawer>
+      {payTarget ? (
+        <RegisterPaymentDrawer
+          key={payTarget.account.id}
+          charge={payTarget}
+          month={month}
+          today={today}
+          next={nextCharge}
+          onNext={(charge) => setPayFor(charge.account.id)}
+          onClose={() => setPayFor(null)}
+        />
+      ) : null}
     </>
   )
 }

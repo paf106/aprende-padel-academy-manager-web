@@ -1,6 +1,6 @@
 'use client'
 
-import { withoutError } from '@/lib/ui/field-errors'
+import { useFormValues } from '@/lib/ui/use-form-values'
 import { Notice } from '@/components/ds/notice'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -51,18 +51,13 @@ export function TournamentFormDrawer({
   const toast = useToast()
   const router = useRouter()
   const { activeClubs } = useAppData()
-  const [values, setValues] = useState<TournamentInput>(
+  const { values, setValues, errors, setErrors, set } = useFormValues<TournamentInput>(
     tournament
       ? inputOf(tournament)
       : { ...emptyTournamentInput, clubId: activeClubs[0]?.id ?? '', date: '', deadlineDate: '' },
   )
-  const [errors, setErrors] = useState<Record<string, string>>({})
   const [deadlineEdited, setDeadlineEdited] = useState(Boolean(tournament))
   const [busy, setBusy] = useState(false)
-  const set = <K extends keyof TournamentInput>(key: K, value: TournamentInput[K]) => {
-    setValues((current) => ({ ...current, [key]: value }))
-    setErrors((current) => withoutError(current, key))
-  }
 
   const changeDate = (date: string) =>
     setValues((current) => ({

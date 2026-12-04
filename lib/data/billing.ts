@@ -392,3 +392,12 @@ export function monthMargin(
   const teacherCostCents = settlements.reduce((sum, s) => sum + s.totalCents, 0)
   return { paidCents, teacherCostCents, marginCents: paidCents - teacherCostCents }
 }
+
+/** What the accounts owe, have paid and carry as debt: the three figures every summary of the month shows. */
+export function chargeTotals(charges: readonly Pick<Charge, 'dueCents' | 'paidCents' | 'debtCents'>[]) {
+  return {
+    due: charges.reduce((sum, c) => sum + c.dueCents, 0),
+    paid: charges.reduce((sum, c) => sum + c.paidCents, 0),
+    debt: charges.reduce((sum, c) => sum + c.debtCents, 0),
+  }
+}

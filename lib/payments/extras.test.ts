@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { aprendePadelCoursePrices, courseCatalog, priceCourseEnrollment } from '@/lib/payments/courses'
+import {
+  aprendePadelCoursePrices,
+  courseCatalog,
+  courseEnrollmentTotal,
+  priceCourseEnrollment,
+} from '@/lib/payments/courses'
 import {
   aprendePadelExtras as extras,
+  canTakePrivate,
   dropInPrice,
   privateClassIssues,
   privateClassPrice,
@@ -124,5 +130,25 @@ describe('course pricing (June intensive)', () => {
     expect(courseCatalog(segments, aprendePadelCoursePrices).rates.every((r) => r.classesPerWeek === 1)).toBe(
       true,
     )
+  })
+})
+
+describe('course enrollment total and private class age', () => {
+  const adult = { birthDate: '1990-05-12' }
+  const child = { birthDate: '2017-03-02' }
+  it('adds up what each billing account pays, family offers included', () => {
+    const students = [
+      { id: 'a', accountId: 'x', ...adult },
+      { id: 'b', accountId: 'x', ...adult },
+      { id: 'c', accountId: 'y', ...child },
+    ]
+    expect(courseEnrollmentTotal(students, aprendePadelCoursePrices, segments, '2027-05-31')).toBe(
+      12000 + 5000,
+    )
+    expect(courseEnrollmentTotal([], aprendePadelCoursePrices, segments, '2027-05-31')).toBe(0)
+  })
+  it('lets only people of the minimum age take a private class', () => {
+    expect(canTakePrivate('2010-01-01', '2026-12-01', extras)).toBe(true)
+    expect(canTakePrivate('2017-03-02', '2026-12-01', extras)).toBe(false)
   })
 })

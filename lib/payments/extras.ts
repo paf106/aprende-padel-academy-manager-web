@@ -1,3 +1,4 @@
+import { ageOn } from '@/lib/payments/pricing'
 import { allocateToMembers } from '@/lib/payments/account-billing'
 
 /** Prices outside the monthly fee: single classes and private classes. */
@@ -76,3 +77,7 @@ export function privateClassIssues(extras: ExtraRates, ages: readonly number[]) 
   }
   return issues
 }
+
+/** Whether somebody is old enough to take a private class on a date (the minimum age is set by the academy). */
+export const canTakePrivate = (birthDate: string, date: string, extras: Pick<ExtraRates, 'privateMinAge'>) =>
+  ageOn(birthDate, date) >= extras.privateMinAge

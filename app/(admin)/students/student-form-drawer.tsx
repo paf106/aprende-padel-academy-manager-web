@@ -1,7 +1,7 @@
 'use client'
 
-import { withoutError } from '@/lib/ui/field-errors'
-import { useState } from 'react'
+import { useFormValues } from '@/lib/ui/use-form-values'
+import { optionsOf } from '@/lib/core/labels'
 import { FormDrawer } from '@/components/crud/form-drawer'
 import { MultiSelectField, SelectField, TextField } from '@/components/ds/field'
 import { useToast } from '@/components/ds/toast'
@@ -11,9 +11,6 @@ import { studentCategories, studentGenders, studentLevels } from '@/lib/core/typ
 import { validate } from '@/lib/core/validation'
 import type { Student } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
-
-const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>) =>
-  values.map((value) => ({ value, label: labels[value] }))
 
 export function StudentFormDrawer({ student, onClose }: { student?: Student; onClose: () => void }) {
   const toast = useToast()
@@ -31,7 +28,7 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
     }),
   ]
   const clubOptions = activeClubs.map((club) => ({ value: club.id, label: club.name }))
-  const [values, setValues] = useState<StudentInput>(
+  const { values, errors, setErrors, set } = useFormValues<StudentInput>(
     student
       ? {
           firstName: student.firstName,
@@ -50,11 +47,6 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
         }
       : emptyStudentInput,
   )
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const set = <K extends keyof StudentInput>(key: K, value: StudentInput[K]) => {
-    setValues((current) => ({ ...current, [key]: value }))
-    setErrors((current) => withoutError(current, key))
-  }
 
   const submit = () => {
     const result = validate(studentSchema, values)
@@ -105,7 +97,7 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
           label="Género"
           value={values.gender}
           onChange={(v) => set('gender', v as StudentInput['gender'])}
-          options={toOptions(studentGenders, genderLabels)}
+          options={optionsOf(studentGenders, genderLabels)}
         />
       </div>
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
@@ -113,13 +105,13 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
           label="Categoría"
           value={values.category}
           onChange={(v) => set('category', v as StudentInput['category'])}
-          options={toOptions(studentCategories, categoryLabels)}
+          options={optionsOf(studentCategories, categoryLabels)}
         />
         <SelectField
           label="Nivel"
           value={values.level}
           onChange={(v) => set('level', v as StudentInput['level'])}
-          options={toOptions(studentLevels, levelLabels)}
+          options={optionsOf(studentLevels, levelLabels)}
         />
       </div>
       <SelectField

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sessionConflicts, sessionSchema, type SessionInput } from '@/lib/classes/session-schema'
+import { seriesClash, sessionConflicts, sessionSchema, type SessionInput } from '@/lib/classes/session-schema'
 import { validate } from '@/lib/core/validation'
 
 const valid: SessionInput = {
@@ -77,5 +77,19 @@ describe('session conflicts', () => {
   })
   it('rejects closed days', () => {
     expect(sessionConflicts({ ...base, closedDays: [slot.date] })).toHaveProperty('date')
+  })
+})
+
+describe('seriesClash', () => {
+  const existing = [{ date: '2026-12-15', start: '18:00', duration: 60, teacherId: 't1', status: 'pending' }]
+  it('finds the first date where the teacher already has a class at that time', () => {
+    const dates = ['2026-12-08', '2026-12-15', '2026-12-22']
+    expect(seriesClash(dates, { start: '18:30', duration: 60 }, 't1', existing)).toBe('2026-12-15')
+    expect(seriesClash(dates, { start: '18:30', duration: 60 }, 't2', existing)).toBeNull()
+    expect(seriesClash(dates, { start: '20:00', duration: 60 }, 't1', existing)).toBeNull()
+  })
+  it('ignores cancelled classes', () => {
+    const cancelled = [{ ...existing[0], status: 'cancelled' }]
+    expect(seriesClash(['2026-12-15'], { start: '18:00', duration: 60 }, 't1', cancelled)).toBeNull()
   })
 })

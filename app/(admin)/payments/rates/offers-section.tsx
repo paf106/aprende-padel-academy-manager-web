@@ -1,5 +1,6 @@
 'use client'
 
+import { Notice } from '@/components/ds/notice'
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
@@ -188,14 +189,14 @@ function OfferFormDrawer({
           Añadir fila
         </Button>
       </fieldset>
-      <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">
+      <Notice>
         {packSize(values)} personas · {compositionText(catalog, values) || 'sin tramos'}.{' '}
         {individual === null
           ? 'Faltan cuotas individuales para calcular el ahorro.'
           : values.priceCents < individual
             ? `Ahorro de ${formatMoney(individual - values.priceCents)} frente a pagar por separado (${formatMoney(individual)}).`
             : `No compensa: por separado costaría ${formatMoney(individual)}.`}
-      </p>
+      </Notice>
     </FormDrawer>
   )
 }

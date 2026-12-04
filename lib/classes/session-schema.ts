@@ -66,3 +66,22 @@ export function sessionConflicts(input: {
   if (input.closedDays?.includes(input.slot.date)) errors.date = 'La sede está cerrada ese día'
   return errors
 }
+
+/** The first of these dates on which the teacher already has a class at that time (a weekly series cannot be created over it). */
+export function seriesClash(
+  dates: readonly string[],
+  slot: { start: string; duration: number },
+  teacherId: string,
+  existing: readonly ExistingSession[],
+) {
+  return (
+    dates.find((date) =>
+      existing.some(
+        (session) =>
+          session.teacherId === teacherId &&
+          session.status !== 'cancelled' &&
+          slotsOverlap({ date, ...slot }, session),
+      ),
+    ) ?? null
+  )
+}

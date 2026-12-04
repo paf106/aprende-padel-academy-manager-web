@@ -1,6 +1,11 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { Notice } from '@/components/ds/notice'
+import { useFormValues } from '@/lib/ui/use-form-values'
+import { MixedCategoryNotice } from '@/components/crud/mixed-category-notice'
+import { studentOptions, studentsOfOtherCategory, teachersAtClub } from '@/lib/classes/people'
+import { optionsOf } from '@/lib/core/labels'
+import { useMemo } from 'react'
 import { FormDrawer } from '@/components/crud/form-drawer'
 import { MultiSelectField, SelectField, TextField } from '@/components/ds/field'
 import { MultiComboboxField } from '@/components/ds/multi-combobox'
@@ -11,20 +16,16 @@ import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { formatMoney } from '@/lib/core/money'
 import { studentCategories, studentLevels, type ClassDuration } from '@/lib/core/types'
 import { validate } from '@/lib/core/validation'
-import { fullName, teacherName, type Course } from '@/lib/data/types'
+import { teacherName, type Course } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
-import { priceCourseEnrollment } from '@/lib/payments/courses'
+import { courseEnrollmentTotal } from '@/lib/payments/courses'
 import { WEEKDAY_OPTIONS } from '@/lib/classes/weekdays'
-import { Notice } from '@/components/ds/notice'
 import { DURATION_OPTIONS } from '@/lib/classes/durations'
-
-const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>) =>
-  values.map((value) => ({ value, label: labels[value] }))
 
 export function CourseFormDrawer({ course, onClose }: { course?: Course; onClose: () => void }) {
   const toast = useToast()
   const { actions, activeClubs, teachers, students, sessions, closures, coursePrices, catalog } = useAppData()
-  const [values, setValues] = useState<CourseInput>(
+  const { values, setValues, errors, setErrors, clearErrors } = useFormValues<CourseInput>(
     course
       ? {
           name: course.name,
@@ -41,34 +42,28 @@ export function CourseFormDrawer({ course, onClose }: { course?: Course; onClose
         }
       : { ...emptyCourseInput, clubId: activeClubs[0]?.id ?? '' },
   )
-  const [errors, setErrors] = useState<Record<string, string>>({})
 
-  const teachersOf = (clubId: string) => teachers.filter((t) => t.active && t.clubIds.includes(clubId))
+  const teachersOf = (clubId: string) => teachersAtClub(teachers, clubId)
   const eligible = useMemo(() => students.filter((s) => s.active), [students])
-  const otherCategory = students.filter(
-    (s) => values.studentIds.includes(s.id) && s.category !== values.category,
-  )
+  const otherCategory = studentsOfOtherCategory(students, values.studentIds, values.category)
 
-  const total = useMemo(() => {
-    const enrolled = students.filter((s) => values.studentIds.includes(s.id))
-    const accounts = [...new Set(enrolled.map((s) => s.accountId))]
-    return accounts.reduce((sum, accountId) => {
-      const members = enrolled.filter((s) => s.accountId === accountId)
-      const result = priceCourseEnrollment(
-        members.map((s) => ({ id: s.id, birthDate: s.birthDate })),
+  const total = useMemo(
+    () =>
+      courseEnrollmentTotal(
+        students.filter((s) => values.studentIds.includes(s.id)),
         coursePrices,
         catalog.segments,
         values.startsOn || '2000-01-01',
-      )
-      return sum + result.prices.reduce((acc, p) => acc + p.amountCents, 0)
-    }, 0)
-  }, [students, values.studentIds, values.startsOn, coursePrices, catalog.segments])
+      ),
+    [students, values.studentIds, values.startsOn, coursePrices, catalog.segments],
+  )
 
   const patch = (changes: Partial<CourseInput>) => {
     const next = { ...values, ...changes }
     if ('clubId' in changes && !teachersOf(next.clubId).some((t) => t.id === next.teacherId))
       next.teacherId = ''
     setValues(next)
+    clearErrors(Object.keys(changes))
   }
 
   const submit = () => {
@@ -127,13 +122,13 @@ export function CourseFormDrawer({ course, onClose }: { course?: Course; onClose
           label="Categoría"
           value={values.category}
           onChange={(v) => patch({ category: v as CourseInput['category'] })}
-          options={toOptions(studentCategories, categoryLabels)}
+          options={optionsOf(studentCategories, categoryLabels)}
         />
         <SelectField
           label="Nivel"
           value={values.level}
           onChange={(v) => patch({ level: v as CourseInput['level'] })}
-          options={toOptions(studentLevels, levelLabels)}
+          options={optionsOf(studentLevels, levelLabels)}
         />
       </div>
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
@@ -182,32 +177,19 @@ export function CourseFormDrawer({ course, onClose }: { course?: Course; onClose
         max={defaultCapacity[values.category]}
         value={values.studentIds}
         error={errors.studentIds}
-        onChange={(ids) => setValues((v) => ({ ...v, studentIds: ids }))}
+        onChange={(ids) => {
+          setValues((v) => ({ ...v, studentIds: ids }))
+          clearErrors(['studentIds'])
+        }}
         placeholder="Inscribir alumno…"
-        options={eligible
-          .map((s) => ({
-            value: s.id,
-            label: fullName(s),
-            section:
-              s.category !== values.category
-                ? 'Otra categoría'
-                : s.clubId === values.clubId || s.extraClubIds.includes(values.clubId)
-                  ? 'De esta sede'
-                  : 'De otras sedes',
-          }))
-          .sort((a, b) => a.section.localeCompare(b.section))}
+        options={studentOptions(eligible, values)}
       />
-      <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">
+      <Notice>
         Importe total de la inscripción:{' '}
         <span className="font-semibold text-foreground">{formatMoney(total)}</span>. Se suma al cobro del mes
         en que empieza el curso, con las ofertas de familia que apliquen.
-      </p>
-      {otherCategory.length > 0 ? (
-        <Notice tone="warning">
-          Este curso mezcla categorías: {otherCategory.map(fullName).join(', ')}{' '}
-          {otherCategory.length === 1 ? 'es de' : 'son de'} otra categoría que el curso.
-        </Notice>
-      ) : null}
+      </Notice>
+      <MixedCategoryNotice people={otherCategory} of="course" />
     </FormDrawer>
   )
 }

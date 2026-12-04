@@ -1,11 +1,10 @@
 'use client'
 
+import { SelectField } from '@/components/ds/field'
 import { UserCheck, X } from 'lucide-react'
 import { Badge, ClassStatusBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { Drawer } from '@/components/ds/drawer'
-import { Dropdown } from '@/components/ds/dropdown'
-import { Label } from '@/components/ds/input'
 import { ActionsMenu } from '@/components/ds/actions-menu'
 import { useToast } from '@/components/ds/toast'
 import { formatDate } from '@/lib/core/format'
@@ -141,24 +140,19 @@ export function SessionDetailDrawer({
                 </div>
               ) : null}
             </dl>
-            <div>
-              <Label>Profesor que imparte</Label>
-              <Dropdown
-                aria-label="Profesor que imparte"
-                value={selected.teacherId}
-                onChange={(value) => {
-                  const previous = selected.teacherId
-                  update(selected.id, { teacherId: value })
-                  toast('Sustitución registrada: cobra quien imparte la clase.', 'success', {
-                    label: 'Deshacer',
-                    onClick: () => update(selected.id, { teacherId: previous }),
-                  })
-                }}
-                options={teachers
-                  .filter((t) => t.active)
-                  .map((t) => ({ value: t.id, label: teacherName(t) }))}
-              />
-            </div>
+            <SelectField
+              label="Profesor que imparte"
+              value={selected.teacherId}
+              onChange={(value) => {
+                const previous = selected.teacherId
+                update(selected.id, { teacherId: value })
+                toast('Sustitución registrada: cobra quien imparte la clase.', 'success', {
+                  label: 'Deshacer',
+                  onClick: () => update(selected.id, { teacherId: previous }),
+                })
+              }}
+              options={teachers.filter((t) => t.active).map((t) => ({ value: t.id, label: teacherName(t) }))}
+            />
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Asistencia ({selected.studentIds.length})</h3>

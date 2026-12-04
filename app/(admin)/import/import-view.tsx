@@ -3,8 +3,12 @@
 import { Download, FileUp } from 'lucide-react'
 import { useState } from 'react'
 import Link from 'next/link'
-import { parseStudentsCsv, studentCsvTemplate, type ImportRow } from '@/lib/classes/csv-import'
-import { emptyStudentInput } from '@/lib/classes/student-schema'
+import {
+  importedStudentInput,
+  parseStudentsCsv,
+  studentCsvTemplate,
+  type ImportRow,
+} from '@/lib/classes/csv-import'
 import { Badge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { BentoCard, BentoGrid, Card, Stat } from '@/components/ds/card'
@@ -13,7 +17,7 @@ import { EmptyState } from '@/components/ds/empty-state'
 import { PageContainer, PageToolbar } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
 import { useAppData } from '@/lib/data/provider'
-import { downloadCsv } from '@/lib/ui/download-csv'
+import { downloadCsv, downloadText } from '@/lib/ui/download-csv'
 import { plural } from '@/lib/core/format'
 
 const MAX_CSV_BYTES = 1_000_000
@@ -28,16 +32,7 @@ export function ImportView() {
   const valid = rows?.filter((r) => r.errors.length === 0) ?? []
   const invalid = rows?.filter((r) => r.errors.length > 0) ?? []
 
-  const downloadTemplate = () => {
-    const url = URL.createObjectURL(
-      new Blob(['\ufeff' + studentCsvTemplate(clubs[0]?.name)], { type: 'text/csv;charset=utf-8' }),
-    )
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'plantilla-alumnos.csv'
-    link.click()
-    URL.revokeObjectURL(url)
-  }
+  const downloadTemplate = () => downloadText('plantilla-alumnos.csv', studentCsvTemplate(clubs[0]?.name))
 
   return (
     <PageContainer>
@@ -160,25 +155,7 @@ export function ImportView() {
                   const data = row.data
                   const club = data && clubs.find((c) => c.name === data.club)
                   if (!data || !club) return []
-                  return [
-                    {
-                      needsReview: data.needsReview,
-                      input: {
-                        ...emptyStudentInput,
-                        firstName: data.firstName,
-                        lastName: data.lastName,
-                        birthDate: data.birthDate,
-                        gender: data.gender,
-                        category: data.category,
-                        level: data.level,
-                        clubId: club.id,
-                        email: data.email,
-                        phone: data.phone,
-                        guardianName: data.guardianName,
-                        guardianPhone: data.guardianPhone,
-                      },
-                    },
-                  ]
+                  return [{ needsReview: data.needsReview, input: importedStudentInput(data, club.id) }]
                 })
                 actions.importStudents(items)
                 setImported(items.length)

@@ -13,6 +13,7 @@ import {
   buildCharges,
   buildSettlements,
   groupProfitability,
+  chargeTotals,
   monthMargin,
   monthSessions,
   pendingSettlements,
@@ -42,7 +43,7 @@ export function DashboardView({ today }: { today: string }) {
     .sort((a, b) => `${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`))
     .slice(0, 5)
   const monthName = formatMonth(today.slice(0, 7))
-  const due = charges.reduce((s, c) => s + c.dueCents, 0)
+  const { due } = chargeTotals(charges)
   const {
     paidCents: paid,
     teacherCostCents: teacherCost,

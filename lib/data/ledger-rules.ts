@@ -38,3 +38,23 @@ export function voidError(
   if (!reason.trim()) return problem(400, 'Indica el motivo de la anulación.')
   return null
 }
+
+/** The payment of the same account, month, date and amount that is already in the ledger and has not been voided, if any. */
+export function samePayment(
+  payments: AppData['payments'],
+  input: { accountId: string; month: string; paidOn: string; amountCents: number | null },
+) {
+  if (input.amountCents === null) return undefined
+  return payments.find(
+    (p) =>
+      p.accountId === input.accountId &&
+      p.month === input.month &&
+      p.paidOn === input.paidOn &&
+      !p.reversesId &&
+      p.amountCents === input.amountCents,
+  )
+}
+
+/** How much of a payment goes beyond what the account owes that month: it stays as credit for the next month. */
+export const paymentSurplusCents = (charge: { paidCents: number; dueCents: number }, amountCents: number) =>
+  Math.max(0, charge.paidCents + amountCents - charge.dueCents)

@@ -1,5 +1,9 @@
 'use client'
 
+import { useFormValues } from '@/lib/ui/use-form-values'
+import { MixedCategoryNotice } from '@/components/crud/mixed-category-notice'
+import { studentOptions, studentsOfOtherCategory, teachersAtClub } from '@/lib/classes/people'
+import { optionsOf } from '@/lib/core/labels'
 import { formatDate } from '@/lib/core/format'
 import { useEffect, useMemo, useState } from 'react'
 import { FormDrawer } from '@/components/crud/form-drawer'
@@ -9,23 +13,20 @@ import { MultiComboboxField } from '@/components/ds/multi-combobox'
 import { defaultCapacity } from '@/lib/classes/capacity'
 import { expandClosedDays } from '@/lib/classes/closures'
 import { weeklyDates } from '@/lib/classes/series'
-import { sessionConflicts, sessionSchema, type SessionInput } from '@/lib/classes/session-schema'
+import { seriesClash, sessionConflicts, sessionSchema, type SessionInput } from '@/lib/classes/session-schema'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { formatMoney } from '@/lib/core/money'
 import { studentCategories, studentLevels, type ClassDuration } from '@/lib/core/types'
 import { validate } from '@/lib/core/validation'
 import { fullName, teacherName } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
-import { MAX_PRIVATE_STUDENTS, privateClassPrice } from '@/lib/payments/extras'
+import { MAX_PRIVATE_STUDENTS, canTakePrivate, privateClassPrice } from '@/lib/payments/extras'
 import { ageOn } from '@/lib/payments/pricing'
 import { Notice } from '@/components/ds/notice'
 import { DURATION_OPTIONS } from '@/lib/classes/durations'
 
 type ExistingSession = { date: string; start: string; duration: number; teacherId: string; status: string }
 type Values = Omit<SessionInput, 'duration'> & { duration: '60' | '90' }
-
-const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>) =>
-  values.map((value) => ({ value, label: labels[value] }))
 
 export function SessionFormDrawer({
   initial,
@@ -53,7 +54,7 @@ export function SessionFormDrawer({
     extras,
     seasonEnd,
   } = useAppData()
-  const [values, setValues] = useState<Values>({
+  const { values, setValues, errors, setErrors, clearErrors } = useFormValues<Values>({
     groupId: '',
     kind: 'group',
     date: initial.date,
@@ -65,7 +66,6 @@ export function SessionFormDrawer({
     level: 'starter',
     studentIds: [],
   })
-  const [errors, setErrors] = useState<Record<string, string>>({})
   const [notice, setNotice] = useState('')
   const [repeat, setRepeat] = useState(false)
   const isPrivate = values.kind === 'private'
@@ -79,20 +79,13 @@ export function SessionFormDrawer({
     })
   }, [values.date, values.start, values.duration, isPrivate, onDraftChange])
 
-  const clubTeachers = useMemo(
-    () => teachers.filter((t) => t.active && t.clubIds.includes(values.clubId)),
-    [teachers, values.clubId],
-  )
+  const clubTeachers = useMemo(() => teachersAtClub(teachers, values.clubId), [teachers, values.clubId])
   const eligible = useMemo(
     () =>
-      students.filter(
-        (s) => s.active && (!isPrivate || ageOn(s.birthDate, values.date) >= extras.privateMinAge),
-      ),
-    [students, values.date, isPrivate, extras.privateMinAge],
+      students.filter((s) => s.active && (!isPrivate || canTakePrivate(s.birthDate, values.date, extras))),
+    [students, values.date, isPrivate, extras],
   )
-  const otherCategory = students.filter(
-    (s) => values.studentIds.includes(s.id) && !isPrivate && s.category !== values.category,
-  )
+  const otherCategory = isPrivate ? [] : studentsOfOtherCategory(students, values.studentIds, values.category)
 
   const capacity = isPrivate ? MAX_PRIVATE_STUDENTS : defaultCapacity[values.category]
   const club = clubById(values.clubId)
@@ -106,7 +99,7 @@ export function SessionFormDrawer({
         })
       : null
 
-  const clubTeachersOf = (clubId: string) => teachers.filter((t) => t.active && t.clubIds.includes(clubId))
+  const clubTeachersOf = (clubId: string) => teachersAtClub(teachers, clubId)
 
   const patch = (changes: Partial<Values>) => {
     const next = { ...values, ...changes }
@@ -120,7 +113,7 @@ export function SessionFormDrawer({
       next.studentIds = next.studentIds
         .filter((id) => {
           const student = students.find((s) => s.id === id)
-          const fits = student ? ageOn(student.birthDate, next.date) >= extras.privateMinAge : false
+          const fits = student ? canTakePrivate(student.birthDate, next.date, extras) : false
           if (!fits && student) dropped.push(fullName(student))
           return fits
         })
@@ -128,6 +121,7 @@ export function SessionFormDrawer({
     }
     setNotice(dropped.length ? `Se quitaron por no encajar: ${dropped.join(', ')}.` : '')
     setValues(next)
+    clearErrors(Object.keys(changes))
   }
 
   const applyGroup = (groupId: string) => {
@@ -174,20 +168,15 @@ export function SessionFormDrawer({
     }
     if (repeat) {
       const later = weeklyDates(values.date, seasonEnd, expandClosedDays(closures, values.clubId)).slice(1)
-      for (const date of later) {
-        const clash = sessionConflicts({
-          slot: { date, start: values.start, duration: parsed.data.duration },
-          teacherId: values.teacherId,
-          category: values.category,
-          students: chosen,
-          existing,
-        })
-        if (clash.start) {
-          setErrors({
-            start: `El profesor ya tiene una clase el ${formatDate(date)} a esa hora`,
-          })
-          return
-        }
+      const clash = seriesClash(
+        later,
+        { start: values.start, duration: parsed.data.duration },
+        values.teacherId,
+        existing,
+      )
+      if (clash) {
+        setErrors({ start: `El profesor ya tiene una clase el ${formatDate(clash)} a esa hora` })
+        return
       }
     }
     onCreate(parsed.data, repeat)
@@ -269,14 +258,14 @@ export function SessionFormDrawer({
             label="Categoría"
             value={values.category}
             onChange={(v) => patch({ category: v as Values['category'] })}
-            options={toOptions(studentCategories, categoryLabels)}
+            options={optionsOf(studentCategories, categoryLabels)}
           />
         )}
         <SelectField
           label="Nivel"
           value={values.level}
           onChange={(v) => patch({ level: v as Values['level'] })}
-          options={toOptions(studentLevels, levelLabels)}
+          options={optionsOf(studentLevels, levelLabels)}
         />
       </div>
       <MultiComboboxField
@@ -284,20 +273,12 @@ export function SessionFormDrawer({
         max={capacity}
         value={values.studentIds}
         error={errors.studentIds}
-        onChange={(ids) => setValues((v) => ({ ...v, studentIds: ids }))}
+        onChange={(ids) => {
+          setValues((v) => ({ ...v, studentIds: ids }))
+          clearErrors(['studentIds'])
+        }}
         placeholder="Añadir alumno…"
-        options={eligible
-          .map((s) => ({
-            value: s.id,
-            label: fullName(s),
-            section:
-              !isPrivate && s.category !== values.category
-                ? 'Otra categoría'
-                : s.clubId === values.clubId || s.extraClubIds.includes(values.clubId)
-                  ? 'De esta sede'
-                  : 'De otras sedes',
-          }))
-          .sort((a, b) => a.section.localeCompare(b.section))}
+        options={studentOptions(eligible, values, !isPrivate)}
       />
       <label className="flex cursor-pointer items-start gap-3 text-sm">
         <input
@@ -314,19 +295,14 @@ export function SessionFormDrawer({
         </span>
       </label>
       {privatePrice ? (
-        <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">
+        <Notice>
           Cada alumno paga {privatePrice.perStudentCents.map(formatMoney).join(' y ')}:{' '}
           {formatMoney(privatePrice.instructorPerStudentCents)} de clase más la pista (
           {formatMoney(privatePrice.courtCents[0])} por alumno). Se suma al cobro del mes.
-        </p>
-      ) : null}
-      {notice ? <Notice tone="warning">{notice}</Notice> : null}
-      {otherCategory.length > 0 ? (
-        <Notice tone="warning">
-          Esta clase mezcla categorías: {otherCategory.map(fullName).join(', ')}{' '}
-          {otherCategory.length === 1 ? 'es de' : 'son de'} otra categoría que la clase.
         </Notice>
       ) : null}
+      {notice ? <Notice tone="warning">{notice}</Notice> : null}
+      <MixedCategoryNotice people={otherCategory} of="class" />
     </FormDrawer>
   )
 }

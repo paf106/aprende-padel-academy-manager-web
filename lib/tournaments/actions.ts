@@ -1,6 +1,7 @@
 'use server'
 
 import { currentAdmin } from '@/lib/auth'
+import type { ActionResult } from '@/lib/core/action-result'
 import { SESSION_EXPIRED } from '@/lib/security/identity'
 import { storeImage, type UploadResult } from '@/lib/db/store-image'
 import { getEnabledModules } from '@/lib/enabled-modules'
@@ -24,9 +25,7 @@ import {
 import type { EntryStatus } from '@/lib/tournaments/types'
 import { isUuid } from '@/lib/core/uuid'
 
-export type ActionResult<T = null> =
-  | { ok: true; data: T }
-  | { ok: false; error: string; /** Messages by form field. */ errors?: Record<string, string> }
+export type { ActionResult }
 
 /** The signed-in admin, if the organization has the module. */
 async function admin(): Promise<Who | typeof expired | typeof denied> {

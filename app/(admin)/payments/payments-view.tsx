@@ -1,28 +1,24 @@
 'use client'
 
+import { paymentStatusLabels } from '@/lib/core/labels'
+import { SettlementsTab } from './settlements-tab'
+import { ProfitabilityTab } from './profitability-tab'
 import { Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { SettlementStatusBadge, paymentLabel } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
-import { ConfirmDialog } from '@/components/crud/confirm-dialog'
-import { Card } from '@/components/ds/card'
-import { Input, Label } from '@/components/ds/input'
-import { DataTable } from '@/components/ds/data-table'
-import { FilterBar, type FilterDef } from '@/components/ds/filter-bar'
+import { FilterBar } from '@/components/ds/filter-bar'
+import { clubFilter } from '@/components/crud/filters'
 import { PageContainer, PageToolbar } from '@/components/ds/page-header'
 import { Tabs, tabPanelProps } from '@/components/ds/tabs'
-import { useToast } from '@/components/ds/toast'
-import { formatHours, formatDate, plural } from '@/lib/core/format'
-import { centsToInput, formatMoney } from '@/lib/core/money'
+import { formatHours, plural } from '@/lib/core/format'
+import { centsToInput } from '@/lib/core/money'
 import {
   buildCharges,
   buildSettlements,
   chargesOfClub,
   groupProfitability,
   pendingSettlements,
-  settlementRecord,
 } from '@/lib/data/billing'
-import { settlementError } from '@/lib/data/ledger-rules'
 import { useAppData } from '@/lib/data/provider'
 import { ChargesTab } from './charges-tab'
 import { downloadCsv } from '@/lib/ui/download-csv'
@@ -53,20 +49,8 @@ export function PaymentsView({
   initialQuery: string
   initialStatus: string
 }) {
-  const toast = useToast()
   const demo = useAppData()
   const [tab, setTab] = useState<PaymentsTab>(initialTab)
-  const [settling, setSettling] = useState<{
-    teacherId: string
-    name: string
-    amountCents: number
-    sessions: number
-    hours: number
-  } | null>(null)
-  const [paidOn, setPaidOn] = useState(today)
-  const [settleError, setSettleError] = useState('')
-  const [undoing, setUndoing] = useState<string | null>(null)
-  const undoingRecord = demo.teacherSettlements.find((r) => r.id === undoing)
   const [month, setMonth] = useState(initialMonth)
   const [clubChoice, setClubChoice] = useState(initialClub)
   const club = demo.activeClubs.some((c) => c.id === clubChoice) ? clubChoice : ''
@@ -96,16 +80,11 @@ export function PaymentsView({
     rememberInUrl('club', next)
   }
 
-  const clubFilter: FilterDef = {
-    key: 'club',
-    label: 'Sede',
-    allLabel: 'Todas las sedes',
-    options: demo.activeClubs.map((c) => ({ value: c.id, label: c.name })),
-  }
+  const clubFilterDef = clubFilter(demo.activeClubs)
   const clubBar = (
     <div className="flex flex-wrap items-center gap-2">
       <FilterBar
-        filters={[clubFilter]}
+        filters={[clubFilterDef]}
         values={{ club }}
         onChange={(_key, value) => chooseClub(value)}
         onClear={() => chooseClub('')}
@@ -127,7 +106,7 @@ export function PaymentsView({
           centsToInput(c.dueCents),
           centsToInput(c.paidCents),
           centsToInput(c.balanceCents),
-          paymentLabel[c.status],
+          paymentStatusLabels[c.status],
         ]),
       ])
     }
@@ -198,7 +177,7 @@ export function PaymentsView({
             month={month}
             today={today}
             charges={charges}
-            clubFilter={clubFilter}
+            clubFilter={clubFilterDef}
             club={club}
             onClubChange={chooseClub}
             initialQuery={initialQuery}
@@ -207,190 +186,15 @@ export function PaymentsView({
         ) : null}
 
         {tab === 'teachers' ? (
-          <>
-            {clubBar}
-            <Card>
-              <DataTable
-                rows={settlements}
-                rowKey={(s) => s.teacherId}
-                columns={[
-                  {
-                    key: 'name',
-                    header: 'Profesor',
-                    cell: (s) => <span className="font-medium">{s.name}</span>,
-                  },
-                  { key: 'sessions', header: 'Clases terminadas', align: 'right', cell: (s) => s.sessions },
-                  { key: 'hours', header: 'Horas', align: 'right', cell: (s) => formatHours(s.hours) },
-                  {
-                    key: 'total',
-                    header: 'Total',
-                    align: 'right',
-                    cell: (s) => <span className="font-semibold">{formatMoney(s.totalCents)}</span>,
-                  },
-                  {
-                    key: 'status',
-                    header: 'Estado',
-                    cell: (s) => {
-                      const record = settlementRecord(demo, s.teacherId, month)
-                      return (
-                        <div className="grid justify-items-start gap-0.5">
-                          <SettlementStatusBadge paid={Boolean(record)} empty={s.totalCents === 0} />
-                          {record ? (
-                            <span className="text-xs text-muted-foreground">
-                              Pagada el {formatDate(record.paidOn)} · {formatMoney(record.amountCents)}
-                              {record.createdByEmail ? ` · ${record.createdByEmail}` : ''}
-                            </span>
-                          ) : null}
-                          {record && record.amountCents !== s.totalCents ? (
-                            <span className="text-xs text-warning">
-                              Se pagaron {formatMoney(record.amountCents)}; ahora son{' '}
-                              {formatMoney(s.totalCents)}
-                            </span>
-                          ) : null}
-                        </div>
-                      )
-                    },
-                  },
-                  {
-                    key: 'actions',
-                    header: '',
-                    align: 'right',
-                    cell: (s) => {
-                      const record = settlementRecord(demo, s.teacherId, month)
-                      return record ? (
-                        <Button size="sm" variant="ghost" onClick={() => setUndoing(record.id)}>
-                          Deshacer
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          disabled={s.totalCents <= 0}
-                          onClick={() => {
-                            setPaidOn(today)
-                            setSettling({
-                              teacherId: s.teacherId,
-                              name: s.name,
-                              amountCents: s.totalCents,
-                              sessions: s.sessions,
-                              hours: s.hours,
-                            })
-                          }}
-                        >
-                          Marcar pagada
-                        </Button>
-                      )
-                    },
-                  },
-                ]}
-              />
-            </Card>
-          </>
+          <SettlementsTab month={month} today={today} settlements={settlements} clubBar={clubBar} />
         ) : null}
 
         {tab === 'rates' ? <RatesTab month={month} /> : null}
 
         {tab === 'profitability' ? (
-          <>
-            {clubBar}
-            <Card>
-              <DataTable
-                rows={profitability}
-                rowKey={(p) => p.group.id}
-                columns={[
-                  {
-                    key: 'group',
-                    header: 'Grupo',
-                    cell: (p) => <span className="font-medium">{p.group.name}</span>,
-                  },
-                  { key: 'club', header: 'Sede', cell: (p) => demo.clubLabel(p.group.clubId) },
-                  {
-                    key: 'income',
-                    header: 'Cobrado',
-                    align: 'right',
-                    cell: (p) => formatMoney(p.incomeCents),
-                  },
-                  { key: 'cost', header: 'Profesor', align: 'right', cell: (p) => formatMoney(p.costCents) },
-                  {
-                    key: 'margin',
-                    header: 'Margen',
-                    align: 'right',
-                    cell: (p) => (
-                      <span className={p.marginCents < 0 ? 'font-semibold text-danger' : 'font-semibold'}>
-                        {formatMoney(p.marginCents)}
-                      </span>
-                    ),
-                  },
-                ]}
-              />
-              <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-                Margen aproximado de los grupos: cobrado menos pago al profesor. El alquiler de pista no se
-                incluye. El margen del Resumen también cuenta cursos y clases particulares, por eso no
-                coincide con la suma de esta tabla.
-              </p>
-            </Card>
-          </>
+          <ProfitabilityTab profitability={profitability} clubBar={clubBar} />
         ) : null}
       </div>
-      <ConfirmDialog
-        open={settling !== null}
-        title="Marcar liquidación como pagada"
-        description={
-          settling
-            ? `${settling.name} · ${monthLabel(month)} · ${formatMoney(settling.amountCents)} (${settling.sessions} clases, ${formatHours(settling.hours)} h).`
-            : ''
-        }
-        confirmLabel="Marcar pagada"
-        tone="primary"
-        error={settleError}
-        onClose={() => {
-          setSettling(null)
-          setSettleError('')
-        }}
-        onConfirm={() => {
-          if (!settling) return
-          const refused = settlementError(demo, { ...settling, month, paidOn }, today)
-          if (refused) return setSettleError(refused.message)
-          setSettleError('')
-          demo.actions.markSettlementPaid(settling.teacherId, month, paidOn, {
-            amountCents: settling.amountCents,
-            sessions: settling.sessions,
-            hours: settling.hours,
-          })
-          toast(`Liquidación de ${settling.name} marcada como pagada.`)
-          setSettling(null)
-        }}
-      >
-        <div className="mt-4">
-          <Label htmlFor="settlement-date">Fecha de pago</Label>
-          <Input
-            id="settlement-date"
-            type="date"
-            value={paidOn}
-            onChange={(e) => {
-              setPaidOn(e.target.value)
-              setSettleError('')
-            }}
-          />
-        </div>
-      </ConfirmDialog>
-      <ConfirmDialog
-        open={undoing !== null}
-        title="Deshacer la liquidación"
-        description={
-          undoingRecord
-            ? `La liquidación de ${demo.teacherLabel(undoingRecord.teacherId)} (${formatMoney(undoingRecord.amountCents)}) volverá a estar pendiente de pago.`
-            : ''
-        }
-        confirmLabel="Deshacer"
-        onClose={() => setUndoing(null)}
-        onConfirm={() => {
-          if (!undoing) return
-          demo.actions.undoSettlement(undoing)
-          toast('Liquidación pendiente otra vez.')
-          setUndoing(null)
-        }}
-      />
     </PageContainer>
   )
 }

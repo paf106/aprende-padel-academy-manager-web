@@ -1,19 +1,20 @@
 'use client'
 
+import { TournamentFacts } from './tournament-facts'
+import { Notice } from '@/components/ds/notice'
+import { TextField } from '@/components/ds/field'
+import { useServerAction } from '@/lib/ui/server-action'
 import { EntryList } from '@/app/(admin)/tournaments/[id]/entry-list'
 import { ArrowLeft, Plus, TriangleAlert } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { ActionsMenu, type MenuAction } from '@/components/ds/actions-menu'
 import { Badge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { Card } from '@/components/ds/card'
-import { Input, Label } from '@/components/ds/input'
 import { EntityHeader, PageContainer } from '@/components/ds/page-header'
-import { useToast } from '@/components/ds/toast'
-import { formatMoney } from '@/lib/core/money'
 import { useAppData } from '@/lib/data/provider'
 import {
   pairEntriesAction,
@@ -24,15 +25,22 @@ import {
   deleteTournamentAction,
   type ActionResult,
 } from '@/lib/tournaments/actions'
-import { bySignupOrder, counts, isPast, isSeeking, registrationOpen } from '@/lib/tournaments/rules'
+import {
+  bySignupOrder,
+  counts,
+  isPast,
+  isSeeking,
+  missingText,
+  pairCandidates,
+  registrationOpen,
+  tournamentState,
+} from '@/lib/tournaments/rules'
 import {
   formatLabels,
   kindLabels,
   type EntryRecord,
   type TournamentWithEntries,
 } from '@/lib/tournaments/types'
-import { formatDate } from '@/lib/core/format'
-import { dateRange, tournamentState } from '../tournaments-view'
 import dynamic from 'next/dynamic'
 
 // Opened on a click: its code is downloaded then, not with every visit to the page.
@@ -50,7 +58,6 @@ const namesOf = (entry: EntryRecord) => entry.players.map((p) => p.name).join(' 
 
 export function TournamentDetail({ tournament, now }: { tournament: TournamentWithEntries; now: Clock }) {
   const router = useRouter()
-  const toast = useToast()
   const { clubLabel } = useAppData()
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -70,29 +77,13 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
   const pairs = tournament.format === 'pairs'
   const seeking = (e: EntryRecord) => isSeeking(tournament, e)
 
-  const running = useRef(false)
-
-  /** Runs a change, tells the result and reloads the page data. One at a time: a second tap waits for the first. */
-  async function run<T>(
+  const { run: execute } = useServerAction()
+  /** Runs a change, tells the result and reloads the page data. */
+  const run = <T,>(
     action: () => Promise<ActionResult<T>>,
     message: (data: T) => string,
     after?: () => void,
-  ) {
-    if (running.current) return
-    running.current = true
-    try {
-      const result = await action()
-      if (!result.ok) return toast(result.error, 'error')
-      toast(message(result.data))
-      router.refresh()
-      after?.()
-    } catch (error) {
-      console.error('tournament action failed', error)
-      toast('No se pudo completar la acción. Inténtalo de nuevo.', 'error')
-    } finally {
-      running.current = false
-    }
-  }
+  ) => execute(action, { message, onSuccess: () => after?.() })
 
   const promoted = (n: number) =>
     n > 0 ? ` ${n === 1 ? 'Sube 1 de la lista de espera.' : `Suben ${n} de la lista de espera.`}` : ''
@@ -100,9 +91,7 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
   const entryActions = (entry: EntryRecord): MenuAction[] => [
     {
       label: 'Emparejar con…',
-      hidden:
-        !seeking(entry) ||
-        !tournament.entries.some((o) => o.id !== entry.id && o.status === entry.status && seeking(o)),
+      hidden: !seeking(entry) || pairCandidates(tournament, entry).length === 0,
       onSelect: () => {
         setPartner('')
         setPairing(entry)
@@ -134,9 +123,7 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
     },
   ]
 
-  const pairOptions = pairing
-    ? tournament.entries.filter((o) => o.id !== pairing.id && o.status === pairing.status && seeking(o))
-    : []
+  const pairOptions = pairing ? pairCandidates(tournament, pairing) : []
 
   return (
     <PageContainer>
@@ -199,28 +186,14 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
       />
 
       {tournament.status === 'cancelled' ? (
-        <div
-          role="status"
-          className="flex items-start gap-3 rounded-card bg-danger-soft px-4 py-3 text-sm text-danger"
-        >
-          <TriangleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
-          <span>
-            <strong>Torneo cancelado.</strong> {tournament.cancelReason ?? 'Sin motivo indicado.'} Se conserva
-            la lista de participantes; puedes reabrirlo.
-          </span>
-        </div>
+        <Notice tone="error" icon={TriangleAlert}>
+          <strong>Torneo cancelado.</strong> {tournament.cancelReason ?? 'Sin motivo indicado.'} Se conserva
+          la lista de participantes; puedes reabrirlo.
+        </Notice>
       ) : live && c.missingForMinimum > 0 ? (
-        <div
-          role="status"
-          className="flex items-start gap-3 rounded-card bg-warning-soft px-4 py-3 text-sm text-warning"
-        >
-          <TriangleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
-          <span>
-            {registrationOpen(tournament, now)
-              ? `Faltan ${c.missingForMinimum} ${c.missingForMinimum === 1 ? 'persona' : 'personas'} para llegar al mínimo (${tournament.minParticipants}).`
-              : `La inscripción ha terminado y faltan ${c.missingForMinimum} ${c.missingForMinimum === 1 ? 'persona' : 'personas'} para el mínimo (${tournament.minParticipants}). Decide si lo cancelas o completas la lista.`}
-          </span>
-        </div>
+        <Notice tone="warning" icon={TriangleAlert}>
+          {missingText(tournament, c.missingForMinimum, registrationOpen(tournament, now))}
+        </Notice>
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -257,36 +230,12 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
               />
             </Card>
           ) : null}
-          <Card className="p-5">
-            <dl className="grid gap-3 text-sm">
-              {(
-                [
-                  ['Cuándo', `${dateRange(tournament)} · ${tournament.startTime}`],
-                  ['Sede', clubLabel(tournament.clubId)],
-                  [
-                    'Plazas',
-                    `${c.confirmed} de ${tournament.maxParticipants}${c.spotsLeft > 0 ? ` · quedan ${c.spotsLeft}` : ' · completo'}`,
-                  ],
-                  ['Mínimo', `${tournament.minParticipants} personas`],
-                  [
-                    'Inscripción hasta',
-                    `${formatDate(tournament.deadlineDate)} a las ${tournament.deadlineTime}`,
-                  ],
-                  [
-                    'Precio',
-                    tournament.priceCents > 0
-                      ? `${formatMoney(tournament.priceCents)} (se paga en la sede)`
-                      : 'Gratis',
-                  ],
-                ] as const
-              ).map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="min-w-0 text-right font-medium [overflow-wrap:anywhere]">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Card>
+          <TournamentFacts
+            tournament={tournament}
+            clubName={clubLabel(tournament.clubId)}
+            confirmed={c.confirmed}
+            spotsLeft={c.spotsLeft}
+          />
           {tournament.rules ? (
             <Card className="p-5">
               <h2 className="mb-2 text-sm font-semibold">Reglas</h2>
@@ -366,16 +315,15 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
           )
         }}
       >
-        <div className="mt-4 grid gap-1.5">
-          <Label htmlFor="cancel-reason">Motivo (opcional)</Label>
-          <Input
-            id="cancel-reason"
-            value={reason}
-            maxLength={200}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="Lluvia, no se llega al mínimo…"
-          />
-        </div>
+        <TextField
+          label="Motivo (opcional)"
+          className="mt-4 grid gap-1.5"
+          id="cancel-reason"
+          value={reason}
+          maxLength={200}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder="Lluvia, no se llega al mínimo…"
+        />
       </ConfirmDialog>
       <ConfirmDialog
         open={deleting}

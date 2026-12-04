@@ -1,7 +1,6 @@
 'use client'
 
-import { withoutError } from '@/lib/ui/field-errors'
-import { useState } from 'react'
+import { useFormValues } from '@/lib/ui/use-form-values'
 import { FormDrawer } from '@/components/crud/form-drawer'
 import { MultiSelectField, TextField } from '@/components/ds/field'
 import { useToast } from '@/components/ds/toast'
@@ -14,7 +13,7 @@ export function TeacherFormDrawer({ teacher, onClose }: { teacher?: Teacher; onC
   const toast = useToast()
   const { actions, activeClubs } = useAppData()
   const clubOptions = activeClubs.map((club) => ({ value: club.id, label: club.name }))
-  const [values, setValues] = useState<TeacherInput>(
+  const { values, errors, setErrors, set } = useFormValues<TeacherInput>(
     teacher
       ? {
           firstName: teacher.firstName,
@@ -25,11 +24,6 @@ export function TeacherFormDrawer({ teacher, onClose }: { teacher?: Teacher; onC
         }
       : emptyTeacherInput,
   )
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const set = <K extends keyof TeacherInput>(key: K, value: TeacherInput[K]) => {
-    setValues((current) => ({ ...current, [key]: value }))
-    setErrors((current) => withoutError(current, key))
-  }
 
   const submit = () => {
     const result = validate(teacherSchema, values)

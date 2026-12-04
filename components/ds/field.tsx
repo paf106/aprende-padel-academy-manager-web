@@ -87,6 +87,7 @@ export function TextField({
 export function SelectField({
   label,
   error,
+  hint,
   options,
   value,
   onChange,
@@ -95,6 +96,7 @@ export function SelectField({
 }: {
   label: string
   error?: string
+  hint?: string
   options: readonly Option[]
   value: string
   onChange: (value: string) => void
@@ -102,7 +104,7 @@ export function SelectField({
   className?: string
 }) {
   return (
-    <Field label={label} error={error} className={className}>
+    <Field label={label} error={error} hint={hint} className={className}>
       <Dropdown
         aria-label={label}
         options={options}

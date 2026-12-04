@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { pairCandidates, tournamentState } from '@/lib/tournaments/rules'
 import { adminEntries, publicEntries, tournamentView } from '@/lib/tournaments/views'
 import type { EntryRecord, PlayerRecord, TournamentWithEntries } from '@/lib/tournaments/types'
 
@@ -77,5 +78,29 @@ describe('tournament views and privacy', () => {
     expect(view.mine).toHaveLength(1)
     expect(view.mine[0]).toMatchObject({ playerId: 'p2', partner: 'Ana', seeking: false })
     expect(tournamentView(event, undefined, { date: '2026-12-02', time: '10:00' }).mine).toEqual([])
+  })
+})
+
+describe('tournament life and pairing', () => {
+  const later = { date: '2026-12-02', time: '10:00' }
+  it('says where a tournament is in its life', () => {
+    expect(tournamentState(event, later).label).toBe('Inscripción abierta')
+    expect(tournamentState(event, { date: '2026-12-16', time: '10:00' }).label).toBe('Inscripción cerrada')
+    expect(tournamentState(event, { date: '2026-12-21', time: '10:00' }).label).toBe('Finalizado')
+    expect(tournamentState({ ...event, status: 'cancelled' }, later).label).toBe('Cancelado')
+  })
+  it('offers as partners only the entries of the same list that are also looking', () => {
+    const seeking = (id: string, status: 'confirmed' | 'waitlist') =>
+      entry(id, status, '2026-12-01T10:00:00Z', [player(`p-${id}`, null, `Guest ${id}`)])
+    const full = {
+      ...event,
+      entries: [
+        seeking('a', 'confirmed'),
+        seeking('b', 'confirmed'),
+        seeking('c', 'waitlist'),
+        event.entries[0],
+      ],
+    } as TournamentWithEntries
+    expect(pairCandidates(full, full.entries[0]).map((e) => e.id)).toEqual(['b'])
   })
 })

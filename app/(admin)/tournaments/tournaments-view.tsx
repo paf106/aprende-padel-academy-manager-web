@@ -1,5 +1,6 @@
 'use client'
 
+import { clubFilter } from '@/components/crud/filters'
 import { Plus, Trophy } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -11,9 +12,8 @@ import { DataTable } from '@/components/ds/data-table'
 import { EmptyState } from '@/components/ds/empty-state'
 import { FilterBar, type FilterDef } from '@/components/ds/filter-bar'
 import { PageContainer, PageToolbar } from '@/components/ds/page-header'
-import { formatDate } from '@/lib/core/format'
 import { useAppData } from '@/lib/data/provider'
-import { counts, isPast, registrationOpen } from '@/lib/tournaments/rules'
+import { counts, dateRange, isPast, tournamentState } from '@/lib/tournaments/rules'
 import {
   formatLabels,
   kindLabels,
@@ -28,17 +28,6 @@ const TournamentFormDrawer = dynamic(() =>
 )
 
 type Clock = { date: string; time: string }
-
-/** One word for where a tournament is in its life, shared by the list and the detail. */
-export function tournamentState(event: TournamentWithEntries, now: Clock) {
-  if (event.status === 'cancelled') return { label: 'Cancelado', tone: 'danger' as const }
-  if (isPast(event, now.date)) return { label: 'Finalizado', tone: 'neutral' as const }
-  if (!registrationOpen(event, now)) return { label: 'Inscripción cerrada', tone: 'info' as const }
-  return { label: 'Inscripción abierta', tone: 'brand' as const }
-}
-
-export const dateRange = (event: Pick<TournamentWithEntries, 'date' | 'endDate'>) =>
-  event.endDate ? `${formatDate(event.date)} – ${formatDate(event.endDate)}` : formatDate(event.date)
 
 const defaultFilters = { when: 'upcoming' }
 
@@ -65,12 +54,7 @@ export function TournamentsView({ tournaments, now }: { tournaments: TournamentW
       allLabel: 'Todos los tipos',
       options: tournamentKinds.map((k) => ({ value: k, label: kindLabels[k] })),
     },
-    {
-      key: 'club',
-      label: 'Sede',
-      allLabel: 'Todas las sedes',
-      options: activeClubs.map((c) => ({ value: c.id, label: c.name })),
-    },
+    clubFilter(activeClubs),
   ]
 
   const rows = useMemo(

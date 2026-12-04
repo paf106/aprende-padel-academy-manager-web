@@ -1,10 +1,10 @@
 'use client'
 
+import { SelectField } from '@/components/ds/field'
+import { cancellationExplanation } from '@/lib/payments/cancellation-policy'
 import { useState } from 'react'
 import { Button } from '@/components/ds/button'
 import { Drawer } from '@/components/ds/drawer'
-import { Dropdown } from '@/components/ds/dropdown'
-import { Label } from '@/components/ds/input'
 import { cancellationReasonLabels } from '@/lib/core/labels'
 import { cancellationReasons, type CancellationReason } from '@/lib/core/types'
 import { useAppData } from '@/lib/data/provider'
@@ -23,9 +23,7 @@ export function CancelSessionDrawer({
   const { billing, studentLabel } = useAppData()
   const [reason, setReason] = useState<CancellationReason>('rain')
   const [attendee, setAttendee] = useState('')
-  const gives = billing.creditReasons.includes(reason)
   const single = reason === 'single_attendee'
-  const noShow = reason === 'no_show'
 
   return (
     <Drawer
@@ -49,37 +47,23 @@ export function CancelSessionDrawer({
       }
     >
       <div className="grid gap-5">
-        <div>
-          <Label>Motivo</Label>
-          <Dropdown
-            aria-label="Motivo de la cancelación"
-            value={reason}
-            onChange={(v) => setReason(v as CancellationReason)}
-            options={cancellationReasons.map((r) => ({ value: r, label: cancellationReasonLabels[r] }))}
-          />
-        </div>
+        <SelectField
+          label="Motivo"
+          value={reason}
+          onChange={(v) => setReason(v as CancellationReason)}
+          options={cancellationReasons.map((r) => ({ value: r, label: cancellationReasonLabels[r] }))}
+        />
         {single ? (
-          <div>
-            <Label>Alumno que quería asistir</Label>
-            <Dropdown
-              aria-label="Alumno que quería asistir"
-              placeholder="Elige al alumno"
-              value={attendee}
-              onChange={setAttendee}
-              options={studentIds.map((id) => ({ value: id, label: studentLabel(id) }))}
-            />
-            <p className="mt-1 text-xs text-muted-foreground">Solo a este alumno se le descuenta la clase.</p>
-          </div>
+          <SelectField
+            label="Alumno que quería asistir"
+            hint="Solo a este alumno se le descuenta la clase."
+            placeholder="Elige al alumno"
+            value={attendee}
+            onChange={setAttendee}
+            options={studentIds.map((id) => ({ value: id, label: studentLabel(id) }))}
+          />
         ) : null}
-        <Notice>
-          {noShow
-            ? 'Los alumnos pierden la clase: se les cobra igualmente. El profesor sí cobra la clase.'
-            : `${
-                gives
-                  ? 'Este motivo da descuento: la clase se resta de la mensualidad de los alumnos afectados.'
-                  : 'Este motivo no da descuento: la clase se cobra igualmente.'
-              } La clase cancelada no se paga al profesor.`}
-        </Notice>
+        <Notice>{cancellationExplanation(reason, billing.creditReasons)}</Notice>
       </div>
     </Drawer>
   )

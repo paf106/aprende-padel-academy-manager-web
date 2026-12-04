@@ -1,5 +1,9 @@
 'use client'
 
+import { useFormValues } from '@/lib/ui/use-form-values'
+import { MixedCategoryNotice } from '@/components/crud/mixed-category-notice'
+import { studentOptions, studentsOfOtherCategory, teachersAtClub } from '@/lib/classes/people'
+import { optionsOf } from '@/lib/core/labels'
 import { useMemo, useState } from 'react'
 import { FormDrawer } from '@/components/crud/form-drawer'
 import { SelectField, TextField } from '@/components/ds/field'
@@ -11,19 +15,15 @@ import { todayInOrg } from '@/lib/core/dates'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
 import { studentCategories, studentLevels, type ClassDuration } from '@/lib/core/types'
 import { validate } from '@/lib/core/validation'
-import { fullName, teacherName, type Group } from '@/lib/data/types'
+import { teacherName, type Group } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
-import { Notice } from '@/components/ds/notice'
 import { WEEKDAY_OPTIONS } from '@/lib/classes/weekdays'
 import { DURATION_OPTIONS } from '@/lib/classes/durations'
-
-const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>) =>
-  values.map((value) => ({ value, label: labels[value] }))
 
 export function GroupFormDrawer({ group, onClose }: { group?: Group; onClose: () => void }) {
   const toast = useToast()
   const { actions, activeClubs, teachers, students, groups } = useAppData()
-  const [values, setValues] = useState<GroupInput>(
+  const { values, setValues, errors, setErrors, clearErrors } = useFormValues<GroupInput>(
     group
       ? {
           name: group.name,
@@ -46,19 +46,17 @@ export function GroupFormDrawer({ group, onClose }: { group?: Group; onClose: ()
   )
   const [regenerate, setRegenerate] = useState('future')
   const [applyFrom, setApplyFrom] = useState(() => todayInOrg())
-  const [errors, setErrors] = useState<Record<string, string>>({})
 
-  const teachersOf = (clubId: string) => teachers.filter((t) => t.active && t.clubIds.includes(clubId))
+  const teachersOf = (clubId: string) => teachersAtClub(teachers, clubId)
   const eligible = useMemo(() => students.filter((s) => s.active), [students])
-  const otherCategory = students.filter(
-    (s) => values.studentIds.includes(s.id) && s.category !== values.category,
-  )
+  const otherCategory = studentsOfOtherCategory(students, values.studentIds, values.category)
 
   const patch = (changes: Partial<GroupInput>) => {
     const next = { ...values, ...changes }
     if ('clubId' in changes && !teachersOf(next.clubId).some((t) => t.id === next.teacherId))
       next.teacherId = ''
     setValues(next)
+    clearErrors(Object.keys(changes))
   }
 
   const submit = () => {
@@ -116,13 +114,13 @@ export function GroupFormDrawer({ group, onClose }: { group?: Group; onClose: ()
           label="Categoría"
           value={values.category}
           onChange={(v) => patch({ category: v as GroupInput['category'] })}
-          options={toOptions(studentCategories, categoryLabels)}
+          options={optionsOf(studentCategories, categoryLabels)}
         />
         <SelectField
           label="Nivel"
           value={values.level}
           onChange={(v) => patch({ level: v as GroupInput['level'] })}
-          options={toOptions(studentLevels, levelLabels)}
+          options={optionsOf(studentLevels, levelLabels)}
         />
       </div>
       <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
@@ -170,27 +168,14 @@ export function GroupFormDrawer({ group, onClose }: { group?: Group; onClose: ()
         max={defaultCapacity[values.category]}
         value={values.studentIds}
         error={errors.studentIds}
-        onChange={(ids) => setValues((v) => ({ ...v, studentIds: ids }))}
+        onChange={(ids) => {
+          setValues((v) => ({ ...v, studentIds: ids }))
+          clearErrors(['studentIds'])
+        }}
         placeholder="Añadir alumno…"
-        options={eligible
-          .map((s) => ({
-            value: s.id,
-            label: fullName(s),
-            section:
-              s.category !== values.category
-                ? 'Otra categoría'
-                : s.clubId === values.clubId || s.extraClubIds.includes(values.clubId)
-                  ? 'De esta sede'
-                  : 'De otras sedes',
-          }))
-          .sort((a, b) => a.section.localeCompare(b.section))}
+        options={studentOptions(eligible, values)}
       />
-      {otherCategory.length > 0 ? (
-        <Notice tone="warning">
-          Este grupo mezcla categorías: {otherCategory.map(fullName).join(', ')}{' '}
-          {otherCategory.length === 1 ? 'es de' : 'son de'} otra categoría que el grupo.
-        </Notice>
-      ) : null}
+      <MixedCategoryNotice people={otherCategory} of="group" />
       {group ? (
         <SelectField
           label="Aplicar los cambios al calendario"

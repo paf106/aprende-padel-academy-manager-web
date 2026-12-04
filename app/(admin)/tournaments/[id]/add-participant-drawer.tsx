@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useServerAction } from '@/lib/ui/server-action'
 import { useState } from 'react'
 import { Drawer } from '@/components/ds/drawer'
 import { Button } from '@/components/ds/button'
@@ -8,7 +8,6 @@ import { Dropdown } from '@/components/ds/dropdown'
 import { Field, TextField } from '@/components/ds/field'
 import { FormMessage } from '@/components/ds/form-message'
 import { Tabs } from '@/components/ds/tabs'
-import { useToast } from '@/components/ds/toast'
 import { fullName } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import { addEntryAction } from '@/lib/tournaments/actions'
@@ -30,12 +29,10 @@ export function AddParticipantDrawer({
   tournament: TournamentWithEntries
   onClose: () => void
 }) {
-  const toast = useToast()
-  const router = useRouter()
   const { students } = useAppData()
   const [players, setPlayers] = useState<Picked[]>([blank()])
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const { pending: busy, run } = useServerAction()
   const pairs = tournament.format === 'pairs'
 
   const enrolled = new Set(tournament.entries.flatMap((e) => e.players.flatMap((p) => p.studentId ?? [])))
@@ -53,32 +50,26 @@ export function AddParticipantDrawer({
   const ready = players.every((p) => (p.mode === 'student' ? Boolean(p.studentId) : p.name.trim().length > 0))
 
   async function submit() {
-    setBusy(true)
     setError('')
-    let result
-    try {
-      result = await addEntryAction(
-        tournament.id,
-        players.map((p) =>
-          p.mode === 'student'
-            ? { studentId: p.studentId }
-            : { guestName: p.name.trim(), guestPhone: p.phone.trim() || undefined },
+    await run(
+      () =>
+        addEntryAction(
+          tournament.id,
+          players.map((p) =>
+            p.mode === 'student'
+              ? { studentId: p.studentId }
+              : { guestName: p.name.trim(), guestPhone: p.phone.trim() || undefined },
+          ),
         ),
-      )
-    } catch (error) {
-      console.error('add participant failed', error)
-      return setError('No se pudo añadir al participante. Inténtalo de nuevo.')
-    } finally {
-      setBusy(false)
-    }
-    if (!result.ok) return setError(result.error)
-    toast(
-      result.data.status === 'waitlist'
-        ? 'Apuntado en la lista de espera: no quedan plazas.'
-        : 'Participante añadido.',
+      {
+        message: (data) =>
+          data.status === 'waitlist'
+            ? 'Apuntado en la lista de espera: no quedan plazas.'
+            : 'Participante añadido.',
+        onSuccess: onClose,
+        onError: setError,
+      },
     )
-    router.refresh()
-    onClose()
   }
 
   return (

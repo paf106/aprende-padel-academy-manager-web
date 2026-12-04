@@ -1,6 +1,7 @@
 import { addDays } from '@/lib/core/calendar-nav'
 import { localTodayInTimeZone, ORG_TIME_ZONE } from '@/lib/core/dates'
-import type { EntryRecord, TournamentEvent } from '@/lib/tournaments/types'
+import { formatDate } from '@/lib/core/format'
+import type { EntryRecord, TournamentEvent, TournamentWithEntries } from '@/lib/tournaments/types'
 
 /** The day before at 20:00: people can sign off until the evening before. */
 export function defaultDeadline(date: string) {
@@ -64,4 +65,33 @@ export function waitlistPosition(entries: readonly EntryRecord[], entryId: strin
   const waiting = entries.filter((e) => e.status === 'waitlist').sort(bySignupOrder)
   const index = waiting.findIndex((e) => e.id === entryId)
   return index === -1 ? null : index + 1
+}
+
+/** One word for where a tournament is in its life, shared by the list and the detail. */
+export function tournamentState(event: TournamentWithEntries, now: Clock) {
+  if (event.status === 'cancelled') return { label: 'Cancelado', tone: 'danger' as const }
+  if (isPast(event, now.date)) return { label: 'Finalizado', tone: 'neutral' as const }
+  if (!registrationOpen(event, now)) return { label: 'Inscripción cerrada', tone: 'info' as const }
+  return { label: 'Inscripción abierta', tone: 'brand' as const }
+}
+
+export const dateRange = (event: Pick<TournamentEvent, 'date' | 'endDate'>) =>
+  event.endDate ? `${formatDate(event.date)} – ${formatDate(event.endDate)}` : formatDate(event.date)
+
+/** The sign-ups an entry that is looking for a partner can be paired with: the same list (confirmed or waiting), also looking. */
+export const pairCandidates = (event: TournamentWithEntries, entry: EntryRecord) =>
+  event.entries.filter(
+    (other) => other.id !== entry.id && other.status === entry.status && isSeeking(event, other),
+  )
+
+/** What the admin is told when the tournament has fewer people than its minimum. */
+export function missingText(
+  event: Pick<TournamentEvent, 'minParticipants'>,
+  missing: number,
+  registrationIsOpen: boolean,
+) {
+  const people = `${missing} ${missing === 1 ? 'persona' : 'personas'}`
+  return registrationIsOpen
+    ? `Faltan ${people} para llegar al mínimo (${event.minParticipants}).`
+    : `La inscripción ha terminado y faltan ${people} para el mínimo (${event.minParticipants}). Decide si lo cancelas o completas la lista.`
 }

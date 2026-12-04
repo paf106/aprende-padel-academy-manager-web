@@ -182,3 +182,21 @@ export function studentCsvTemplate(clubName = 'Pioz') {
     `Hugo;Pérez Ruiz;2015-03-02;M;niño;iniciacion;${clubName};;;María Ruiz;600333444`,
   ].join('\n')
 }
+
+/** The form data of a student read from the file, once the venue it names is known. */
+export function importedStudentInput(data: ImportedStudent, clubId: string): StudentInput {
+  return {
+    ...emptyStudentInput,
+    firstName: data.firstName,
+    lastName: data.lastName,
+    birthDate: data.birthDate,
+    gender: data.gender,
+    category: data.category,
+    level: data.level,
+    clubId,
+    email: data.email,
+    phone: data.phone,
+    guardianName: data.guardianName,
+    guardianPhone: data.guardianPhone,
+  }
+}

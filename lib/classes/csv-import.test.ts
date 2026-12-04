@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  importedStudentInput,
   parseStudentsCsv,
   PENDING_GUARDIAN,
   splitCsvLine,
@@ -110,5 +111,33 @@ Ana;García;12/05/1990;F;adulto;medio;Pioz;;;;`
     const [row] = parseStudentsCsv(accented, clubs)
     expect(row.errors).toEqual([])
     expect(row.data).toMatchObject({ club: 'Pioz', category: 'child', level: 'starter', needsReview: true })
+  })
+})
+
+describe('importedStudentInput', () => {
+  it('fills the student form from a row of the file and the venue it names', () => {
+    const input = importedStudentInput(
+      {
+        firstName: 'Ana',
+        lastName: 'Ruiz',
+        birthDate: '2015-04-02',
+        gender: 'female',
+        category: 'child',
+        level: 'beginner',
+        club: 'Pioz',
+        email: 'a@b.es',
+        phone: '600',
+        guardianName: 'Marta',
+        guardianPhone: '611',
+        needsReview: false,
+      },
+      'club-1',
+    )
+    expect(input).toMatchObject({
+      firstName: 'Ana',
+      clubId: 'club-1',
+      guardianName: 'Marta',
+      category: 'child',
+    })
   })
 })

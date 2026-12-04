@@ -1,5 +1,6 @@
 'use client'
 
+import { TextField } from '@/components/ds/field'
 import { Notice } from '@/components/ds/notice'
 import { formatDate, plural } from '@/lib/core/format'
 import { CalendarOff, MapPin, Plus } from 'lucide-react'
@@ -13,7 +14,6 @@ import { Button } from '@/components/ds/button'
 import { Card } from '@/components/ds/card'
 import { clubColorClasses } from '@/components/ds/color-picker'
 import { Dropdown } from '@/components/ds/dropdown'
-import { Input, Label } from '@/components/ds/input'
 import { useToast } from '@/components/ds/toast'
 import { clubDeletionBlockers, clubUsage } from '@/lib/classes/deletion'
 import type { ClubColor } from '@/lib/classes/club-schema'
@@ -172,34 +172,28 @@ export function ClubsView() {
                 options={activeClubs.map((c) => ({ value: c.id, label: c.name }))}
               />
               <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <Label htmlFor="closure-from">Desde</Label>
-                  <Input
-                    id="closure-from"
-                    type="date"
-                    value={closure.from}
-                    onChange={(e) => editClosure({ from: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="closure-to">Hasta</Label>
-                  <Input
-                    id="closure-to"
-                    type="date"
-                    value={closure.to}
-                    onChange={(e) => editClosure({ to: e.target.value })}
-                  />
-                </div>
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="closure-reason">Motivo</Label>
-                <Input
-                  id="closure-reason"
-                  placeholder="Festivo, vacaciones…"
-                  value={closure.reason}
-                  onChange={(e) => editClosure({ reason: e.target.value })}
+                <TextField
+                  label="Desde"
+                  id="closure-from"
+                  type="date"
+                  value={closure.from}
+                  onChange={(e) => editClosure({ from: e.target.value })}
+                />
+                <TextField
+                  label="Hasta"
+                  id="closure-to"
+                  type="date"
+                  value={closure.to}
+                  onChange={(e) => editClosure({ to: e.target.value })}
                 />
               </div>
+              <TextField
+                label="Motivo"
+                id="closure-reason"
+                placeholder="Festivo, vacaciones…"
+                value={closure.reason}
+                onChange={(e) => editClosure({ reason: e.target.value })}
+              />
               {closureError ? <Notice tone="error">{closureError}</Notice> : null}
               <Button onClick={addClosure}>
                 <Plus size={16} aria-hidden="true" />

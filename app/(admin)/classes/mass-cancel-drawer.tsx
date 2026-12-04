@@ -1,10 +1,9 @@
 'use client'
 
+import { SelectField, TextField } from '@/components/ds/field'
 import { useState } from 'react'
 import { Button } from '@/components/ds/button'
 import { Drawer } from '@/components/ds/drawer'
-import { Dropdown } from '@/components/ds/dropdown'
-import { Label } from '@/components/ds/input'
 import { Notice } from '@/components/ds/notice'
 import { useToast } from '@/components/ds/toast'
 import { formatDate, plural } from '@/lib/core/format'
@@ -62,36 +61,27 @@ export function MassCancelDrawer({
       }
     >
       <div className="grid gap-5">
-        <div>
-          <Label>Sede</Label>
-          <Dropdown
-            aria-label="Sede"
-            value={clubId}
-            onChange={setClubId}
-            options={activeClubs.map((c) => ({ value: c.id, label: c.name }))}
-          />
-        </div>
-        <div>
-          <Label htmlFor="mass-date">Día</Label>
-          <input
-            id="mass-date"
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="h-10 w-full rounded-xl border border-input bg-card px-3 text-base sm:text-sm"
-          />
-        </div>
-        <div>
-          <Label>Motivo</Label>
-          <Dropdown
-            aria-label="Motivo"
-            value={reason}
-            onChange={(v) => setReason(v as CancellationReason)}
-            options={cancellationReasons
-              .filter((r) => r !== 'no_show')
-              .map((r) => ({ value: r, label: cancellationReasonLabels[r] }))}
-          />
-        </div>
+        <SelectField
+          label="Sede"
+          value={clubId}
+          onChange={setClubId}
+          options={activeClubs.map((c) => ({ value: c.id, label: c.name }))}
+        />
+        <TextField
+          label="Día"
+          id="mass-date"
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
+        <SelectField
+          label="Motivo"
+          value={reason}
+          onChange={(v) => setReason(v as CancellationReason)}
+          options={cancellationReasons
+            .filter((r) => r !== 'no_show')
+            .map((r) => ({ value: r, label: cancellationReasonLabels[r] }))}
+        />
         <Notice live className="font-medium">
           {targets.length === 0
             ? 'No hay clases pendientes en esa sede y día.'

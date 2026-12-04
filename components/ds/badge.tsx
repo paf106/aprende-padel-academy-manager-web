@@ -1,3 +1,4 @@
+import { paymentStatusLabels } from '@/lib/core/labels'
 import { cn } from '@/lib/core/cn'
 import { classStatusLabels } from '@/lib/core/labels'
 import { type ClassStatus } from '@/lib/core/types'
@@ -47,14 +48,8 @@ const paymentTone: Record<PaymentStatus, Tone> = {
   pending: 'danger',
   none: 'neutral',
 }
-export const paymentLabel: Record<PaymentStatus, string> = {
-  paid: 'Pagado',
-  partial: 'Parcial',
-  pending: 'No pagado',
-  none: 'Sin importe',
-}
 export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
-  return <Badge tone={paymentTone[status]}>{paymentLabel[status]}</Badge>
+  return <Badge tone={paymentTone[status]}>{paymentStatusLabels[status]}</Badge>
 }
 
 /** A teacher settlement is either paid or still pending: it is not a charge that nobody paid. */

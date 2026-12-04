@@ -1,10 +1,10 @@
 'use client'
 
+import { TextField } from '@/components/ds/field'
 import { formatDate } from '@/lib/core/format'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
 import { Button } from '@/components/ds/button'
-import { Input, Label } from '@/components/ds/input'
 import { useToast } from '@/components/ds/toast'
 import { paymentMethodLabels } from '@/lib/core/labels'
 import { formatMoney } from '@/lib/core/money'
@@ -88,18 +88,17 @@ export function PaymentHistory({ accountId, month }: { accountId: string; month:
         onClose={close}
         onConfirm={confirm}
       >
-        <div className="mt-4">
-          <Label htmlFor="void-reason">Motivo</Label>
-          <Input
-            id="void-reason"
-            value={reason}
-            placeholder="Por ejemplo, me equivoqué de cuenta"
-            onChange={(e) => {
-              setReason(e.target.value)
-              setRefusal('')
-            }}
-          />
-        </div>
+        <TextField
+          label="Motivo"
+          className="mt-4"
+          id="void-reason"
+          value={reason}
+          placeholder="Por ejemplo, me equivoqué de cuenta"
+          onChange={(e) => {
+            setReason(e.target.value)
+            setRefusal('')
+          }}
+        />
       </ConfirmDialog>
     </div>
   )

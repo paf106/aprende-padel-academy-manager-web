@@ -78,3 +78,26 @@ export function priceCourseEnrollment(
     catalog,
   )
 }
+
+/**
+ * What enrolling these students costs in total. Each billing account is priced together (a family gets the family
+ * offer), so the total is the sum over accounts of what their enrolled members pay.
+ */
+export function courseEnrollmentTotal(
+  students: readonly { id: string; accountId: string; birthDate: string }[],
+  prices: CoursePrices,
+  segments: readonly AgeSegment[],
+  startsOn: string,
+) {
+  const accounts = [...new Set(students.map((s) => s.accountId))]
+  return accounts.reduce((sum, accountId) => {
+    const members = students.filter((s) => s.accountId === accountId)
+    const result = priceCourseEnrollment(
+      members.map((s) => ({ id: s.id, birthDate: s.birthDate })),
+      prices,
+      segments,
+      startsOn,
+    )
+    return sum + result.prices.reduce((total, p) => total + p.amountCents, 0)
+  }, 0)
+}

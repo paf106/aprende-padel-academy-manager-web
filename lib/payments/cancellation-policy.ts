@@ -50,3 +50,20 @@ export const reasonOf = (cancelReason: string | undefined): CancellationReason =
   (cancellationReasons as readonly string[]).includes(cancelReason ?? '')
     ? (cancelReason as CancellationReason)
     : DEFAULT_CANCELLATION_REASON
+
+/** What the form tells before cancelling: whether the students are charged and whether the teacher is paid, for the reason chosen. */
+export function cancellationExplanation(reason: CancellationReason, creditReasons: readonly string[]) {
+  const rule = cancellationPolicy[reason]
+  const teacher = rule.teacherPaid
+    ? 'El profesor sí cobra la clase.'
+    : 'La clase cancelada no se paga al profesor.'
+  const students =
+    rule.studentCredit === 'never'
+      ? 'Los alumnos pierden la clase: se les cobra igualmente.'
+      : rule.studentCredit === 'creditedOnly'
+        ? 'Solo al alumno que podía venir se le descuenta la clase.'
+        : creditReasons.includes(reason)
+          ? 'Este motivo da descuento: la clase se resta de la mensualidad de los alumnos afectados.'
+          : 'Este motivo no da descuento: la clase se cobra igualmente.'
+  return `${students} ${teacher}`
+}

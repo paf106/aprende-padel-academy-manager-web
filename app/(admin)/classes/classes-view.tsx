@@ -1,11 +1,11 @@
 'use client'
 
+import { DeleteSessionDialog } from './delete-session-dialog'
+import { RemoveStudentDialog } from './remove-student-dialog'
 import { formatDate } from '@/lib/core/format'
 import { CalendarX, Plus } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { classStatusLabels } from '@/lib/core/labels'
-import { followingScope } from '@/lib/data/mutations'
-import { sessionsInScope } from '@/lib/classes/series'
 import { attendanceOf, sessionTitle } from '@/lib/classes/sessions'
 import { zonedInstant, type CalendarView, ORG_TIME_ZONE } from '@/lib/core/dates'
 import { type ClassDuration } from '@/lib/core/types'
@@ -24,15 +24,10 @@ import { PageContainer, PageToolbar } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
 import type { SessionInput } from '@/lib/classes/session-schema'
 import { useAppData } from '@/lib/data/provider'
-import { deleteDescription, removeText } from './copy'
 import { MassCancelDrawer } from './mass-cancel-drawer'
 import { SessionDetailDrawer, type SessionState } from './session-detail-drawer'
-import { fetchNoteCount } from '@/lib/db/notes-client'
-import { notesWarning } from '@/lib/db/use-note-count'
-import { teacherName, type Session } from '@/lib/data/types'
-import { RadioChoice } from '@/components/ds/radio-choice'
+import type { Session } from '@/lib/data/types'
 import { cancellationSummary, reasonOf } from '@/lib/payments/cancellation-policy'
-import { dropInPrice } from '@/lib/payments/extras'
 import { Notice } from '@/components/ds/notice'
 import dynamic from 'next/dynamic'
 
@@ -81,10 +76,7 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
     activeClubs,
     clubById,
     groups,
-    studentLabel,
     courses,
-    extras,
-    extraCharges,
     actions,
   } = useAppData()
   const sessions = useMemo<SessionState[]>(
@@ -110,14 +102,11 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
   const [mass, setMass] = useState<{ date: string; clubId: string } | null>(null)
   const [noteDirty, setNoteDirty] = useState(false)
   const [askDiscard, setAskDiscard] = useState(false)
-  const [notesToLose, setNotesToLose] = useState<number | null>(0)
   const [cancelling, setCancelling] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
-  const [deleteScope, setDeleteScope] = useState<'one' | 'following'>('one')
   const [resetting, setResetting] = useState<string | null>(null)
   const [confirmFuture, setConfirmFuture] = useState<string | null>(null)
   const [removing, setRemoving] = useState<{ sessionId: string; studentId: string } | null>(null)
-  const [removeScope, setRemoveScope] = useState<'one' | 'following'>('one')
   const [newSlot, setNewSlot] = useState<{ date: string; start: string; duration: ClassDuration } | null>(
     null,
   )
@@ -172,35 +161,8 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
     [filtered, titleOf, clubById, teacherLabel],
   )
   const selected = sessions.find((s) => s.id === selectedId) ?? null
-  const removingSession = removing ? sessions.find((s) => s.id === removing.sessionId) : undefined
-  const removeFollowing =
-    removing && removingSession ? followingScope(groups, removingSession, removing.studentId) : null
-  const removeDescription = removeText(removingSession, removing?.studentId, removeScope, removeFollowing, {
-    label: studentLabel,
-    dropInCents: removingSession ? dropInPrice(extras, removingSession.duration) : 0,
-  })
-  const deletingSession = sessions.find((s) => s.id === deleting)
   const closeSelected = () => (noteDirty ? setAskDiscard(true) : setSelectedId(null))
-  const deletedSessions = !deletingSession
-    ? []
-    : sessionsInScope(sessions, deletingSession, deleteScope).sort((a, b) => a.date.localeCompare(b.date))
-  const deletedIds = deletedSessions.map((s) => s.id).join(',')
-  useEffect(() => {
-    let current = true
-    if (!deletedIds) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- nothing to delete: no notes would be lost
-      setNotesToLose(0)
-      return
-    }
-    void fetchNoteCount(deletedIds.split(',')).then((count) => current && setNotesToLose(count))
-    return () => {
-      current = false
-    }
-  }, [deletedIds])
-  const filters = classFilters(
-    activeClubs,
-    teachers.filter((t) => t.active).map((t) => ({ id: t.id, label: teacherName(t) })),
-  )
+  const filters = classFilters(activeClubs, teachers)
 
   const update = (id: string, patch: Partial<SessionState>) => actions.updateSession(id, patch)
 
@@ -361,76 +323,23 @@ export function ClassesView({ today, initial }: { today: string; initial?: Class
           setSelectedId(null)
         }}
       />
-      <ConfirmDialog
-        open={removing !== null}
-        title="Quitar alumno de la clase"
-        description={removeDescription}
-        confirmLabel="Quitar"
-        onClose={() => {
-          setRemoving(null)
-          setRemoveScope('one')
-        }}
-        onConfirm={() => {
-          if (!removing) return
-          actions.removeStudentFromSession(removing.sessionId, removing.studentId, removeScope)
-          toast(
-            `${studentLabel(removing.studentId)} ya no está en ${removeScope === 'following' ? 'estas clases' : 'esta clase'}.`,
-          )
-          setRemoving(null)
-          setRemoveScope('one')
-        }}
-      >
-        {removeFollowing ? (
-          <RadioChoice
-            legend="De qué clases quitarlo"
-            name="remove-scope"
-            value={removeScope}
-            onChange={setRemoveScope}
-            options={[
-              ['one', 'Solo de esta clase'],
-              [
-                'following',
-                removeFollowing === 'group'
-                  ? 'De esta y las siguientes (sale del grupo desde esta fecha)'
-                  : 'De esta y las siguientes de la repetición',
-              ],
-            ]}
-          />
-        ) : null}
-      </ConfirmDialog>
-      <ConfirmDialog
-        open={deleting !== null}
-        title="Eliminar clase"
-        description={`${deleteDescription(deletedSessions, extraCharges)}${notesWarning(notesToLose)}`}
-        confirmLabel={deletedSessions.length > 1 ? 'Eliminar clases' : 'Eliminar'}
-        onClose={() => {
-          setDeleting(null)
-          setDeleteScope('one')
-        }}
-        onConfirm={() => {
-          if (!deleting) return
-          actions.deleteSession(deleting, deleteScope)
-          setDeleting(null)
-          setDeleteScope('one')
-          setSelectedId(null)
-          toast(
-            deletedSessions.length > 1 ? `${deletedSessions.length} clases eliminadas.` : 'Clase eliminada.',
-          )
-        }}
-      >
-        {deletingSession?.seriesId ? (
-          <RadioChoice
-            legend="Qué clases eliminar"
-            name="delete-scope"
-            value={deleteScope}
-            onChange={setDeleteScope}
-            options={[
-              ['one', 'Solo esta clase'],
-              ['following', 'Esta y las siguientes de la repetición'],
-            ]}
-          />
-        ) : null}
-      </ConfirmDialog>
+      {removing ? (
+        <RemoveStudentDialog
+          sessionId={removing.sessionId}
+          studentId={removing.studentId}
+          onClose={() => setRemoving(null)}
+        />
+      ) : null}
+      {deleting ? (
+        <DeleteSessionDialog
+          sessionId={deleting}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => {
+            setDeleting(null)
+            setSelectedId(null)
+          }}
+        />
+      ) : null}
       {cancelling ? (
         <CancelSessionDrawer
           studentIds={sessions.find((s) => s.id === cancelling)?.studentIds ?? []}
