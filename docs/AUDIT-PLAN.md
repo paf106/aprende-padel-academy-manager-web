@@ -153,4 +153,4 @@ código ya mejorado. Notas: interfaz web 28 a 31 sobre 40, app nativa 26 a 31 so
 
 - [x] B1/B2. Errores de web y app (toasts, drawers, foco, pagos reintentables por cuenta+mes+importe, pestañas de la app siempre visibles con aviso de módulo desactivado)
 - [x] R7/A5. Reglas de negocio fuera de los componentes y con tests (torneos, personas de clase, pagos, inicio, lista de clases), `useFormValues`, `useServerAction`, `useAction` con reintento, pagos y clases divididos en pestañas y diálogos
-- [ ] R8/A6. Pendiente: formato y plurales unificados, `BackLink`/`NotFound`, deshacer en bajas, `QuerySection`/`IconRow` en la app
+- [x] R8/A6. Formato y plurales unificados, `BackLink`/`RecordNotFound`, deshacer en bajas, `QuerySection`/`IconRow`/`DetailGate` en la app
