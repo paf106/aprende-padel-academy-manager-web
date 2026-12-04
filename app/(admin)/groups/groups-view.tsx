@@ -71,7 +71,6 @@ export function GroupsView() {
         filterValues={values}
         onFilterChange={onFilterChange}
         onClear={onClear}
-        summary={`${rows.length} de ${groups.length}`}
         rows={rows}
         rowKey={(g) => g.id}
         rowName={(g) => g.name}

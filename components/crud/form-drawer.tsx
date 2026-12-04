@@ -11,6 +11,9 @@ export function FormDrawer({
   title,
   description,
   submitLabel = 'Guardar',
+  submitVariant = 'primary',
+  submitDisabled = false,
+  requiredNote = true,
   onSubmit,
   onClose,
   children,
@@ -19,6 +22,10 @@ export function FormDrawer({
   title: string
   description?: string
   submitLabel?: string
+  submitVariant?: 'primary' | 'danger'
+  submitDisabled?: boolean
+  /** Shows the line about required fields; off for dialogs that are not forms of fields. */
+  requiredNote?: boolean
   /** May be async: while it runs the form cannot be sent again. */
   onSubmit: () => void | Promise<unknown>
   onClose: () => void
@@ -79,7 +86,7 @@ export function FormDrawer({
             <Button variant="secondary" onClick={requestClose}>
               Volver
             </Button>
-            <Button type="submit" form={formId} disabled={pending}>
+            <Button type="submit" variant={submitVariant} form={formId} disabled={pending || submitDisabled}>
               {submitLabel}
             </Button>
           </>
@@ -98,9 +105,11 @@ export function FormDrawer({
           className="grid gap-4"
         >
           {children}
-          <p className="text-xs text-muted-foreground">
-            Los campos sin la marca «(opcional)» son obligatorios.
-          </p>
+          {requiredNote ? (
+            <p className="text-xs text-muted-foreground">
+              Los campos sin la marca «(opcional)» son obligatorios.
+            </p>
+          ) : null}
         </form>
       </Drawer>
       <ConfirmDialog

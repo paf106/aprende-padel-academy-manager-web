@@ -1,6 +1,7 @@
 'use client'
 
 import { CornerDownLeft, Search } from 'lucide-react'
+import { plural } from '@/lib/core/format'
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
@@ -97,9 +98,7 @@ export function CommandPalette({ items }: { items: readonly CommandItem[] }) {
         </kbd>
       </div>
       <p role="status" className="sr-only">
-        {results.length === 0
-          ? 'Sin resultados'
-          : `${results.length} ${results.length === 1 ? 'resultado' : 'resultados'}`}
+        {results.length === 0 ? 'Sin resultados' : `${plural(results.length, 'resultado', 'resultados')}`}
       </p>
       <div id={listId} role="listbox" aria-label="Resultados" className="max-h-[50vh] overflow-auto p-2">
         {results.length === 0 ? (

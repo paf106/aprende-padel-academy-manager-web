@@ -1,5 +1,6 @@
 'use client'
 
+import { formatMonth } from '@/lib/core/format'
 import { Notice } from '@/components/ds/notice'
 import { SelectField } from '@/components/ds/field'
 import { useMemo, useState } from 'react'
@@ -10,10 +11,7 @@ import { useAppData } from '@/lib/data/provider'
 import { ChargeBreakdown } from '../charge-breakdown'
 import { SectionCard } from './section-card'
 
-const monthName = (month: string) =>
-  new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-    new Date(`${month}-01T00:00:00Z`),
-  )
+const monthName = formatMonth
 
 /** Shows what an account would be charged in a month, and lets you leave members out to see how offers change. */
 export function SimulatorSection({ month }: { month: string }) {

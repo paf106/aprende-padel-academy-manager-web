@@ -1,12 +1,13 @@
 'use client'
 
+import { RadioChoice } from '@/components/ds/radio-choice'
+import { BackLink } from '@/components/ds/back-link'
 import { TournamentFacts } from './tournament-facts'
 import { Notice } from '@/components/ds/notice'
 import { TextField } from '@/components/ds/field'
 import { useServerAction } from '@/lib/ui/server-action'
 import { EntryList } from '@/app/(admin)/tournaments/[id]/entry-list'
-import { ArrowLeft, Plus, TriangleAlert } from 'lucide-react'
-import Link from 'next/link'
+import { Plus, TriangleAlert } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
@@ -128,15 +129,7 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
   return (
     <PageContainer>
       <EntityHeader
-        back={
-          <Link
-            href="/tournaments"
-            className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft size={14} aria-hidden="true" />
-            Torneos
-          </Link>
-        }
+        back={<BackLink href="/tournaments">Torneos</BackLink>}
         title={tournament.title}
         badge={<Badge tone={state.tone}>{state.label}</Badge>}
         subtitle={`${kindLabels[tournament.kind]} · ${formatLabels[tournament.format]} · ${clubLabel(tournament.clubId)}`}
@@ -285,21 +278,13 @@ export function TournamentDetail({ tournament, now }: { tournament: TournamentWi
           )
         }}
       >
-        <fieldset className="mt-4 grid gap-2 text-sm">
-          <legend className="sr-only">Con quién</legend>
-          {pairOptions.map((option) => (
-            <label key={option.id} className="flex cursor-pointer items-center gap-2">
-              <input
-                type="radio"
-                name="partner"
-                className="size-4 accent-[var(--brand)]"
-                checked={partner === option.id}
-                onChange={() => setPartner(option.id)}
-              />
-              {namesOf(option)}
-            </label>
-          ))}
-        </fieldset>
+        <RadioChoice
+          legend="Con quién"
+          name="partner"
+          value={partner}
+          onChange={setPartner}
+          options={pairOptions.map((option) => [option.id, namesOf(option)] as const)}
+        />
       </ConfirmDialog>
       <ConfirmDialog
         open={cancelling}

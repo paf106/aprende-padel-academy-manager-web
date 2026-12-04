@@ -2,7 +2,7 @@
 
 import { RegisterPaymentDrawer } from './register-payment-drawer'
 import { paymentStatusLabels } from '@/lib/core/labels'
-import { formatDate } from '@/lib/core/format'
+import { formatDate, plural } from '@/lib/core/format'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Fragment, useDeferredValue, useMemo, useState } from 'react'
 import { PaymentStatusBadge } from '@/components/ds/badge'
@@ -190,7 +190,7 @@ export function ChargesTab({
                           <span className={charge.monthsOverdue > 0 ? 'font-semibold text-danger' : ''}>
                             {formatMoney(charge.debtCents)}
                             {charge.monthsOverdue > 0
-                              ? ` · ${charge.monthsOverdue} ${charge.monthsOverdue === 1 ? 'mes' : 'meses'}`
+                              ? ` · ${plural(charge.monthsOverdue, 'mes', 'meses')}`
                               : ''}
                           </span>
                         ) : (

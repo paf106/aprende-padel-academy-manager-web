@@ -60,7 +60,6 @@ export function CoursesView() {
         filterValues={values}
         onFilterChange={onFilterChange}
         onClear={onClear}
-        summary={`${rows.length} de ${courses.length}`}
         rows={rows}
         rowKey={(c) => c.id}
         rowName={(c) => c.name}

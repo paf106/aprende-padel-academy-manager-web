@@ -71,7 +71,6 @@ export function StudentsView() {
         filterValues={values}
         onFilterChange={onFilterChange}
         onClear={onClear}
-        summary={`${rows.length} de ${students.length}`}
         rows={rows}
         rowKey={(s) => s.id}
         rowName={fullName}

@@ -74,7 +74,6 @@ export function ClubsView() {
         filterValues={values}
         onFilterChange={onFilterChange}
         onClear={onClear}
-        summary={`${rows.length} de ${clubs.length}`}
         rows={rows}
         rowKey={(c) => c.id}
         rowName={(c) => c.name}
@@ -86,7 +85,13 @@ export function ClubsView() {
             label: c.active ? 'Dar de baja' : 'Reactivar',
             onSelect: () => {
               actions.setClubActive(c.id, !c.active)
-              toast(c.active ? 'Sede dada de baja.' : 'Sede reactivada.')
+              toast(
+                c.active ? 'Sede dada de baja.' : 'Sede reactivada.',
+                'success',
+                c.active
+                  ? { label: 'Deshacer', onClick: () => actions.setClubActive(c.id, true) }
+                  : undefined,
+              )
             },
           },
           { label: 'Eliminar', tone: 'danger', onSelect: () => setDeleting(c) },
@@ -218,9 +223,13 @@ export function ClubsView() {
             toast('Sede eliminada.')
           }}
           onDeactivate={() => {
-            actions.setClubActive(deleting.id, false)
+            const id = deleting.id
+            actions.setClubActive(id, false)
             setDeleting(null)
-            toast('Sede dada de baja.')
+            toast('Sede dada de baja.', 'success', {
+              label: 'Deshacer',
+              onClick: () => actions.setClubActive(id, true),
+            })
           }}
         />
       ) : null}

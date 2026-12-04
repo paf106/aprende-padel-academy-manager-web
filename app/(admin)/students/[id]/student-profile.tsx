@@ -1,14 +1,13 @@
 'use client'
 
-import { formatDate } from '@/lib/core/format'
-import { ArrowLeft } from 'lucide-react'
-import Link from 'next/link'
+import { BackLink } from '@/components/ds/back-link'
+import { RecordNotFound } from '@/components/crud/record-not-found'
+import { formatDate, plural } from '@/lib/core/format'
 import { useState } from 'react'
 import { PaymentStatusBadge, ActiveBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { BentoCard, BentoGrid, Stat } from '@/components/ds/card'
 import { PaymentHistory } from '@/app/(admin)/payments/payment-history'
-import { EmptyState } from '@/components/ds/empty-state'
 import { TextField } from '@/components/ds/field'
 import { EntityHeader, PageContainer } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
@@ -19,7 +18,7 @@ import { fullName } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import { ageOn } from '@/lib/payments/pricing'
 import dynamic from 'next/dynamic'
-import { weekdayNames } from '@/lib/core/labels'
+import { groupSchedule } from '@/lib/core/labels'
 
 // Opened on a click: its code is downloaded then, not with every visit to the page.
 const StudentFormDrawer = dynamic(() => import('../student-form-drawer').then((m) => m.StudentFormDrawer))
@@ -34,18 +33,7 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
 
   if (!student) {
     return (
-      <PageContainer>
-        <EmptyState
-          icon={ArrowLeft}
-          title="No encontramos este alumno"
-          description="Puede que se haya eliminado."
-          action={
-            <Link href="/students" className="text-sm font-semibold text-brand">
-              Volver a alumnos
-            </Link>
-          }
-        />
-      </PageContainer>
+      <RecordNotFound title="No encontramos este alumno" listHref="/students" listLabel="Volver a alumnos" />
     )
   }
 
@@ -60,14 +48,7 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
   return (
     <PageContainer>
       <EntityHeader
-        back={
-          <Link
-            href="/students"
-            className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft size={14} aria-hidden="true" /> Alumnos
-          </Link>
-        }
+        back={<BackLink href="/students">Alumnos</BackLink>}
         title={fullName(student)}
         subtitle={`${categoryLabels[student.category]} · ${levelLabels[student.level]} · ${years} años`}
         badge={<ActiveBadge active={student.active} />}
@@ -148,7 +129,7 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
               )}
               <p className="text-xs text-muted-foreground">
                 {account
-                  ? `${accountKindLabel(accountMembers.length)} · ${accountMembers.length} ${accountMembers.length === 1 ? 'alumno' : 'alumnos'}`
+                  ? `${accountKindLabel(accountMembers.length)} · ${plural(accountMembers.length, 'alumno', 'alumnos')}`
                   : ''}
               </p>
               {sharedWith.length > 0 ? (
@@ -199,7 +180,7 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
                 <li key={g.id} className="rounded-xl border border-border p-3 text-sm">
                   <p className="font-medium">{g.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {clubLabel(g.clubId)} · {weekdayNames[g.weekday - 1]} {g.start} · {g.duration} min ·{' '}
+                    {clubLabel(g.clubId)} · {groupSchedule(g)} · {g.duration} min ·{' '}
                     {teacherLabel(g.teacherId)}
                   </p>
                 </li>

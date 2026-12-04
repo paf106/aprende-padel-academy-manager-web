@@ -1,13 +1,12 @@
 'use client'
 
+import { BackLink } from '@/components/ds/back-link'
+import { RecordNotFound } from '@/components/crud/record-not-found'
 import { formatHours, formatDate } from '@/lib/core/format'
-import { ArrowLeft } from 'lucide-react'
-import Link from 'next/link'
 import { useState } from 'react'
 import { ActiveBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { BentoCard, BentoGrid, Stat } from '@/components/ds/card'
-import { EmptyState } from '@/components/ds/empty-state'
 import { EntityHeader, PageContainer } from '@/components/ds/page-header'
 import { useToast } from '@/components/ds/toast'
 import { categoryLabels, levelLabels } from '@/lib/core/labels'
@@ -16,7 +15,7 @@ import { buildSettlements, settlementRecord } from '@/lib/data/billing'
 import { teacherName } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import dynamic from 'next/dynamic'
-import { weekdayNames } from '@/lib/core/labels'
+import { groupSchedule } from '@/lib/core/labels'
 
 // Opened on a click: its code is downloaded then, not with every visit to the page.
 const TeacherFormDrawer = dynamic(() => import('../teacher-form-drawer').then((m) => m.TeacherFormDrawer))
@@ -32,18 +31,11 @@ export function TeacherProfile({ id, today }: { id: string; today: string }) {
 
   if (!teacher) {
     return (
-      <PageContainer>
-        <EmptyState
-          icon={ArrowLeft}
-          title="No encontramos este profesor"
-          description="Puede que se haya eliminado."
-          action={
-            <Link href="/teachers" className="text-sm font-semibold text-brand">
-              Volver a profesores
-            </Link>
-          }
-        />
-      </PageContainer>
+      <RecordNotFound
+        title="No encontramos este profesor"
+        listHref="/teachers"
+        listLabel="Volver a profesores"
+      />
     )
   }
 
@@ -52,14 +44,7 @@ export function TeacherProfile({ id, today }: { id: string; today: string }) {
   return (
     <PageContainer>
       <EntityHeader
-        back={
-          <Link
-            href="/teachers"
-            className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft size={14} aria-hidden="true" /> Profesores
-          </Link>
-        }
+        back={<BackLink href="/teachers">Profesores</BackLink>}
         title={teacherName(teacher)}
         subtitle={teacher.clubIds.map((clubId) => clubLabel(clubId)).join(' · ')}
         badge={<ActiveBadge active={teacher.active} />}
@@ -73,9 +58,14 @@ export function TeacherProfile({ id, today }: { id: string; today: string }) {
               onClick={() => {
                 actions.setTeacherActive(teacher.id, !teacher.active)
                 if (!teacher.active) toast('Profesor reactivado.')
-                else if (mine.length > 0)
-                  toast('Profesor dado de baja. Reasigna sus grupos para que no queden sin profesor.')
-                else toast('Profesor dado de baja.')
+                else
+                  toast(
+                    mine.length > 0
+                      ? 'Profesor dado de baja. Reasigna sus grupos para que no queden sin profesor.'
+                      : 'Profesor dado de baja.',
+                    'success',
+                    { label: 'Deshacer', onClick: () => actions.setTeacherActive(teacher.id, true) },
+                  )
               }}
             >
               {teacher.active ? 'Dar de baja' : 'Reactivar'}
@@ -128,7 +118,7 @@ export function TeacherProfile({ id, today }: { id: string; today: string }) {
                 <li key={g.id} className="rounded-xl border border-border p-3 text-sm">
                   <p className="font-medium">{g.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {clubLabel(g.clubId)} · {weekdayNames[g.weekday - 1]} {g.start} · {g.duration} min ·{' '}
+                    {clubLabel(g.clubId)} · {groupSchedule(g)} · {g.duration} min ·{' '}
                     {categoryLabels[g.category]} · {levelLabels[g.level]}
                   </p>
                 </li>

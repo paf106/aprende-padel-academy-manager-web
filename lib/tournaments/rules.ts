@@ -1,6 +1,6 @@
 import { addDays } from '@/lib/core/calendar-nav'
 import { localTodayInTimeZone, ORG_TIME_ZONE } from '@/lib/core/dates'
-import { formatDate } from '@/lib/core/format'
+import { formatDate, plural } from '@/lib/core/format'
 import type { EntryRecord, TournamentEvent, TournamentWithEntries } from '@/lib/tournaments/types'
 
 /** The day before at 20:00: people can sign off until the evening before. */
@@ -90,7 +90,7 @@ export function missingText(
   missing: number,
   registrationIsOpen: boolean,
 ) {
-  const people = `${missing} ${missing === 1 ? 'persona' : 'personas'}`
+  const people = `${plural(missing, 'persona', 'personas')}`
   return registrationIsOpen
     ? `Faltan ${people} para llegar al mínimo (${event.minParticipants}).`
     : `La inscripción ha terminado y faltan ${people} para el mínimo (${event.minParticipants}). Decide si lo cancelas o completas la lista.`

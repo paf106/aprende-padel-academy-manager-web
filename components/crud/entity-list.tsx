@@ -23,7 +23,6 @@ export function EntityList<T>({
   filterValues,
   onFilterChange,
   onClear,
-  summary,
   columns,
   rows,
   rowKey,
@@ -49,7 +48,6 @@ export function EntityList<T>({
   filterValues: Record<string, string>
   onFilterChange: (key: string, value: string) => void
   onClear: () => void
-  summary?: ReactNode
   columns: readonly Column<T>[]
   rows: readonly T[]
   rowKey: (row: T) => string
@@ -128,7 +126,11 @@ export function EntityList<T>({
           onChange={(event) => search.onChange(event.target.value)}
           className="w-full sm:w-72"
         />
-        {summary ? <span className="text-sm text-muted-foreground">{summary}</span> : null}
+        {total !== undefined ? (
+          <span className="text-sm text-muted-foreground">
+            {rows.length} de {total}
+          </span>
+        ) : null}
       </div>
       {layout === 'cards' && renderCard ? (
         rows.length === 0 ? (

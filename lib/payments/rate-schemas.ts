@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { plural } from '@/lib/core/format'
 import { monthField } from '@/lib/core/validation'
 import type { AgeSegment, PackOffer, RateCatalog } from '@/lib/payments/rates'
 import { packSize } from '@/lib/payments/rates'
@@ -86,8 +87,8 @@ export function segmentDeletionBlockers(catalog: RateCatalog, segmentId: string)
   const offers = catalog.offers.filter((o) =>
     o.composition.some((slot) => slot.segmentIds.includes(segmentId)),
   ).length
-  if (rates > 0) blockers.push(`Tiene ${rates} ${rates === 1 ? 'cuota' : 'cuotas'} definidas`)
-  if (offers > 0) blockers.push(`Aparece en ${offers} ${offers === 1 ? 'oferta' : 'ofertas'}`)
+  if (rates > 0) blockers.push(`Tiene ${plural(rates, 'cuota', 'cuotas')} definidas`)
+  if (offers > 0) blockers.push(`Aparece en ${plural(offers, 'oferta', 'ofertas')}`)
   return blockers
 }
 

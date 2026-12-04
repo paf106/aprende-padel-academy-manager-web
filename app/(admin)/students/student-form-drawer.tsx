@@ -1,6 +1,7 @@
 'use client'
 
 import { useFormValues } from '@/lib/ui/use-form-values'
+import { plural } from '@/lib/core/format'
 import { optionsOf } from '@/lib/core/labels'
 import { FormDrawer } from '@/components/crud/form-drawer'
 import { MultiSelectField, SelectField, TextField } from '@/components/ds/field'
@@ -23,7 +24,7 @@ export function StudentFormDrawer({ student, onClose }: { student?: Student; onC
       return {
         value: account.id,
         label: account.name,
-        hint: `${members} ${members === 1 ? 'alumno' : 'alumnos'}`,
+        hint: `${plural(members, 'alumno', 'alumnos')}`,
       }
     }),
   ]

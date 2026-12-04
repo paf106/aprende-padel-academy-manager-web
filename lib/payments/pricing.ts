@@ -1,4 +1,5 @@
 import { addDays } from '@/lib/core/calendar-nav'
+import { plural } from '@/lib/core/format'
 import { allocateEqualSaving } from '@/lib/payments/account-billing'
 import {
   packSize,
@@ -155,7 +156,7 @@ export function priceMembers(members: readonly PricingMember[], catalog: RateCat
       if (rate === null) {
         warnings.push(
           member.segmentId
-            ? `No hay cuota para ${member.classesPerWeek} ${member.classesPerWeek === 1 ? 'clase' : 'clases'} por semana en este tramo de edad`
+            ? `No hay cuota para ${plural(member.classesPerWeek, 'clase', 'clases')} por semana en este tramo de edad`
             : 'La edad no encaja en ningún tramo de edad',
         )
       }

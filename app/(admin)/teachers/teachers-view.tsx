@@ -58,7 +58,6 @@ export function TeachersView({ today }: { today: string }) {
         filterValues={values}
         onFilterChange={onFilterChange}
         onClear={onClear}
-        summary={`${rows.length} de ${teachers.length}`}
         rows={rows}
         rowKey={(t) => t.id}
         rowName={teacherName}
@@ -111,7 +110,13 @@ export function TeachersView({ today }: { today: string }) {
             label: t.active ? 'Dar de baja' : 'Reactivar',
             onSelect: () => {
               actions.setTeacherActive(t.id, !t.active)
-              toast(t.active ? 'Profesor dado de baja.' : 'Profesor reactivado.')
+              toast(
+                t.active ? 'Profesor dado de baja.' : 'Profesor reactivado.',
+                'success',
+                t.active
+                  ? { label: 'Deshacer', onClick: () => actions.setTeacherActive(t.id, true) }
+                  : undefined,
+              )
             },
           },
           { label: 'Eliminar', tone: 'danger', onSelect: () => setDeleting(t) },
@@ -137,9 +142,13 @@ export function TeachersView({ today }: { today: string }) {
             toast('Profesor eliminado.')
           }}
           onDeactivate={() => {
-            actions.setTeacherActive(deleting.id, false)
+            const id = deleting.id
+            actions.setTeacherActive(id, false)
             setDeleting(null)
-            toast('Profesor dado de baja.')
+            toast('Profesor dado de baja.', 'success', {
+              label: 'Deshacer',
+              onClick: () => actions.setTeacherActive(id, true),
+            })
           }}
         />
       ) : null}

@@ -1,4 +1,4 @@
-import { formatDate } from '@/lib/core/format'
+import { formatDate, plural } from '@/lib/core/format'
 import { formatMoney } from '@/lib/core/money'
 
 export function deleteDescription(
@@ -14,7 +14,7 @@ export function deleteDescription(
       ? `la clase del ${day(sessions[0].date)} a las ${sessions[0].start}`
       : `${sessions.length} clases, del ${day(sessions[0].date)} al ${day(sessions[sessions.length - 1].date)}`
   const extra = linked.length
-    ? ` y se quitarán ${linked.length} ${linked.length === 1 ? 'cargo' : 'cargos'} (${formatMoney(linked.reduce((sum, c) => sum + c.amountCents, 0))})`
+    ? ` y se quitarán ${plural(linked.length, 'cargo', 'cargos')} (${formatMoney(linked.reduce((sum, c) => sum + c.amountCents, 0))})`
     : ''
   return `Se eliminar${sessions.length === 1 ? 'á' : 'án'} ${what}${extra}. No se puede deshacer.`
 }

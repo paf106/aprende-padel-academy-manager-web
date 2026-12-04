@@ -1,6 +1,7 @@
 'use client'
 
 import { Notice } from '@/components/ds/notice'
+import { plural } from '@/lib/core/format'
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/crud/confirm-dialog'
@@ -30,7 +31,7 @@ export type OfferScope = 'monthly' | 'course'
 
 const frequencyOptions = [1, 2, 3, 4, 5, 6, 7].map((n) => ({
   value: String(n),
-  label: `${n} ${n === 1 ? 'día' : 'días'} por semana`,
+  label: `${plural(n, 'día', 'días')} por semana`,
 }))
 
 function compositionText(catalog: RateCatalog, offer: Pick<PackOffer, 'composition'>) {

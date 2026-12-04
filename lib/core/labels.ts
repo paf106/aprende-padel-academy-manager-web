@@ -83,3 +83,7 @@ export const paymentStatusLabels = {
   pending: 'No pagado',
   none: 'Sin importe',
 } as const
+
+/** A group's weekday and start in one phrase: "Lunes 18:00". */
+export const groupSchedule = (g: { weekday: number; start: string }) =>
+  `${weekdayNames[g.weekday - 1]} ${g.start}`

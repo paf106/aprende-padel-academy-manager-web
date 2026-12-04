@@ -1,8 +1,8 @@
 'use client'
 
+import { FormDrawer } from '@/components/crud/form-drawer'
 import { useServerAction } from '@/lib/ui/server-action'
 import { useState } from 'react'
-import { Drawer } from '@/components/ds/drawer'
 import { Button } from '@/components/ds/button'
 import { Dropdown } from '@/components/ds/dropdown'
 import { Field, TextField } from '@/components/ds/field'
@@ -73,21 +73,15 @@ export function AddParticipantDrawer({
   }
 
   return (
-    <Drawer
+    <FormDrawer
       open
       onClose={onClose}
       title="Añadir participante"
       description={pairs ? 'Un jugador solo, o una pareja si ya la tienen.' : undefined}
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button onClick={submit} disabled={!ready || busy}>
-            {busy ? 'Añadiendo…' : 'Añadir'}
-          </Button>
-        </>
-      }
+      submitLabel={busy ? 'Añadiendo…' : 'Añadir'}
+      submitDisabled={!ready || busy}
+      requiredNote={false}
+      onSubmit={submit}
     >
       <div className="grid gap-6">
         {players.map((player, index) => (
@@ -146,6 +140,6 @@ export function AddParticipantDrawer({
         ) : null}
         {error ? <FormMessage>{error}</FormMessage> : null}
       </div>
-    </Drawer>
+    </FormDrawer>
   )
 }

@@ -1,9 +1,8 @@
 'use client'
 
+import { FormDrawer } from '@/components/crud/form-drawer'
 import { SelectField, TextField } from '@/components/ds/field'
 import { useState } from 'react'
-import { Button } from '@/components/ds/button'
-import { Drawer } from '@/components/ds/drawer'
 import { Notice } from '@/components/ds/notice'
 import { useToast } from '@/components/ds/toast'
 import { formatDate, plural } from '@/lib/core/format'
@@ -44,21 +43,16 @@ export function MassCancelDrawer({
   }
 
   return (
-    <Drawer
+    <FormDrawer
       open
       onClose={onClose}
       title="Cancelar un día"
       description="Cancela de una vez todas las clases pendientes de una sede en un día."
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Volver
-          </Button>
-          <Button variant="danger" onClick={cancel} disabled={targets.length === 0}>
-            {targets.length === 1 ? 'Cancelar 1 clase' : `Cancelar ${targets.length} clases`}
-          </Button>
-        </>
-      }
+      submitLabel={targets.length === 1 ? 'Cancelar 1 clase' : `Cancelar ${targets.length} clases`}
+      submitVariant="danger"
+      submitDisabled={targets.length === 0}
+      requiredNote={false}
+      onSubmit={cancel}
     >
       <div className="grid gap-5">
         <SelectField
@@ -85,13 +79,13 @@ export function MassCancelDrawer({
         <Notice live className="font-medium">
           {targets.length === 0
             ? 'No hay clases pendientes en esa sede y día.'
-            : `Se cancelarán ${targets.length} ${targets.length === 1 ? 'clase pendiente' : 'clases pendientes'} de ${activeClubs.find((c) => c.id === clubId)?.name ?? 'la sede'} el ${formatDate(date)}.`}
+            : `Se cancelarán ${plural(targets.length, 'clase pendiente', 'clases pendientes')} de ${activeClubs.find((c) => c.id === clubId)?.name ?? 'la sede'} el ${formatDate(date)}.`}
         </Notice>
         <Notice>
           Según el motivo, los alumnos reciben un descuento en su cuota. Las clases canceladas no se pagan al
           profesor.
         </Notice>
       </div>
-    </Drawer>
+    </FormDrawer>
   )
 }

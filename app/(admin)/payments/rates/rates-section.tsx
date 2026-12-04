@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { plural } from '@/lib/core/format'
 import { MoneyInput } from '@/components/ds/money-input'
 import { useToast } from '@/components/ds/toast'
 import { useAppData } from '@/lib/data/provider'
@@ -64,7 +65,7 @@ export function RatesSection() {
                   {frequencies.map((frequency) => (
                     <td key={frequency} className="px-3 py-2 text-right">
                       <MoneyInput
-                        aria-label={`${segment.name}, ${frequency} ${frequency === 1 ? 'día' : 'días'} por semana`}
+                        aria-label={`${segment.name}, ${plural(frequency, 'día', 'días')} por semana`}
                         className="ml-auto w-28 text-right"
                         valueCents={
                           catalog.rates.find(

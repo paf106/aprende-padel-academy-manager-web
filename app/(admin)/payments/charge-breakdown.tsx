@@ -1,6 +1,7 @@
 'use client'
 
 import { formatMoney } from '@/lib/core/money'
+import { plural, shortMonthName } from '@/lib/core/format'
 import type { ExtraCharge } from '@/lib/data/types'
 import type { MemberLine, RateOverride } from '@/lib/payments/monthly-charge'
 import type { AppliedOffer, RateCatalog } from '@/lib/payments/rates'
@@ -17,11 +18,7 @@ export type BreakdownData = {
 export function ChargeBreakdown({ data, catalog }: { data: BreakdownData; catalog: RateCatalog }) {
   const dayNumbers = (dates: readonly string[]) => {
     const names = dates.map((d) => Number(d.slice(8)))
-    const month = dates[0]
-      ? new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' })
-          .format(new Date(`${dates[0]}T00:00:00Z`))
-          .replace('.', '')
-      : ''
+    const month = dates[0] ? shortMonthName(dates[0]) : ''
     const list =
       names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names.at(-1)}` : String(names[0] ?? '')
     return `${list} ${month}`
@@ -73,7 +70,7 @@ export function ChargeBreakdown({ data, catalog }: { data: BreakdownData; catalo
             <span className="tabular-nums text-muted-foreground">
               {formatMoney(line.shareCents)}
               {line.extraClasses > 0
-                ? ` + ${line.extraClasses} ${line.extraClasses === 1 ? 'clase extra' : 'clases extra'} ${formatMoney(line.extraCents)}`
+                ? ` + ${plural(line.extraClasses, 'clase extra', 'clases extra')} ${formatMoney(line.extraCents)}`
                 : ''}
               {line.discountCents > 0
                 ? ` − ${formatMoney(line.discountCents)} por ${line.includedClasses - line.billedClasses} ${line.includedClasses - line.billedClasses === 1 ? 'clase menos' : 'clases menos'}`

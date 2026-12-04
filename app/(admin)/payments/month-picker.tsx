@@ -5,14 +5,13 @@ import { useMemo } from 'react'
 import { Button } from '@/components/ds/button'
 import { Dropdown } from '@/components/ds/dropdown'
 import { addMonths } from '@/lib/core/calendar-nav'
-import { formatMonth } from '@/lib/core/format'
+import { formatMonth, formatMonthShort } from '@/lib/core/format'
 import { useAppData } from '@/lib/data/provider'
 
 export const monthLabel = formatMonth
 
-const shortMonth = new Intl.DateTimeFormat('es-ES', { month: 'short', year: 'numeric', timeZone: 'UTC' })
 /** "nov 2026": the picker is squeezed into the top bar on a phone, the full name is used in the page. */
-const monthShortLabel = (month: string) => shortMonth.format(new Date(`${month}-01T00:00:00Z`))
+const monthShortLabel = formatMonthShort
 
 /** Months from the first class of the academy to the end of the season, so any month can be charged in advance or settled later. */
 function useMonthOptions(currentMonth: string) {

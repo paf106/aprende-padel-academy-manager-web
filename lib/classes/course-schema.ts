@@ -1,5 +1,5 @@
 import type { AppData } from '@/lib/data/types'
-import { formatDate } from '@/lib/core/format'
+import { formatDate, plural } from '@/lib/core/format'
 import { z } from 'zod'
 import { durationSchema } from '@/lib/classes/durations'
 import { dateField, timeField } from '@/lib/core/validation'
@@ -109,9 +109,7 @@ export function courseUsage(state: Pick<AppData, 'sessions'>, courseId: string) 
 
 export function courseDeletionBlockers(usage: { completedSessions: number }) {
   return usage.completedSessions > 0
-    ? [
-        `Tiene ${usage.completedSessions} ${usage.completedSessions === 1 ? 'clase terminada' : 'clases terminadas'}`,
-      ]
+    ? [`Tiene ${plural(usage.completedSessions, 'clase terminada', 'clases terminadas')}`]
     : []
 }
 
