@@ -6,7 +6,7 @@ export function PageContainer({ children, fill = false }: { children: ReactNode;
   return (
     <main
       className={cn(
-        'mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-8 md:py-6',
+        'flex w-full flex-col gap-5 px-4 py-5 md:px-8 md:py-6',
         fill && 'h-[calc(100dvh-4rem-4.5rem)] min-h-0 md:h-[calc(100dvh-4rem)]',
       )}
     >

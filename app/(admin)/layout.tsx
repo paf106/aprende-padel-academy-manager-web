@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from 'react'
 import { requireAdmin, requireAdminOrg } from '@/lib/auth'
 import { getEnabledModules } from '@/lib/enabled-modules'
 import { AppShell } from '@/components/app-shell'
+import { getAdminProfile } from '@/lib/admin-profile'
 import { AppDataProvider } from '@/lib/data/provider'
 import type { AppData } from '@/lib/data/types'
 import { loadAppData } from '@/lib/db/load'
@@ -68,9 +69,9 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
     (data) => ({ data }),
     (error: unknown) => ({ error }),
   )
-  const enabled = await getEnabledModules()
+  const [enabled, profile] = await Promise.all([getEnabledModules(), getAdminProfile()])
   return (
-    <AppShell enabled={enabled} searchItems={[]}>
+    <AppShell enabled={enabled} searchItems={[]} profile={profile}>
       <Suspense fallback={<AdminLoading />}>
         <DataGate loading={loading} authorEmail={typeof claims.email === 'string' ? claims.email : undefined}>
           {children}

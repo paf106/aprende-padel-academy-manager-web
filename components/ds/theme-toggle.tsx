@@ -4,8 +4,6 @@ import { Monitor, Moon, Sun } from 'lucide-react'
 import { useEffect, useSyncExternalStore } from 'react'
 
 type Choice = 'system' | 'light' | 'dark'
-const ORDER: readonly Choice[] = ['system', 'light', 'dark']
-const NAMES: Record<Choice, string> = { system: 'automático', light: 'claro', dark: 'oscuro' }
 
 const listeners = new Set<() => void>()
 const stored = (): Choice => {
@@ -48,8 +46,25 @@ function subscribe(onChange: () => void) {
   }
 }
 
+const CHOICES: readonly { value: Choice; label: string; Icon: typeof Sun }[] = [
+  { value: 'system', label: 'Automático', Icon: Monitor },
+  { value: 'light', label: 'Claro', Icon: Sun },
+  { value: 'dark', label: 'Oscuro', Icon: Moon },
+]
+
+function choose(next: Choice) {
+  try {
+    if (next === 'system') localStorage.removeItem('theme')
+    else localStorage.setItem('theme', next)
+  } catch {
+    blockedChoice = next
+  }
+  apply(next)
+  listeners.forEach((notify) => notify())
+}
+
 /** Three choices: follow the device, always light, always dark. The device one keeps following it while the page is open. */
-export function ThemeToggle() {
+export function ThemeChoice() {
   const choice = useSyncExternalStore(subscribe, stored, () => 'system' as Choice)
   useEffect(() => {
     if (choice !== 'system') return
@@ -58,27 +73,27 @@ export function ThemeToggle() {
     query.addEventListener('change', follow)
     return () => query.removeEventListener('change', follow)
   }, [choice])
-  const next = ORDER[(ORDER.indexOf(choice) + 1) % ORDER.length]
-  const Icon = choice === 'system' ? Monitor : choice === 'light' ? Sun : Moon
   return (
-    <button
-      type="button"
-      aria-label={`Tema ${NAMES[choice]}. Cambiar a ${NAMES[next]}`}
-      title={`Tema ${NAMES[choice]}`}
-      onClick={() => {
-        try {
-          if (next === 'system') localStorage.removeItem('theme')
-          else localStorage.setItem('theme', next)
-        } catch {
-          blockedChoice = next
-        }
-        apply(next)
-        listeners.forEach((notify) => notify())
-      }}
-      className="grid size-10 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2"
+    <div
+      role="radiogroup"
+      aria-label="Tema"
+      className="flex items-center gap-0.5 rounded-full border border-border bg-background p-0.5"
     >
-      <Icon size={18} aria-hidden="true" />
-    </button>
+      {CHOICES.map(({ value, label, Icon }) => (
+        <button
+          key={value}
+          type="button"
+          role="radio"
+          aria-checked={choice === value}
+          aria-label={`Tema ${label.toLowerCase()}`}
+          title={label}
+          onClick={() => choose(value)}
+          className="grid size-7 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground aria-checked:bg-muted aria-checked:text-foreground max-sm:size-9"
+        >
+          <Icon size={14} aria-hidden="true" />
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -86,4 +101,4 @@ export function ThemeToggle() {
  * Runs before the page is drawn: the dark class and, when the person chose a theme, the colour of the browser bar
  * (the same choice `apply` makes when they click).
  */
-export const themeInitScript = `try{var t=localStorage.getItem('theme');var d=t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');if(t==='dark'||t==='light'){var bars=[].slice.call(document.querySelectorAll('meta[name="theme-color"]'));var want=bars.filter(function(m){return m.media.indexOf('dark')>-1===(t==='dark')})[0];bars.forEach(function(m){m.dataset.original=m.dataset.original||m.content});if(want)bars.forEach(function(m){m.content=want.dataset.original})}if(localStorage.getItem('sidebar-collapsed')==='1')document.documentElement.dataset.sidebar='collapsed'}catch(e){}`
+export const themeInitScript = `try{var t=localStorage.getItem('theme');var d=t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');if(t==='dark'||t==='light'){var bars=[].slice.call(document.querySelectorAll('meta[name="theme-color"]'));var want=bars.filter(function(m){return m.media.indexOf('dark')>-1===(t==='dark')})[0];bars.forEach(function(m){m.dataset.original=m.dataset.original||m.content});if(want)bars.forEach(function(m){m.content=want.dataset.original})}}catch(e){}`
