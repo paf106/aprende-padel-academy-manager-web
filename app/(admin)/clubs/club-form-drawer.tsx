@@ -2,7 +2,7 @@
 
 import { InfoTab } from './club-info-tab'
 import { useFormValues } from '@/lib/ui/use-form-values'
-import { useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { Tabs, tabPanelProps } from '@/components/ds/tabs'
 import { FormDrawer } from '@/components/crud/form-drawer'
 import { ColorPicker } from '@/components/ds/color-picker'
@@ -46,6 +46,7 @@ export function ClubFormDrawer({ club, onClose }: { club?: Club; onClose: () => 
       : emptyClubInput,
   )
   const [tab, setTab] = useState('data')
+  const shownTab = useDeferredValue(tab)
 
   const counts = errorCounts(errors)
   const withCount = (label: string, count: number) => (count > 0 ? `${label} (${count})` : label)
@@ -82,8 +83,8 @@ export function ClubFormDrawer({ club, onClose }: { club?: Club; onClose: () => 
         value={tab}
         onChange={setTab}
       />
-      <div key={tab} {...tabPanelProps('club-panel', tab)} className="grid gap-4">
-        {tab === 'info' ? (
+      <div key={shownTab} {...tabPanelProps('club-panel', shownTab)} className="grid gap-4">
+        {shownTab === 'info' ? (
           <InfoTab values={values} errors={errors} set={set} />
         ) : (
           <>

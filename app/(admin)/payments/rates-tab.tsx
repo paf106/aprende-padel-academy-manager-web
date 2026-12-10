@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { Tabs, tabPanelProps } from '@/components/ds/tabs'
 import { CoursePricesSection } from './rates/course-prices-section'
 import { OffersSection } from './rates/offers-section'
@@ -14,6 +14,8 @@ type Section = 'rates' | 'offers' | 'courses' | 'segments' | 'overrides' | 'teac
 
 export function RatesTab({ month }: { month: string }) {
   const [section, setSection] = useState<Section>('rates')
+  // The tab bar answers at once; the heavy panel follows without holding the sliding pill back.
+  const shownSection = useDeferredValue(section)
   return (
     <>
       <Tabs
@@ -31,10 +33,10 @@ export function RatesTab({ month }: { month: string }) {
           { value: 'simulator', label: 'Simulador' },
         ]}
       />
-      <div key={section} {...tabPanelProps('rates-panel', section)} className="grid gap-4">
-        {section === 'rates' ? <RatesSection /> : null}
-        {section === 'offers' ? <OffersSection /> : null}
-        {section === 'courses' ? (
+      <div key={shownSection} {...tabPanelProps('rates-panel', shownSection)} className="grid gap-4">
+        {shownSection === 'rates' ? <RatesSection /> : null}
+        {shownSection === 'offers' ? <OffersSection /> : null}
+        {shownSection === 'courses' ? (
           <>
             <CoursePricesSection />
             <OffersSection scope="course" />

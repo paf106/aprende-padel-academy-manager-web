@@ -4,7 +4,7 @@ import { paymentStatusLabels } from '@/lib/core/labels'
 import { SettlementsTab } from './settlements-tab'
 import { ProfitabilityTab } from './profitability-tab'
 import { Download } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useDeferredValue } from 'react'
 import { Button } from '@/components/ds/button'
 import { FilterBar } from '@/components/ds/filter-bar'
 import { clubFilter } from '@/components/crud/filters'
@@ -51,6 +51,8 @@ export function PaymentsView({
 }) {
   const demo = useAppData()
   const [tab, setTab] = useState<PaymentsTab>(initialTab)
+  // The tab bar answers at once; the heavy panel follows without holding the sliding pill back.
+  const shownTab = useDeferredValue(tab)
   const [month, setMonth] = useState(initialMonth)
   const [clubChoice, setClubChoice] = useState(initialClub)
   const club = demo.activeClubs.some((c) => c.id === clubChoice) ? clubChoice : ''
@@ -171,8 +173,8 @@ export function PaymentsView({
           </button>
         </p>
       ) : null}
-      <div key={tab} {...tabPanelProps('payments-panel', tab)} className="flex flex-col gap-5">
-        {tab === 'charges' ? (
+      <div key={shownTab} {...tabPanelProps('payments-panel', shownTab)} className="flex flex-col gap-5">
+        {shownTab === 'charges' ? (
           <ChargesTab
             month={month}
             today={today}
@@ -185,13 +187,13 @@ export function PaymentsView({
           />
         ) : null}
 
-        {tab === 'teachers' ? (
+        {shownTab === 'teachers' ? (
           <SettlementsTab month={month} today={today} settlements={settlements} clubBar={clubBar} />
         ) : null}
 
-        {tab === 'rates' ? <RatesTab month={month} /> : null}
+        {shownTab === 'rates' ? <RatesTab month={month} /> : null}
 
-        {tab === 'profitability' ? (
+        {shownTab === 'profitability' ? (
           <ProfitabilityTab profitability={profitability} clubBar={clubBar} />
         ) : null}
       </div>
