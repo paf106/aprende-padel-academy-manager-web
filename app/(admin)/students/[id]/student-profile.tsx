@@ -6,7 +6,8 @@ import { formatDate, plural } from '@/lib/core/format'
 import { useState } from 'react'
 import { PaymentStatusBadge, ActiveBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
-import { BentoCard, BentoGrid, Stat } from '@/components/ds/card'
+import { Stat } from '@/components/ds/card'
+import { FieldList, SectionLabel } from '@/components/ds/document'
 import { PaymentHistory } from '@/app/(admin)/payments/payment-history'
 import { TextField } from '@/components/ds/field'
 import { EntityHeader, PageContainer } from '@/components/ds/page-header'
@@ -76,129 +77,154 @@ export function StudentProfile({ id, today }: { id: string; today: string }) {
           </>
         }
       />
-      <BentoGrid>
-        <BentoCard span="md" title="Datos">
-          <dl className="grid gap-3 text-sm">
-            <Row label="Nacimiento" value={formatDate(student.birthDate)} />
-            <Row label="Género" value={genderLabels[student.gender]} />
-            <Row label="Sede habitual" value={clubLabel(student.clubId) ?? '—'} />
-            {otherClubs.length ? <Row label="Otras sedes" value={otherClubs.join(', ')} /> : null}
-            <Row label="Email" value={student.email || '—'} />
-            <Row label="Teléfono" value={student.phone || '—'} />
-          </dl>
-        </BentoCard>
-        <BentoCard span="md" title="Cuenta de cobro">
-          <div className="flex items-start justify-between gap-3">
-            <div className="grid gap-1">
-              {renaming !== null && account ? (
-                <form
-                  className="flex flex-wrap items-end gap-2"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    actions.renameAccount(account.id, renaming)
-                    setRenaming(null)
-                    toast('Cuenta renombrada.')
-                  }}
-                >
-                  <TextField
-                    id="account-name"
-                    label="Nombre de la cuenta"
-                    value={renaming}
-                    onChange={(e) => setRenaming(e.target.value)}
-                  />
-                  <Button type="submit" size="sm">
-                    Guardar
-                  </Button>
-                  <Button type="button" size="sm" variant="ghost" onClick={() => setRenaming(null)}>
-                    Cancelar
-                  </Button>
-                </form>
-              ) : (
-                <p className="flex items-center gap-2 font-medium">
-                  {account?.name ?? 'Sin cuenta de cobro'}
-                  {account && accountMembers.length > 1 ? (
-                    <button
-                      type="button"
-                      className="text-xs font-normal text-brand hover:underline"
-                      onClick={() => setRenaming(account.name)}
+      <div className="grid gap-x-16 gap-y-10 pt-2 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="order-2 grid content-start gap-12 lg:order-1">
+          <section aria-labelledby="student-account">
+            <SectionLabel id="student-account">Cuenta de cobro</SectionLabel>
+            <div className="grid gap-5 py-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="grid gap-1">
+                  {renaming !== null && account ? (
+                    <form
+                      className="flex flex-wrap items-end gap-2"
+                      onSubmit={(event) => {
+                        event.preventDefault()
+                        actions.renameAccount(account.id, renaming)
+                        setRenaming(null)
+                        toast('Cuenta renombrada.')
+                      }}
                     >
-                      Renombrar
-                    </button>
-                  ) : null}
-                </p>
-              )}
-              <p className="text-xs text-muted-foreground">
-                {account
-                  ? `${accountKindLabel(accountMembers.length)} · ${plural(accountMembers.length, 'alumno', 'alumnos')}`
-                  : ''}
-              </p>
-              {sharedWith.length > 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  Comparte cuenta con {sharedWith.join(', ')}
-                  {charge && charge.offers.length > 0
-                    ? ` · Oferta: ${charge.offers.map((o) => o.name).join(', ')}`
-                    : ''}
-                </p>
-              ) : null}
-            </div>
-            {charge ? <PaymentStatusBadge status={charge.status} /> : null}
-          </div>
-          {charge ? (
-            <Stat
-              value={formatMoney(charge.balanceCents)}
-              label="Pendiente este mes"
-              href={`/payments?q=${encodeURIComponent(account?.name ?? '')}`}
-              hint={
-                charge.debtCents > charge.balanceCents
-                  ? `Deuda total ${formatMoney(charge.debtCents)}`
-                  : undefined
-              }
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">Aún no tiene cobros este mes.</p>
-          )}
-          {account && charge ? <PaymentHistory accountId={account.id} month={today.slice(0, 7)} /> : null}
-        </BentoCard>
-        <BentoCard span="md" title="Tutor legal">
-          {student.category === 'child' ? (
-            <div className="grid gap-2 text-sm">
-              <p className="font-medium">{student.guardianName || 'Sin tutor'}</p>
-              {student.guardianPhone ? (
-                <p className="text-muted-foreground">{student.guardianPhone}</p>
-              ) : null}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">No aplica: alumno adulto.</p>
-          )}
-        </BentoCard>
-        <BentoCard span="full" title="Grupos">
-          {mine.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aún no pertenece a ningún grupo.</p>
-          ) : (
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {mine.map((g) => (
-                <li key={g.id} className="rounded-xl border border-border p-3 text-sm">
-                  <p className="font-medium">{g.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {clubLabel(g.clubId)} · {groupSchedule(g)} · {g.duration} min ·{' '}
-                    {teacherLabel(g.teacherId)}
+                      <TextField
+                        id="account-name"
+                        label="Nombre de la cuenta"
+                        value={renaming}
+                        onChange={(e) => setRenaming(e.target.value)}
+                      />
+                      <Button type="submit" size="sm">
+                        Guardar
+                      </Button>
+                      <Button type="button" size="sm" variant="ghost" onClick={() => setRenaming(null)}>
+                        Cancelar
+                      </Button>
+                    </form>
+                  ) : (
+                    <p className="flex items-center gap-3 font-medium">
+                      {account?.name ?? 'Sin cuenta de cobro'}
+                      {account && accountMembers.length > 1 ? (
+                        <button
+                          type="button"
+                          className="cursor-pointer text-xs font-normal text-brand hover:underline"
+                          onClick={() => setRenaming(account.name)}
+                        >
+                          Renombrar
+                        </button>
+                      ) : null}
+                    </p>
+                  )}
+                  <p className="text-sm text-muted-foreground">
+                    {account
+                      ? `${accountKindLabel(accountMembers.length)} · ${plural(accountMembers.length, 'alumno', 'alumnos')}`
+                      : ''}
                   </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </BentoCard>
-      </BentoGrid>
+                  {sharedWith.length > 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      Comparte cuenta con {sharedWith.join(', ')}
+                      {charge && charge.offers.length > 0
+                        ? ` · Oferta: ${charge.offers.map((o) => o.name).join(', ')}`
+                        : ''}
+                    </p>
+                  ) : null}
+                </div>
+                {charge ? <PaymentStatusBadge status={charge.status} /> : null}
+              </div>
+              {charge ? (
+                <div className="relative">
+                  <Stat
+                    value={formatMoney(charge.balanceCents)}
+                    label="Pendiente este mes"
+                    href={`/payments?q=${encodeURIComponent(account?.name ?? '')}`}
+                    hint={
+                      charge.debtCents > charge.balanceCents
+                        ? `Deuda total ${formatMoney(charge.debtCents)}`
+                        : undefined
+                    }
+                  />
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">Aún no tiene cobros este mes.</p>
+              )}
+              {account && charge ? <PaymentHistory accountId={account.id} month={today.slice(0, 7)} /> : null}
+            </div>
+          </section>
+          <section aria-labelledby="student-groups">
+            <SectionLabel id="student-groups">
+              Grupos{mine.length > 0 ? ` · ${mine.length}` : ''}
+            </SectionLabel>
+            {mine.length === 0 ? (
+              <p className="py-5 text-sm text-muted-foreground">Aún no pertenece a ningún grupo.</p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {mine.map((g) => (
+                  <li key={g.id} className="py-5">
+                    <p className="font-medium">{g.name}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {clubLabel(g.clubId)} · {groupSchedule(g)} · {g.duration} min ·{' '}
+                      {teacherLabel(g.teacherId)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+        <aside className="order-1 grid content-start gap-10 lg:order-2">
+          <section aria-labelledby="student-data">
+            <SectionLabel id="student-data">Datos</SectionLabel>
+            <FieldList
+              items={[
+                ['Nacimiento', formatDate(student.birthDate)],
+                ['Género', genderLabels[student.gender]],
+                ['Sede habitual', clubLabel(student.clubId) ?? '—'],
+                ...(otherClubs.length ? ([['Otras sedes', otherClubs.join(', ')]] as const) : []),
+                [
+                  'Email',
+                  student.email ? (
+                    <a href={`mailto:${student.email}`} className="hover:text-brand hover:underline">
+                      {student.email}
+                    </a>
+                  ) : (
+                    '—'
+                  ),
+                ],
+                [
+                  'Teléfono',
+                  student.phone ? (
+                    <a href={`tel:${student.phone}`} className="hover:text-brand hover:underline">
+                      {student.phone}
+                    </a>
+                  ) : (
+                    '—'
+                  ),
+                ],
+              ]}
+            />
+          </section>
+          <section aria-labelledby="student-guardian">
+            <SectionLabel id="student-guardian">Tutor legal</SectionLabel>
+            {student.category === 'child' ? (
+              <FieldList
+                items={[
+                  ['Nombre', student.guardianName || 'Sin tutor'],
+                  ...(student.guardianPhone ? ([['Teléfono', student.guardianPhone]] as const) : []),
+                ]}
+              />
+            ) : (
+              <p className="py-4 text-sm text-muted-foreground">No aplica: alumno adulto.</p>
+            )}
+          </section>
+        </aside>
+      </div>
       {editing ? <StudentFormDrawer student={student} onClose={() => setEditing(false)} /> : null}
     </PageContainer>
-  )
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-4">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-right [overflow-wrap:anywhere]">{value}</dd>
-    </div>
   )
 }

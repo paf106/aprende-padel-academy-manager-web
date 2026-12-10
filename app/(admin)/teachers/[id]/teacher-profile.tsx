@@ -2,7 +2,8 @@
 
 import { BackLink } from '@/components/ds/back-link'
 import { RecordNotFound } from '@/components/crud/record-not-found'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import { SectionLabel, Tag } from '@/components/ds/document'
 import { ActiveBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
 import { EntityHeader, PageContainer } from '@/components/ds/page-header'
@@ -138,20 +139,4 @@ export function TeacherProfile({ id }: { id: string }) {
       {editing ? <TeacherFormDrawer teacher={teacher} onClose={() => setEditing(false)} /> : null}
     </PageContainer>
   )
-}
-
-/** A small heading over a hairline, the way a document labels its parts. */
-function SectionLabel({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <h2
-      id={id}
-      className="border-b border-border pb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground"
-    >
-      {children}
-    </h2>
-  )
-}
-
-function Tag({ children }: { children: ReactNode }) {
-  return <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">{children}</span>
 }
