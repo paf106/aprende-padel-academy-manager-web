@@ -3,7 +3,7 @@
 import { UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { DeleteDialog } from '@/components/crud/delete-dialog'
 import { EntityList } from '@/components/crud/entity-list'
 import { useEntityFilters } from '@/components/crud/use-entity-filters'
@@ -11,8 +11,6 @@ import { clubFilter, matchesState, stateFilter } from '@/components/crud/filters
 import { ActiveBadge } from '@/components/ds/badge'
 import { useToast } from '@/components/ds/toast'
 import { teacherDeletionBlockers, teacherUsage } from '@/lib/classes/deletion'
-import { formatMoney } from '@/lib/core/money'
-import { buildSettlements } from '@/lib/data/billing'
 import { teacherName, type Teacher } from '@/lib/data/types'
 import { useAppData } from '@/lib/data/provider'
 import dynamic from 'next/dynamic'
@@ -22,12 +20,11 @@ const TeacherFormDrawer = dynamic(() => import('./teacher-form-drawer').then((m)
 
 const defaultFilters = { club: '', state: 'active' }
 
-export function TeachersView({ today }: { today: string }) {
+export function TeachersView() {
   const router = useRouter()
   const toast = useToast()
   const demo = useAppData()
   const { teachers, groups, activeClubs, clubLabel, actions } = demo
-  const settlements = useMemo(() => buildSettlements(demo, today), [demo, today])
   const filters = [clubFilter(activeClubs), stateFilter()]
   const [form, setForm] = useState<{ teacher?: Teacher } | null>(null)
   const [deleting, setDeleting] = useState<Teacher | null>(null)
@@ -89,13 +86,6 @@ export function TeachersView({ today }: { today: string }) {
             header: 'Grupos',
             align: 'right',
             cell: (t) => groups.filter((g) => g.teacherId === t.id).length,
-          },
-          {
-            key: 'month',
-            hideOnPhone: true,
-            header: 'Liquidación del mes',
-            align: 'right',
-            cell: (t) => formatMoney(settlements.find((s) => s.teacherId === t.id)?.totalCents ?? 0),
           },
           {
             key: 'status',
