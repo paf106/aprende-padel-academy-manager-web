@@ -31,7 +31,7 @@ export function RatesTab({ month }: { month: string }) {
           { value: 'simulator', label: 'Simulador' },
         ]}
       />
-      <div {...tabPanelProps('rates-panel', section)} className="grid gap-4">
+      <div key={section} {...tabPanelProps('rates-panel', section)} className="grid gap-4">
         {section === 'rates' ? <RatesSection /> : null}
         {section === 'offers' ? <OffersSection /> : null}
         {section === 'courses' ? (

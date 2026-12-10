@@ -171,7 +171,7 @@ export function PaymentsView({
           </button>
         </p>
       ) : null}
-      <div {...tabPanelProps('payments-panel', tab)} className="flex flex-col gap-5">
+      <div key={tab} {...tabPanelProps('payments-panel', tab)} className="flex flex-col gap-5">
         {tab === 'charges' ? (
           <ChargesTab
             month={month}

@@ -216,3 +216,74 @@ html:has(dialog[open]) {
 dialog {
   overscroll-behavior: contain;
 }
+
+/* Tabs: one pill, anchored to the selected tab, that slides to the new one. */
+[role='tablist'] {
+  position: relative;
+}
+[role='tablist']::before {
+  content: '';
+  position: absolute;
+  position-anchor: var(--tab-anchor);
+  inset-block: anchor(top) anchor(bottom);
+  inset-inline: anchor(left) anchor(right);
+  border-radius: 9999px;
+  background: var(--brand);
+  pointer-events: none;
+}
+[role='tablist'] > [role='tab'] {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [role='tablist']::before {
+    transition: inset 0.2s ease;
+  }
+  [role='tabpanel'] {
+    animation: tab-panel-in 0.15s ease-out;
+  }
+}
+@keyframes tab-panel-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+/* Without anchor positioning the selected tab carries its own fill. */
+@supports not (position-anchor: --a) {
+  [role='tablist']::before {
+    content: none;
+  }
+  [role='tab'][aria-selected='true'] {
+    background: var(--brand);
+  }
+}
+
+/* Rows that open by height: the grid row goes between 0 and its content size. */
+.collapse-body {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .collapse-body[data-state='open'] {
+    animation: collapse-open 0.25s ease-out;
+  }
+  .collapse-body[data-state='closed'] {
+    grid-template-rows: 0fr;
+    animation: collapse-close 0.25s ease-out;
+  }
+}
+@keyframes collapse-open {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+@keyframes collapse-close {
+  from {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

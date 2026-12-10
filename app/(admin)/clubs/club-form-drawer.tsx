@@ -82,7 +82,7 @@ export function ClubFormDrawer({ club, onClose }: { club?: Club; onClose: () => 
         value={tab}
         onChange={setTab}
       />
-      <div {...tabPanelProps('club-panel', tab)} className="grid gap-4">
+      <div key={tab} {...tabPanelProps('club-panel', tab)} className="grid gap-4">
         {tab === 'info' ? (
           <InfoTab values={values} errors={errors} set={set} />
         ) : (

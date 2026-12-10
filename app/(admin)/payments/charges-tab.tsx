@@ -1,9 +1,11 @@
 'use client'
 
+import { cn } from '@/lib/core/cn'
+import { CollapsibleRow } from '@/components/ds/collapsible-row'
 import { RegisterPaymentDrawer } from './register-payment-drawer'
 import { paymentStatusLabels } from '@/lib/core/labels'
 import { formatDate, plural } from '@/lib/core/format'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { Fragment, useDeferredValue, useMemo, useState } from 'react'
 import { PaymentStatusBadge } from '@/components/ds/badge'
 import { Button } from '@/components/ds/button'
@@ -158,11 +160,11 @@ export function ChargesTab({
                           onClick={() => setOpen(expanded ? null : charge.account.id)}
                           className="flex cursor-pointer items-center gap-2 font-medium"
                         >
-                          {expanded ? (
-                            <ChevronDown size={14} aria-hidden="true" />
-                          ) : (
-                            <ChevronRight size={14} aria-hidden="true" />
-                          )}
+                          <ChevronRight
+                            size={14}
+                            aria-hidden="true"
+                            className={cn('transition-transform duration-200', expanded && 'rotate-90')}
+                          />
                           {charge.account.name}
                           <span className="text-xs font-normal text-muted-foreground">
                             {charge.members.length > 1 ? `${charge.members.length} miembros` : ''}
@@ -222,43 +224,40 @@ export function ChargesTab({
                         </div>
                       </td>
                     </tr>
-                    {expanded ? (
-                      <tr className="bg-muted/40">
-                        <td colSpan={COLUMNS.length} className="px-4 py-4 md:px-10">
-                          <ChargeBreakdown
-                            data={{
-                              offers: charge.offers,
-                              overrides: charge.overrides,
-                              warnings: charge.warnings,
-                              lines: charge.members,
-                              extraCharges: charge.extraCharges,
-                            }}
-                            catalog={catalog}
-                          />
-                          <PaymentHistory accountId={charge.account.id} month={month} />
-                          <div className="mt-4 md:hidden">
-                            <div className="flex items-center justify-start flex-wrap gap-2 whitespace-nowrap">
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => setFixPriceFor(charge.account.id)}
-                              >
-                                Fijar precio
-                              </Button>
-                              {charge.balanceCents > 0 ? (
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  onClick={() => setPayFor(charge.account.id)}
-                                >
-                                  Registrar pago
-                                </Button>
-                              ) : null}
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    ) : null}
+                    <CollapsibleRow
+                      open={expanded}
+                      colSpan={COLUMNS.length}
+                      className="bg-muted/40"
+                      cellClassName="px-4 py-4 md:px-10"
+                    >
+                      <ChargeBreakdown
+                        data={{
+                          offers: charge.offers,
+                          overrides: charge.overrides,
+                          warnings: charge.warnings,
+                          lines: charge.members,
+                          extraCharges: charge.extraCharges,
+                        }}
+                        catalog={catalog}
+                      />
+                      <PaymentHistory accountId={charge.account.id} month={month} />
+                      <div className="mt-4 md:hidden">
+                        <div className="flex items-center justify-start flex-wrap gap-2 whitespace-nowrap">
+                          <Button size="sm" variant="ghost" onClick={() => setFixPriceFor(charge.account.id)}>
+                            Fijar precio
+                          </Button>
+                          {charge.balanceCents > 0 ? (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => setPayFor(charge.account.id)}
+                            >
+                              Registrar pago
+                            </Button>
+                          ) : null}
+                        </div>
+                      </div>
+                    </CollapsibleRow>
                   </Fragment>
                 )
               })}

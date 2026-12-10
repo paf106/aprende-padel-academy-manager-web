@@ -1,5 +1,6 @@
 'use client'
 
+import { useId, type CSSProperties } from 'react'
 import { cn } from '@/lib/core/cn'
 
 export type TabOption = { value: string; label: string }
@@ -27,9 +28,12 @@ export function Tabs({
   /** Links each tab to the panel that shows its content (see tabPanelProps). */
   panelId?: string
 }) {
+  // A name of its own, so two tab lists on one page do not anchor to each other's tabs.
+  const anchor = `--tab-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   return (
     <div
       role="tablist"
+      style={{ '--tab-anchor': anchor } as CSSProperties}
       aria-label={label}
       className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-card p-0.5"
     >
@@ -42,6 +46,7 @@ export function Tabs({
           aria-controls={panelId && tab.value === value ? panelId : undefined}
           aria-selected={tab.value === value}
           tabIndex={tab.value === value ? 0 : -1}
+          style={tab.value === value ? ({ anchorName: anchor } as CSSProperties) : undefined}
           onClick={() => onChange(tab.value)}
           onKeyDown={(event) => {
             const index = tabs.findIndex((t) => t.value === value)
@@ -64,9 +69,7 @@ export function Tabs({
           }}
           className={cn(
             'h-8 max-sm:h-11 shrink-0 cursor-pointer rounded-full px-4 text-[0.8125rem] font-medium transition-colors',
-            tab.value === value
-              ? 'bg-brand text-brand-foreground'
-              : 'text-muted-foreground hover:text-foreground',
+            tab.value === value ? 'text-brand-foreground' : 'text-muted-foreground hover:text-foreground',
           )}
         >
           {tab.label}
