@@ -18,10 +18,7 @@ export function AccountPanel({ profile, onNavigate }: { profile: AdminProfile; o
   return (
     <div className="grid gap-1">
       <div className="px-3 py-2">
-        <p translate="no" className="truncate text-sm font-semibold">
-          {profile.organizationName}
-        </p>
-        <p className="truncate text-xs text-muted-foreground">{profile.email}</p>
+        <p className="truncate text-sm text-muted-foreground">{profile.email}</p>
       </div>
       <div className="-mx-1.5 border-t border-border" />
       <div className="flex min-h-10 items-center justify-between gap-3 px-3 text-sm">

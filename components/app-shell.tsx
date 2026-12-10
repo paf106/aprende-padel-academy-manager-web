@@ -100,15 +100,19 @@ export function AppShell({
           aria-label="Navegación del panel"
           className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-border bg-card px-3 py-5 md:flex"
         >
-          <Link href="/" className="mb-8 flex items-center gap-3 px-2" aria-label="AprendePadel, inicio">
+          <Link
+            href="/"
+            className="mb-8 flex items-center gap-3 px-2"
+            aria-label={`${profile.organizationName}, inicio`}
+          >
             <span
               aria-hidden="true"
               className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand font-bold text-brand-foreground"
             >
-              A
+              {profile.organizationName.charAt(0).toUpperCase()}
             </span>
-            <span translate="no" className="text-[0.9375rem] font-semibold tracking-tight">
-              AprendePadel
+            <span translate="no" className="min-w-0 truncate text-[0.9375rem] font-semibold tracking-tight">
+              {profile.organizationName}
             </span>
           </Link>
           <nav aria-label="Principal" className="grid gap-1">
