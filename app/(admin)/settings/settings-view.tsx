@@ -18,7 +18,7 @@ import { modules } from '@/lib/modules'
 import { configurableCreditReasons } from '@/lib/payments/cancellation-policy'
 import { billingSettingsSchema, type BillingSettings } from '@/lib/payments/settings'
 
-export function SettingsView() {
+export function SettingsView({ version }: { version: string }) {
   const toast = useToast()
   const { billing, actions } = useAppData()
   const [values, setValues] = useState<BillingSettings>(billing)
@@ -133,6 +133,7 @@ export function SettingsView() {
           </p>
         </BentoCard>
       </BentoGrid>
+      <p className="text-center text-xs text-muted-foreground">AprendePadel Manager · versión {version}</p>
     </PageContainer>
   )
 }

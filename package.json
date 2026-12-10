@@ -1,5 +1,6 @@
 {
   "name": "aprende-padel-manager",
+  "version": "0.1.0",
   "private": true,
   "packageManager": "bun@1.4.2",
   "scripts": {
