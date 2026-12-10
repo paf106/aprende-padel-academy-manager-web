@@ -2,6 +2,7 @@
 
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { useEffect, useSyncExternalStore } from 'react'
+import { useSlidingPill } from '@/components/ds/tabs'
 
 type Choice = 'system' | 'light' | 'dark'
 
@@ -73,10 +74,12 @@ export function ThemeChoice() {
     query.addEventListener('change', follow)
     return () => query.removeEventListener('change', follow)
   }, [choice])
+  const pill = useSlidingPill('muted')
   return (
     <div
       role="radiogroup"
       aria-label="Tema"
+      {...pill.listProps}
       className="flex items-center gap-0.5 rounded-full border border-border bg-background p-0.5"
     >
       {CHOICES.map(({ value, label, Icon }) => (
@@ -85,10 +88,11 @@ export function ThemeChoice() {
           type="button"
           role="radio"
           aria-checked={choice === value}
+          style={pill.itemStyle(choice === value)}
           aria-label={`Tema ${label.toLowerCase()}`}
           title={label}
           onClick={() => choose(value)}
-          className="grid size-7 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground aria-checked:bg-muted aria-checked:text-foreground max-sm:size-9"
+          className="grid size-7 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground aria-checked:text-foreground max-sm:size-9"
         >
           <Icon size={14} aria-hidden="true" />
         </button>

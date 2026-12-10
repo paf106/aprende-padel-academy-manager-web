@@ -3,6 +3,18 @@
 import { useId, type CSSProperties } from 'react'
 import { cn } from '@/lib/core/cn'
 
+/**
+ * For a row of buttons where one is chosen (not a tab list): the props for the row and a style for each button, so the
+ * pill slides to the chosen one like in Tabs. `tone` is the pill colour (see globals.css).
+ */
+export function useSlidingPill(tone: 'brand' | 'muted' = 'brand') {
+  const anchor = `--pill-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+  return {
+    listProps: { 'data-pill-list': tone, style: { '--tab-anchor': anchor } as CSSProperties },
+    itemStyle: (active: boolean) => (active ? ({ anchorName: anchor } as CSSProperties) : undefined),
+  }
+}
+
 export type TabOption = { value: string; label: string }
 
 /** Props for the element that shows the content of the selected tab (give it the same panelId as the Tabs). */

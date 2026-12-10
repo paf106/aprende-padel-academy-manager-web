@@ -218,10 +218,12 @@ dialog {
 }
 
 /* Tabs: one pill, anchored to the selected tab, that slides to the new one. */
-[role='tablist'] {
+[role='tablist'],
+[data-pill-list] {
   position: relative;
 }
-[role='tablist']::before {
+[role='tablist']::before,
+[data-pill-list]::before {
   content: '';
   position: absolute;
   position-anchor: var(--tab-anchor);
@@ -231,11 +233,16 @@ dialog {
   background: var(--brand);
   pointer-events: none;
 }
-[role='tablist'] > [role='tab'] {
+[role='tablist'] > [role='tab'],
+[data-pill-list] > * {
   position: relative;
 }
+[data-pill-list='muted']::before {
+  background: var(--muted);
+}
 @media (prefers-reduced-motion: no-preference) {
-  [role='tablist']::before {
+  [role='tablist']::before,
+  [data-pill-list]::before {
     transition: inset 0.2s ease;
   }
   [role='tabpanel'] {
@@ -250,11 +257,16 @@ dialog {
 }
 /* Without anchor positioning the selected tab carries its own fill. */
 @supports not (position-anchor: --a) {
-  [role='tablist']::before {
+  [role='tablist']::before,
+  [data-pill-list]::before {
     content: none;
   }
-  [role='tab'][aria-selected='true'] {
+  [role='tab'][aria-selected='true'],
+  [data-pill-list='brand'] > [aria-pressed='true'] {
     background: var(--brand);
+  }
+  [data-pill-list='muted'] > [aria-checked='true'] {
+    background: var(--muted);
   }
 }
 

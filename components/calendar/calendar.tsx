@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
+import { useSlidingPill } from '@/components/ds/tabs'
 import {
   calendarHeadingLabel,
   localDateInTimeZone,
@@ -54,6 +55,7 @@ export function Calendar({
   draft?: CalendarDraft | null
   selectedId?: string | null
 }) {
+  const pill = useSlidingPill()
   const scroller = useRef<HTMLDivElement>(null)
   const byDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>()
@@ -118,6 +120,7 @@ export function Calendar({
         <div
           role="group"
           aria-label="Vista"
+          {...pill.listProps}
           className="ml-auto flex rounded-full border border-border bg-card p-0.5"
         >
           {(Object.keys(VIEW_LABELS) as CalendarView[]).map((key) => (
@@ -125,12 +128,11 @@ export function Calendar({
               key={key}
               type="button"
               aria-pressed={view === key}
+              style={pill.itemStyle(view === key)}
               onClick={() => onViewChange(key)}
               className={cn(
                 'h-8 max-sm:h-11 cursor-pointer rounded-full px-3.5 text-[0.8125rem] font-medium transition-colors',
-                view === key
-                  ? 'bg-brand text-brand-foreground'
-                  : 'text-muted-foreground hover:text-foreground',
+                view === key ? 'text-brand-foreground' : 'text-muted-foreground hover:text-foreground',
               )}
             >
               {VIEW_LABELS[key]}
