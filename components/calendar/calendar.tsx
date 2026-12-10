@@ -132,7 +132,9 @@ export function Calendar({
               onClick={() => onViewChange(key)}
               className={cn(
                 'h-8 max-sm:h-11 cursor-pointer rounded-full px-3.5 text-[0.8125rem] font-medium transition-colors',
-                view === key ? 'text-brand-foreground' : 'text-muted-foreground hover:text-foreground',
+                view === key
+                  ? 'text-brand-foreground delay-150 duration-100 motion-reduce:delay-0'
+                  : 'text-muted-foreground hover:text-foreground',
               )}
             >
               {VIEW_LABELS[key]}
