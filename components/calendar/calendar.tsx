@@ -1,7 +1,7 @@
 'use client'
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSlidingPill } from '@/components/ds/tabs'
 import {
   calendarHeadingLabel,
@@ -56,6 +56,17 @@ export function Calendar({
   selectedId?: string | null
 }) {
   const pill = useSlidingPill()
+  // Which way the calendar moved, for the new days to come in from that side (none when only the view changed).
+  const [nav, setNav] = useState<{ date: string; view: CalendarView; dir: 'none' | 'next' | 'prev' }>({
+    date,
+    view,
+    dir: 'none',
+  })
+  let dir = nav.dir
+  if (nav.date !== date || nav.view !== view) {
+    dir = nav.view !== view ? 'none' : date > nav.date ? 'next' : 'prev'
+    setNav({ date, view, dir })
+  }
   const scroller = useRef<HTMLDivElement>(null)
   const byDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>()
@@ -142,6 +153,7 @@ export function Calendar({
       </div>
       <div
         ref={scroller}
+        data-dir={dir}
         className="min-h-0 flex-1 overflow-auto rounded-card border border-border bg-card shadow-card"
       >
         {view === 'day' || view === 'week' ? (
@@ -157,30 +169,34 @@ export function Calendar({
           />
         ) : null}
         {view === 'month' ? (
-          <MonthGrid
-            date={date}
-            byDay={byDay}
-            today={today}
-            timeZone={timeZone}
-            onEventClick={onEventClick}
-            onDaySelect={onDaySelect}
-            selectedId={selectedId}
-            onDayClick={(day) => {
-              onDateChange(day)
-              onViewChange('day')
-            }}
-          />
+          <div key={date.slice(0, 7)} className="cal-enter">
+            <MonthGrid
+              date={date}
+              byDay={byDay}
+              today={today}
+              timeZone={timeZone}
+              onEventClick={onEventClick}
+              onDaySelect={onDaySelect}
+              selectedId={selectedId}
+              onDayClick={(day) => {
+                onDateChange(day)
+                onViewChange('day')
+              }}
+            />
+          </div>
         ) : null}
         {view === 'year' ? (
-          <YearGrid
-            date={date}
-            byDay={byDay}
-            today={today}
-            onMonthClick={(month) => {
-              onDateChange(`${month}-01`)
-              onViewChange('month')
-            }}
-          />
+          <div key={date.slice(0, 4)} className="cal-enter">
+            <YearGrid
+              date={date}
+              byDay={byDay}
+              today={today}
+              onMonthClick={(month) => {
+                onDateChange(`${month}-01`)
+                onViewChange('month')
+              }}
+            />
+          </div>
         ) : null}
       </div>
     </section>

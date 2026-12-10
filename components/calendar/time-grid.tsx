@@ -100,7 +100,7 @@ export function TimeGrid({
 
   return (
     <div>
-      <div className={cn(days.length > 1 && 'min-w-[640px]')}>
+      <div className={cn('overflow-x-clip', days.length > 1 && 'min-w-[640px]')}>
         <div
           className="sticky top-0 z-30 grid border-b border-border bg-card"
           style={{ gridTemplateColumns: `56px repeat(${days.length}, 1fr)` }}
@@ -111,7 +111,7 @@ export function TimeGrid({
               new Date(`${day}T00:00:00Z`),
             )
             return (
-              <div key={day} className="py-2 text-center">
+              <div key={day} className="cal-enter py-2 text-center">
                 <p className="text-xs uppercase text-muted-foreground">{label.replace('.', '')}</p>
                 <p
                   className={cn(
@@ -152,7 +152,7 @@ export function TimeGrid({
                   day: 'numeric',
                   month: 'long',
                 }).format(new Date(`${day}T00:00:00Z`))}
-                className={cn('relative border-l border-border', onSlotSelect && 'cursor-cell')}
+                className={cn('cal-enter relative border-l border-border', onSlotSelect && 'cursor-cell')}
                 onPointerDown={(event) => {
                   if (!onSlotSelect || event.button !== 0 || event.target !== event.currentTarget) return
                   event.currentTarget.setPointerCapture(event.pointerId)
